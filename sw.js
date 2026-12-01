@@ -1,4 +1,4 @@
-const V='check-1.0.0';
+const V='check-1.1.0';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 /* PDF reader (pdf.js): cached too so PDFs open offline; a missing file never blocks the app */
 const PDF=['./pdf.min.mjs','./pdf.worker.min.mjs','./jbig2.wasm','./openjpeg.wasm','./qcms_bg.wasm'];

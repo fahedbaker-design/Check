@@ -36,6 +36,7 @@ textarea{border-radius:var(--r);border:1px solid var(--line);background:var(--fi
 .disc svg{flex:none;width:16px;height:16px}
 #view{flex:1;min-height:0;position:relative;display:flex}
 .bot{display:flex;align-items:center;gap:8px;padding-top:8px;min-height:48px}
+#bSel{flex:0 1 420px;min-width:0;text-overflow:ellipsis;unicode-bidi:plaintext}
 #appver{font-size:var(--f12);font-weight:600;color:var(--mute);display:flex;gap:12px;flex-wrap:wrap}#appver .ai{font-weight:400}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:99px;font-size:var(--f12);font-weight:600;white-space:nowrap}
@@ -154,7 +155,7 @@ html.standalone{padding-top:max(20px,env(safe-area-inset-top,0px))!important}
   </header>
   <div class="disc" id="disc"></div>
   <main id="view"></main>
-  <footer class="bot"><div id="appver"></div></footer>
+  <footer class="bot"><select id="bSel" aria-label="Assignment" hidden></select><span class="sp"></span><div id="appver"></div></footer>
   <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pdf,.txt,application/zip,text/html,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 </div>
 <script>
@@ -277,6 +278,8 @@ function wordSet(src){return new Set(String(src||'').split(/\s+/).map(normWord).
 /* ---------- one paragraph ---------- */
 function sentences(t){return t.split(/[.؟?!؛\n]+/).map(s=>s.trim()).filter(Boolean)}
 function analyzePara(text,ctx){
+  const nAr=(text.match(/[\u0621-\u064A]/g)||[]).length,nLa=(text.match(/[A-Za-z]/g)||[]).length;
+  if(nLa>20&&nLa>nAr*2)return{t:text,nW:(text.match(RE_TOK)||[]).length,hits:[],para:[],by:{},contrib:{},score:null,short:true,lang:'en'};
   const hits=[],add=(s,e,k,why)=>hits.push({s,e,k,why}),N=normMap(text),words=[];let m;
   RE_TOK.lastIndex=0;while((m=RE_TOK.exec(text)))words.push({w:m[0],s:m.index,e:m.index+m[0].length});
   const nW=words.length,arW=words.filter(x=>RE_AR.test(x.w));
@@ -292,7 +295,7 @@ function analyzePara(text,ctx){
   const pr=[...text.matchAll(/\(([^()]{1,80})\)/g)];for(const q of pr){const inner=q[1],lat=/[A-Za-z]{3,}/.test(inner);if(lat||pr.length>=2)add(q.index,q.index+q[0].length,'par',lat?'(Latin)':'( )')}
   for(const q of text.matchAll(/["“«']([^"”»'\n]{2,40})["”»']/g)){if(q[1].trim().split(/\s+/).length<=4)add(q.index,q.index+q[0].length,'quo',q[1])}
   for(const q of text.matchAll(/\*\*[^*\n]+\*\*|^#{1,4}\s|(?:^|\n)\s*\d+\.\s\*\*/g))add(q.index,q.index+q[0].length,'md',q[0].trim().slice(0,12));
-  for(const q of text.matchAll(ctx.word?/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u202F]/g:/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00A0\u202F]/g))add(Math.max(0,q.index-1),q.index+1,'inv','U+'+q[0].charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'));
+  for(const q of text.matchAll(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u202F]/g))add(Math.max(0,q.index-1),q.index+1,'inv','U+'+q[0].charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'));
   /* human-leaning: spelling slips, typing slips, keyboard punctuation, colloquial or personal voice */
   const inQ=x=>hits.some(h=>(h.k==='quo'||h.k==='par')&&h.s<=x.s&&x.e<=h.e);
   for(const x of arW){if(inQ(x))continue;const b=stripD(x.w);if(ERR_WORDS.has(b)){add(x.s,x.e,'err',b);continue}
@@ -320,15 +323,44 @@ function analyzePara(text,ctx){
   if(nW<12)sc=20+(sc-20)*nW/12;
   return{t:text,nW,hits:hits.sort((a,b)=>a.s-b.s),para,by,contrib,score:Math.round(Math.max(0,Math.min(100,sc))),short:nW<12}}
 
+/* ---------- traces of a "humanizer" tool: errors added by a machine look different from a person's ---------- */
+const KBR=[[...'ضصثقفغعهخحجد'],[...'شسيبلاتنمكط'],['ئ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ']],KBP={};KBR.forEach((r,y)=>r.forEach((c,x)=>{KBP[c]=[x+[0,.25,.75][y],y]}));KBP['ذ']=[-1,-1];
+const kbAdj=(a,b)=>{const p=KBP[a],q=KBP[b];return!!(p&&q&&Math.hypot(p[0]-q[0],p[1]-q[1])<=1.6)};
+const SPELL=c=>({'أ':'ا','إ':'ا','آ':'ا','ى':'ي'}[c]||c);
+function humanizer(P,src){const out=[],words=[],errAt=[];let wi=0;
+  for(const p of P){if(p.score==null)continue;let m;RE_TOK.lastIndex=0;const starts=[];while((m=RE_TOK.exec(p.t))){if(RE_AR.test(m[0]))words.push(stripD(m[0]));starts.push(m.index)}
+    for(const h of p.hits)if(h.k==='err'||h.k==='typo'||h.k==='pun'){let k=starts.findIndex(x=>x>h.s);errAt.push(wi+(k<0?starts.length:k))}wi+=starts.length}
+  /* 1. the same word written right in one place and wrong in another (hamza, ة/ه, ى/ي) */
+  const grp=new Map();for(const w of words){if(w.length<4)continue;const k=[...w].map(SPELL).join('');if(!grp.has(k))grp.set(k,new Map());const g=grp.get(k);g.set(w,(g.get(w)||0)+1)}
+  const mix=[];for(const g of grp.values())if(g.size>1){const v=[...g.keys()];if(v.some(x=>/[أإآى]/.test(x)))mix.push(v.slice(0,2).join(' / '))}
+  if(mix.length>=3)out.push({k:'hzmix',n:mix.length,ex:mix.slice(0,3)});
+  /* 2. one-letter slips between letters that are far apart on the Arabic keyboard */
+  const fr=new Map();for(const w of words)if(w.length>=5)fr.set(w,(fr.get(w)||0)+1);const far=[];
+  for(const[w,c]of fr){if(c!==1)continue;for(const[v,d]of fr){if(d<3||v.length!==w.length||v===w)continue;let diff=[];for(let i=0;i<w.length;i++)if(w[i]!==v[i])diff.push(i);
+      if(diff.length===1){const a=w[diff[0]],b=v[diff[0]];if(SPELL(a)!==SPELL(b)&&!kbAdj(a,b))far.push(v+' → '+w);break}}}
+  if(far.length>=2)out.push({k:'hzkbd',n:far.length,ex:far.slice(0,3)});
+  /* 3. look-alike letters from other alphabets (Persian ی ک, Latin/Cyrillic inside Arabic words, presentation forms) */
+  if(src!=='pdf'){let g=0;const ex=[];for(const p of P){if(p.score==null)continue;for(const m of p.t.matchAll(/\S*(?:[\u06CC\u06A9\u06C1\u06D5\uFB50-\uFDFF\uFE70-\uFEFC]|[\u0621-\u064A][A-Za-z\u0400-\u04FF]|[A-Za-z\u0400-\u04FF][\u0621-\u064A])\S*/g)){g++;if(ex.length<3)ex.push(m[0])}}if(g)out.push({k:'hzglyph',n:g,ex})}
+  /* 4. slips spread at even distances, like a rule "one error every N words" */
+  if(errAt.length>=6){const gaps=[];errAt.sort((a,b)=>a-b);for(let i=1;i<errAt.length;i++)gaps.push(errAt[i]-errAt[i-1]);const mu=gaps.reduce((a,b)=>a+b,0)/gaps.length,sd=Math.sqrt(gaps.reduce((a,b)=>a+(b-mu)**2,0)/gaps.length);if(mu>=4&&sd/mu<0.35)out.push({k:'hzeven',n:errAt.length,ex:[Math.round(mu)+'']})}
+  /* 5. stock phrases and many slips in the same paragraph */
+  const cl=P.filter(p=>p.score!=null&&(p.by.phr||0)>=2&&((p.by.err||0)+(p.by.typo||0))>=3).length;if(cl)out.push({k:'hzclash',n:cl,ex:[]});
+  return out}
+const HZ_PTS={hzmix:[6,24],hzkbd:[4,12],hzglyph:[15,25],hzeven:[10,10],hzclash:[8,16]};
+
 /* ---------- one submission: paragraphs + the technical evidence of its files ---------- */
 function scoreSub(sub,ctx){
   const P=[];for(const f of sub.files)if(f.paras)for(const t of f.paras){const word=f.kind==='docx'||(f.kind==='html'&&f.tech&&f.tech.word)||(f.kind==='pdf'&&f.tech&&/word/i.test((f.tech.producer||'')+(f.tech.creator||'')));
       P.push(Object.assign(analyzePara(t,Object.assign({},ctx,{word})),{f:f.name}))}
-  const words=P.reduce((a,p)=>a+p.nW,0),use=P.filter(p=>!p.short),U=use.length?use:P;
-  let textScore=null;if(U.length){const mx=Math.max(...U.map(p=>p.score)),tw=U.reduce((a,p)=>a+p.nW,0)||1,mean=U.reduce((a,p)=>a+p.score*p.nW,0)/tw;textScore=0.55*mx+0.45*mean}
+  /* humanizer traces: when found, the "human" slips are probably added by the tool, so they no longer lower the score */
+  const src=sub.files.every(f=>f.kind==='pdf')?'pdf':'';const HZ=humanizer(P,src);let hzPts=0;
+  for(const h of HZ){const[w,cap]=(ctx.hz&&ctx.hz[h.k])||HZ_PTS[h.k];h.pts=Math.min(cap,w*(h.k==='hzglyph'?(h.n>=3?2:1):h.n));if(h.k==='hzglyph')h.pts=Math.min(cap,h.n>=3?25:15);hzPts+=h.pts}
+  const off=hzPts>=15;if(off)for(const p of P){if(p.score==null)continue;let sc=20;for(const k in p.contrib){if(k==='err'||k==='typo'||k==='pun'||k==='run'){p.contrib[k]=0;continue}sc+=p.contrib[k]}if(p.nW<12)sc=20+(sc-20)*p.nW/12;p.score=Math.round(Math.max(0,Math.min(100,sc)));p.hzOff=true}
+  const SP=P.filter(p=>p.score!=null),words=P.reduce((a,p)=>a+p.nW,0),use=SP.filter(p=>!p.short),U=use.length?use:SP;
+  let textScore=null;if(U.length&&U.every(p=>p.score!=null)){const mx=Math.max(...U.map(p=>p.score)),tw=U.reduce((a,p)=>a+p.nW,0)||1,mean=U.reduce((a,p)=>a+p.score*p.nW,0)/tw;textScore=0.55*mx+0.45*mean}
   /* reasons from the text: total effect of each signal */
   const R=[],agg={},ex={};for(const p of P)for(const k in p.contrib){agg[k]=(agg[k]||0)+p.contrib[k]*Math.max(.3,Math.min(1,p.nW/40));(ex[k]=ex[k]||[]);for(const h of p.hits)if(h.k===k&&ex[k].length<4&&!ex[k].includes(h.why))ex[k].push(h.why)}
-  for(const k in agg){const n=P.reduce((a,p)=>a+(p.by[k]||0),0);R.push({k,pts:agg[k],n,ex:ex[k]||[]})}
+  for(const k in agg){const n=P.reduce((a,p)=>a+(p.by[k]||0),0);R.push({k,pts:agg[k],n,ex:ex[k]||[],off:off&&(k==='err'||k==='typo'||k==='pun'||k==='run')})}
   /* technical evidence */
   const T=ctx.tech,tech=[];let tsum=0;const tr=(k,pts,arg)=>{tech.push({k,pts,arg});tsum+=pts};
   for(const f of sub.files){const t=f.tech||{};
@@ -343,11 +375,13 @@ function scoreSub(sub,ctx){
     if(f.kind==='pdf'){if(t.browser)tr('browser',T.browser,t.producer);else if(t.producer||t.creator)tr('pdfsrc',0,t.creator||t.producer)}
     const au=f.kind==='docx'?t.creator:f.kind==='pdf'?t.author:'';if(au&&!nameMatch(au,sub.name))tr('creator',/[\u0600-\u06FF]/.test(au)===/[\u0600-\u06FF]/.test(sub.name)?T.creator:0,au)}
   if(sub.sim){if(sub.sim.top&&sub.sim.top.c>=0.35)tr('pair',T.pair,[sub.sim.top.name,Math.round(sub.sim.top.c*100)]);if(sub.sim.shared>=0.05&&sub.sim.sharedN>=5)tr('shared',T.shared,Math.round(sub.sim.shared*100))}
+  for(const h of HZ)tr(h.k,h.pts,{n:h.n,ex:h.ex});if(off)tr('hzoff',0);
+  if(P.length&&!SP.length)tr('lang',0);
   /* uncheckable parts */
-  const bad=sub.files.filter(f=>!f.paras||!f.paras.length);
+  const bad=sub.files.filter(f=>!f.paras||!f.paras.length);for(const f of sub.files)if(f.tech&&f.tech.broken)tr('broken',0,f.tech.broken);
   let score=null;if(textScore!=null)score=Math.round(Math.max(0,Math.min(100,textScore+tsum)));
   const th=ctx.th,level=score==null?'none':score>=th.high?'high':score>=th.rev?'rev':'low';
-  return{paras:P,words,score,textScore:textScore==null?null:Math.round(textScore),reasons:R,tech,level,bad}}
+  return{paras:P,words,score,textScore:textScore==null?null:Math.round(textScore),reasons:R,tech,level,bad,hz:off}}
 const GENERIC=/^(user|admin|administrator|owner|hp|dell|lenovo|asus|acer|pc|windows user|microsoft office user|office|student|mac|apple|ipad|iphone|المستخدم|مستخدم|\s*)$/i;
 function nameMatch(a,b){if(GENERIC.test(String(a).trim()))return true;const tk=s=>normWord(String(s)).replace(/[^\u0621-\u064Aa-z\s]/g,' ').split(/\s+/).filter(x=>x.length>=3);const A=tk(a),B=new Set(tk(b));if(!A.length||!B.size)return true;return A.some(x=>B.has(x))}
 
@@ -365,7 +399,7 @@ function sharedSpans(text,other){const N=normMap(text),toks=[];let m;const re=/[
   const on=new Array(toks.length).fill(false);for(let i=0;i+2<toks.length;i++)if(other.has(toks[i].w+' '+toks[i+1].w+' '+toks[i+2].w))on[i]=on[i+1]=on[i+2]=true;
   const out=[];for(let i=0;i<toks.length;i++)if(on[i]){let j=i;while(j+1<toks.length&&on[j+1])j++;out.push({s:toks[i].s,e:toks[j].e,k:'sim'});i=j}return out}
 
-if(typeof module!=='undefined'&&module.exports)module.exports={analyzePara,scoreSub,phraseMatchers,wordSet,similarity,sharedSpans,normMap,DEF_PHRASES,DEF_HUMAN,DEF_W,DEF_TECH,DEF_TH,SIG_AI,SIG_HU};
+if(typeof module!=='undefined'&&module.exports)module.exports={humanizer,HZ_PTS,analyzePara,scoreSub,phraseMatchers,wordSet,similarity,sharedSpans,normMap,DEF_PHRASES,DEF_HUMAN,DEF_W,DEF_TECH,DEF_TH,SIG_AI,SIG_HU};
 
 /* ---------- zip (no libraries) ---------- */
 async function zipEntries(file){
@@ -413,7 +447,7 @@ async function zipRead(file,en){
 
 /* ================= Check — file readers (browser) =================
    Moodle ZIP → students → files. Each file gives paragraphs (text) and "tech" (traces of where the text came from). */
-const KIND=n=>{const e=(n.split('.').pop()||'').toLowerCase();return e==='html'||e==='htm'?'html':e==='docx'?'docx':e==='pdf'?'pdf':e==='txt'?'txt':/^(jpe?g|png|heic|heif|webp|gif|bmp|tiff?)$/.test(e)?'img':e==='doc'?'doc':'other'};
+const KIND=n=>{const e=(/\./.test(n)?n.split('.').pop():'').toLowerCase();return e==='html'||e==='htm'?'html':e==='docx'?'docx':e==='pdf'?'pdf':e==='txt'?'txt':/^(jpe?g|png|heic|heif|webp|gif|bmp|tiff?)$/.test(e)?'img':e==='doc'?'doc':'other'};
 const JUNK=e=>!e.name.endsWith('/')&&!/(^|\/)(__MACOSX|\.DS_Store|Thumbs\.db)/i.test(e.name)&&!/(^|\/)\._/.test(e.name);
 function parseFolder(f){const m=f.match(/(?:^|_)(\d{4,})(?:_|$)/);const sid=m?m[1]:'';let n=f.replace(/assignsubmission_[a-z]*_?/gi,'');if(sid)n=n.replace(sid,'');n=n.replace(/_+/g,' ').trim();return{sid,name:n||f}}
 const STU_RE=/_assignsubmission_/i,SID_RE=/(?:^|_)\d{4,}(?:_|$)/;
@@ -527,14 +561,25 @@ async function readPdf(blob){const{m,base}=await pdfjs(),data=new Uint8Array(awa
 async function readTxt(blob){const b=new Uint8Array(await blob.arrayBuffer());let t=new TextDecoder('utf-8').decode(b);if(/�/.test(t)){try{t=new TextDecoder('windows-1256').decode(b)}catch(e){}}
   const tech={links:[]};if(LINK_RE.test(t))tech.links.push((t.match(/\S*(utm_source=\w+|chatgpt\.com)\S*/)||[''])[0]);return{paras:splitParas(t),tech}}
 
+/* a PDF whose font map is broken (e.g. Word 2010 + Simplified Arabic) gives wrong letters: «على» → «عمى», «الإسلامية» → «اإلسالمية».
+   Signs that never occur in real Arabic text: few common function words, lam-alef reversed at the start of words, tanween in the middle of a word. */
+const FW=new Set('في من على إلى الى أن ان التي الذي هذا هذه ما لا مع عن كان كانت هو هي أو او بين كل قد ثم بل لم لن حيث كما ذلك تلك عند بعد قبل لكن إن إذا اذا منذ حتى أي اي'.split(' '));
+function quality(ps){const w=ps.join(' ').match(/[\u0621-\u064A\u064B-\u0652]+/g)||[];if(w.length<60)return null;
+  let fw=0,lr=0,mt=0;for(const x0 of w){const x=x0.replace(/[\u064B-\u0652]/g,'');if(FW.has(x)||(x[0]==='و'&&FW.has(x.slice(1))))fw++;if(/^(و|ب|ف|ك|ل)?(اال|اإل|األ|اآل)/.test(x))lr++;if(/[\u064B-\u064D](?![اى]?[\u064B-\u0652]*$)[\u0621-\u064A]/.test(x0))mt++}
+  const a=fw/w.length,b=lr/w.length,c=mt/w.length;return(a<0.08||b>0.01||c>0.01)?{fw:Math.round(a*100),lr:Math.round(b*1000)/10,mt:Math.round(c*1000)/10}:null}
+/* long reports: stop at the references list */
+function cutRefs(ps){if(ps.length<12)return ps;for(let i=Math.floor(ps.length*0.6);i<ps.length;i++){if(/^\s*(قائمة\s+)?(المراجع|المصادر|المصادر\s+والمراجع|المراجع\s+والمصادر)\s*:?\s*$|^\s*(references|bibliography)\s*:?\s*$/i.test(ps[i]))return ps.slice(0,i)}return ps}
 const wc=ps=>ps.reduce((a,p)=>a+(p.match(/[ء-يA-Za-z0-9]+/g)||[]).length,0);
-async function readOne(name,blob){const kind=KIND(name),f={name,kind,size:blob.size};
+async function readOne(name,blob,folder){let kind=KIND(name);
+  if(kind==='other'&&blob.size<3e6){try{const head=await blob.slice(0,600).text();if(/^\s*(<!doctype html|<html|<body|<p[\s>]|<div[\s>]|<span[\s>]|<h\d)/i.test(head)||(/onlinetext/i.test(folder||'')&&/<[a-z]/i.test(head)))kind='html'}catch(e){}}
+  if(kind==='img'&&/onlinetext/i.test(folder||''))kind='imgin';
+  const f={name,kind,size:blob.size};
   try{let r=null;
     if(kind==='html')r=readHtml(await blob.text());
     else if(kind==='docx')r=await readDocx(blob);
     else if(kind==='pdf')r=await readPdf(blob);
     else if(kind==='txt')r=await readTxt(blob);
-    if(r){f.paras=r.paras;f.tech=r.tech;f.words=wc(r.paras)}}
+    if(r){f.paras=cutRefs(r.paras);f.tech=r.tech;f.words=wc(f.paras);const q=quality(f.paras);if(q){f.tech.broken=q;f.brokenParas=f.paras.slice(0,3);f.paras=[]}}}
   catch(e){f.err=String(e&&e.message||e).slice(0,160)}
   return f}
 
@@ -549,14 +594,14 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[];
   let i=0;for(const j of jobs){onp&&onp(++i,jobs.length,j.fn);
     const pf=j.loose?{sid:'',name:j.folder}:parseFolder(j.folder),key=pf.sid||pf.name;
     if(!groups.has(key))groups.set(key,{id:Math.random().toString(36).slice(2,10),sid:pf.sid,name:pf.name,folder:j.folder,files:[],note:''});
-    let f;try{f=await readOne(j.fn,await j.get())}catch(e){f={name:j.fn,kind:KIND(j.fn),err:String(e&&e.message||e)}}
+    let f;try{f=await readOne(j.fn,await j.get(),j.folder)}catch(e){f={name:j.fn,kind:KIND(j.fn),err:String(e&&e.message||e)}}
     groups.get(key).files.push(f);await new Promise(r=>setTimeout(r,0))}
   return[...groups.values()]}
 
 </script>
 <script>
 'use strict';
-const APP_VER='1.0.0';
+const APP_VER='1.1.0';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -575,6 +620,10 @@ const shortLink=u=>{try{const x=new URL(u),m=x.search.match(/utm_source=[^&]+/);
 /* ---------- words (two faces) ---------- */
 const TX={
 ar:{dir:'rtl',
+  dest:'إلى أين تذهب الملفات؟',newAsg:'تكليف جديد',addTo:'إضافة للتكليف الحالي',addInfo:'تُضاف إلى',course:'المساق',asg:'التكليف',asgPh:'مثلاً: نظرية العمارة · التمرين الأول',cont:'متابعة',noCourse:'بلا مساق',
+  curAsg:'التكليف الحالي',delB:'حذف التكليف',confirmDelB:'حذف التكليف وكل نتائجه من الجهاز؟',setHz:'أوزان آثار أداة الأنسنة (نقاط لكل مرة · الحد)',
+  imgin:'صورة داخل النص (لا تُفحص)',brokenF:'نص الـ PDF تالف: الحروف مقروءة غلط بسبب ترميز الخط (غالباً Word 2010 مع خط Simplified Arabic). لم يُحسب له مؤشر — اطلب ملف Word.',hzP:'آثار أنسنة',hzOffR:'لم تُحتسب: على الأغلب أضافتها أداة أنسنة',
+  HZ:{hzmix:'نفس الكلمة صح ومرة غلط',hzkbd:'أخطاء بين حروف متباعدة على الكيبورد',hzglyph:'حروف شبيهة من أبجديات أخرى',hzeven:'أخطاء موزعة بانتظام',hzclash:'عبارات جاهزة مع أخطاء كثيرة'},
   disc:'النتيجة مؤشر يساعدك تقرر مين تراجع، وليست دليلاً أو حكماً. القرار النهائي لك، مثلاً بعد سؤالين شفهيين للطالب.',
   import:'استيراد',importD:'ملف ZIP من المودل (عرض جميع التسليمات ← تنزيل جميع التسليمات) أو ملفات منفردة',list:'النتائج',listD:'ترتيب الطلاب حسب المؤشر',sim:'التشابه',simD:'التشابه بين نصوص الطلاب',
   lang:'English',langD:'تبديل لغة الواجهة',theme:'المظهر',themeD:'فاتح أو داكن',settings:'الإعدادات',settingsD:'العبارات والأوزان والعتبات والحفظ',export:'تصدير',exportD:'CSV أو تقرير PDF',
@@ -608,10 +657,16 @@ ar:{dir:'rtl',
   T:{link:a=>'رابط من أداة ذكاء اصطناعي: '+shortLink(a),gpt:a=>'آثار نسخ من صفحة دردشة ('+a+')',word:()=>'كُتب في Word ولُصق في المودل',plain:()=>'نص نظيف بلا تنسيق: كُتب في المودل أو لُصق كنص عادي',invis:a=>'رموز غير مرئية ('+a+')',
      norec:a=>'لا يوجد سجل كتابة'+(a?' ('+a+')':''),speed:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',speed2:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',slow:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير (وقت كافٍ)',time:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',
      onesess:a=>a+'٪ من النص في جلسة كتابة واحدة',manysess:a=>'النص موزع على '+a+' جلسات كتابة',lowrev:a=>'حُفظ الملف '+a+' مرة فقط',paste:a=>'تنسيق ملصوق داخل الملف ('+a+')',browser:a=>'PDF مطبوع من المتصفح ('+a+')',pdfsrc:a=>'منتِج الـ PDF: '+a,
-     creator:a=>'صاحب الملف «'+a+'» لا يطابق اسم الطالب (تحقق يدوياً)',pair:a=>'تشابه '+a[1]+'٪ مع '+a[0],shared:a=>a+'٪ من الصياغة موجودة عند 3 طلاب أو أكثر'},
+     creator:a=>'صاحب الملف «'+a+'» لا يطابق اسم الطالب (تحقق يدوياً)',
+     broken:a=>'نص الـ PDF تالف (كلمات شائعة '+a.fw+'٪، لام-ألف مقلوبة '+a.lr+'٪): لم يُحسب له مؤشر',lang:()=>'النص بالإنجليزية: المؤشرات العربية لا تنطبق عليه',hzoff:()=>'آثار أداة أنسنة: الأخطاء البشرية لم تُحتسب لأنها على الأغلب مضافة',
+     hzmix:a=>'نفس الكلمة مكتوبة صح ومرة غلط: '+a.ex.join('، '),hzkbd:a=>'أخطاء بين حروف متباعدة على الكيبورد: '+a.ex.join('، '),hzglyph:a=>'حروف شبيهة من أبجديات أخرى: '+a.ex.join('، '),hzeven:a=>'الأخطاء موزعة بانتظام، تقريباً كل '+a.ex[0]+' كلمات',hzclash:a=>'عبارات جاهزة مع أخطاء كثيرة في '+a.n+' فقرة',pair:a=>'تشابه '+a[1]+'٪ مع '+a[0],shared:a=>a+'٪ من الصياغة موجودة عند 3 طلاب أو أكثر'},
   TK:{link:'رابط من أداة ذكاء اصطناعي',gpt:'آثار نسخ من صفحة دردشة',word:'آثار Word في نص المودل',invis:'رموز غير مرئية في HTML',speed:'سرعة كتابة عالية جداً',speed2:'سرعة كتابة عالية',slow:'وقت تحرير كافٍ',onesess:'جلسة كتابة واحدة',manysess:'جلسات كتابة كثيرة',lowrev:'مرات حفظ قليلة',creator:'صاحب الملف مختلف',paste:'تنسيق ملصوق',browser:'PDF من المتصفح',shared:'صياغة مشتركة مع الصف',pair:'تشابه مع طالب'},
   M:{app:'البرنامج',time:'دقائق التحرير',rev:'مرات الحفظ',sess:'جلسات الكتابة',top:'أكبر جلسة',creator:'المؤلف',lastBy:'آخر تعديل',created:'الإنشاء',modified:'التعديل',producer:'المنتِج',pcreator:'برنامج الإنشاء',pages:'الصفحات'}},
 en:{dir:'ltr',
+  dest:'Where do these files go?',newAsg:'New assignment',addTo:'Add to current assignment',addInfo:'Added to',course:'Course',asg:'Assignment',asgPh:'e.g. Architecture theory · Exercise 1',cont:'Continue',noCourse:'No course',
+  curAsg:'Current assignment',delB:'Delete assignment',confirmDelB:'Delete the assignment and all its results from this device?',setHz:'Humanizer trace weights (points per hit · max)',
+  imgin:'Image inside the text (not checked)',brokenF:'Broken PDF text: letters are read wrongly because of the font map (usually Word 2010 with Simplified Arabic). No score — ask for a Word file.',hzP:'humanizer traces',hzOffR:'Not counted: probably added by a humanizer tool',
+  HZ:{hzmix:'Same word right and wrong',hzkbd:'Slips between far-apart keys',hzglyph:'Look-alike letters from other alphabets',hzeven:'Evenly spaced errors',hzclash:'Stock phrases with many errors'},
   disc:'The score is an indicator to help you decide whom to review — not proof or a verdict. The decision is yours, for example after two oral questions.',
   import:'Import',importD:'A Moodle ZIP (View all submissions → Download all submissions) or single files',list:'Results',listD:'Students ranked by score',sim:'Similarity',simD:'Similarity between students\' texts',
   lang:'العربية',langD:'Switch the interface language',theme:'Theme',themeD:'Light or dark',settings:'Settings',settingsD:'Phrases, weights, thresholds and saving',export:'Export',exportD:'CSV or PDF report',
@@ -645,19 +700,26 @@ en:{dir:'ltr',
   T:{link:a=>'Link from an AI tool: '+shortLink(a),gpt:a=>'Traces of copying from a chat page ('+a+')',word:()=>'Written in Word, pasted into Moodle',plain:()=>'Clean text with no formatting: typed in Moodle or pasted as plain text',invis:a=>'Invisible characters ('+a+')',
      norec:a=>'No writing record'+(a?' ('+a+')':''),speed:a=>a[0]+' words in '+a[1]+' min of editing',speed2:a=>a[0]+' words in '+a[1]+' min of editing',slow:a=>a[0]+' words in '+a[1]+' min of editing (ample time)',time:a=>a[0]+' words in '+a[1]+' min of editing',
      onesess:a=>a+'% of the text in one writing session',manysess:a=>'Text spread over '+a+' writing sessions',lowrev:a=>'Saved only '+a+' time(s)',paste:a=>'Pasted formatting inside the file ('+a+')',browser:a=>'PDF printed from a browser ('+a+')',pdfsrc:a=>'PDF producer: '+a,
-     creator:a=>'File author «'+a+'» does not match the student',pair:a=>a[1]+'% similar to '+a[0],shared:a=>a+'% of the wording also appears in 3+ students'},
+     creator:a=>'File author «'+a+'» does not match the student',
+     broken:a=>'Broken PDF text (common words '+a.fw+'%, reversed lam-alef '+a.lr+'%): not scored',lang:()=>'English text: the Arabic signals do not apply',hzoff:()=>'Humanizer traces: human slips not counted, probably added by the tool',
+     hzmix:a=>'Same word written right and wrong: '+a.ex.join(', '),hzkbd:a=>'Slips between far-apart keys: '+a.ex.join(', '),hzglyph:a=>'Look-alike letters: '+a.ex.join(', '),hzeven:a=>'Errors evenly spaced, about every '+a.ex[0]+' words',hzclash:a=>'Stock phrases with many errors in '+a.n+' paragraph(s)',pair:a=>a[1]+'% similar to '+a[0],shared:a=>a+'% of the wording also appears in 3+ students'},
   TK:{link:'Link from an AI tool',gpt:'Traces of a chat page',word:'Word traces in Moodle text',invis:'Invisible characters in HTML',speed:'Very fast writing',speed2:'Fast writing',slow:'Ample editing time',onesess:'One writing session',manysess:'Many writing sessions',lowrev:'Few saves',creator:'Different file author',paste:'Pasted formatting',browser:'PDF from a browser',shared:'Wording shared with the class',pair:'Similar to a student'},
   M:{app:'Application',time:'Editing minutes',rev:'Saves',sess:'Writing sessions',top:'Largest session',creator:'Author',lastBy:'Last modified by',created:'Created',modified:'Modified',producer:'Producer',pcreator:'Creator app',pages:'Pages'}}};
 let L=TX.ar;const t=k=>L[k]!=null?L[k]:(TX.en[k]!=null?TX.en[k]:k);
 
 /* ---------- settings, ui, state ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
-const SET_DEF=()=>({phr:DEF_PHRASES,hum:DEF_HUMAN,w:clone(DEF_W),tech:clone(DEF_TECH),th:clone(DEF_TH),keep:false});
+const SET_DEF=()=>({v:2,phr:DEF_PHRASES,hum:DEF_HUMAN,w:clone(DEF_W),tech:clone(DEF_TECH),hz:clone(HZ_PTS),th:clone(DEF_TH),keep:true});
 let SET=SET_DEF();
 const UI={lang:'ar',theme:'light',sort:'score',dir:-1,filter:'all',q:'',showA:true,showH:true};
-const S={subs:[],name:'',at:0,view:'empty',cur:null,pair:null};
+/* every import is an assignment (تكليف) that belongs to a course (مساق), like exercises in Grade */
+const S={batches:[],b:null,view:'empty',cur:null,pair:null};
+const curB=()=>S.batches.find(x=>x.id===S.b)||null;
+Object.defineProperty(S,'subs',{get(){const b=curB();return b?b.subs:[]},set(v){const b=curB();if(b)b.subs=v}});
+Object.defineProperty(S,'name',{get(){const b=curB();return b?b.name:''}});
+const bid=()=>Math.random().toString(36).slice(2,10);
 const R=new Map();let SIM={pairs:[],sh:[]};
-function setLoad(){try{const o=JSON.parse(localStorage.getItem('check-set')||'null');if(o){SET=Object.assign(SET_DEF(),o);SET.w=Object.assign(clone(DEF_W),o.w||{});SET.tech=Object.assign(clone(DEF_TECH),o.tech||{});SET.th=Object.assign(clone(DEF_TH),o.th||{})}}catch(e){}
+function setLoad(){try{const o=JSON.parse(localStorage.getItem('check-set')||'null');if(o){SET=Object.assign(SET_DEF(),o);SET.w=Object.assign(clone(DEF_W),o.w||{});SET.tech=Object.assign(clone(DEF_TECH),o.tech||{});SET.hz=Object.assign(clone(HZ_PTS),o.hz||{});SET.th=Object.assign(clone(DEF_TH),o.th||{});if(!o.v||o.v<2){SET.keep=true;SET.v=2;setSave()}}}catch(e){}
   try{Object.assign(UI,JSON.parse(localStorage.getItem('check-ui')||'{}'))}catch(e){}}
 const setSave=()=>{try{localStorage.setItem('check-set',JSON.stringify(SET))}catch(e){}};
 const uiSave=()=>{try{const{q,...o}=UI;localStorage.setItem('check-ui',JSON.stringify(o))}catch(e){}};
@@ -665,18 +727,18 @@ const uiSave=()=>{try{const{q,...o}=UI;localStorage.setItem('check-ui',JSON.stri
 let db=null;
 function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('check-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}})}
 function idb(mode,fn){return new Promise(res=>{if(!db)return res(undefined);try{const tr=db.transaction('kv',mode),o=fn(tr.objectStore('kv'));tr.oncomplete=()=>res(o&&o.result);tr.onerror=tr.onabort=()=>res(undefined)}catch(e){res(undefined)}})}
-let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!SET.keep)return;idb('readwrite',s=>s.put(JSON.stringify({subs:S.subs,name:S.name,at:S.at}),'state'))},400)}
-async function load(){if(!SET.keep)return;const j=await idb('readonly',s=>s.get('state'));if(j)try{const o=JSON.parse(j);S.subs=o.subs||[];S.name=o.name||'';S.at=o.at||0}catch(e){}}
+let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!SET.keep)return;idb('readwrite',s=>s.put(JSON.stringify({v:2,batches:S.batches,b:S.b}),'state'))},400)}
+async function load(){if(!SET.keep)return;const j=await idb('readonly',s=>s.get('state'));if(j)try{const o=JSON.parse(j);if(o.batches){S.batches=o.batches;S.b=o.b}else if(o.subs&&o.subs.length){const b={id:bid(),course:'',name:o.name||'—',at:o.at||Date.now(),subs:o.subs};S.batches=[b];S.b=b.id}if(!curB()&&S.batches[0])S.b=S.batches[0].id}catch(e){}}
 const wipe=()=>idb('readwrite',s=>s.delete('state'));
 
 /* ---------- analysis of the whole batch ---------- */
-function ctx(){return{phr:phraseMatchers(SET.phr),hum:wordSet(SET.hum),w:SET.w,tech:SET.tech,th:SET.th}}
+function ctx(){return{phr:phraseMatchers(SET.phr),hum:wordSet(SET.hum),w:SET.w,tech:SET.tech,hz:SET.hz,th:SET.th}}
 function runAll(){const c=ctx();SIM=similarity(S.subs.filter(s=>s.files.some(f=>f.paras&&f.paras.length)));R.clear();for(const s of S.subs)R.set(s.id,scoreSub(s,c))}
 const res=id=>R.get(id);
 function topReasons(r,n=3){const L2=[];for(const x of r.tech)if(x.pts)L2.push({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k});for(const x of r.reasons)if(Math.round(x.pts))L2.push({pts:x.pts,txt:t('S')[x.k]+(x.ex.length?': '+x.ex.slice(0,2).join('، '):'')});
   L2.sort((a,b)=>r.level==='low'?a.pts-b.pts:b.pts-a.pts);return L2.slice(0,n)}
 const lvColor=l=>l==='high'?'var(--bad)':l==='rev'?'var(--warn)':l==='low'?'var(--ok)':'var(--line)';
-const kindName=k=>({html:'HTML',docx:'Word',pdf:'PDF',txt:'TXT',img:'IMG',doc:'DOC',other:'—'}[k]||k);
+const kindName=k=>({html:'HTML',docx:'Word',pdf:'PDF',txt:'TXT',img:'IMG',imgin:'IMG',doc:'DOC',other:'—'}[k]||k);
 
 /* ---------- small ui helpers ---------- */
 let toastT;function toast(m){let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3200)}
@@ -708,19 +770,32 @@ addEventListener('scroll',()=>{hideTip();const b=$('#bub');if(b)b.remove()},true
 
 /* ---------- import ---------- */
 async function importFiles(files){if(!files.length)return;
-  let mode='replace';if(S.subs.length){mode=await ask(t('confirmNew'),[['add',t('add')],['replace',t('replace'),'dark']]);if(!mode)return}
+  const dest=await askBatch(files);if(!dest)return;
   const b=busy(t('reading'));
   try{const subs=await readInputs(files,(i,n,fn)=>b.set(t('reading'),fn+'  ('+i+' / '+n+')',i/n));
-    if(mode==='replace'){S.subs=subs;S.name=files.length===1?files[0].name.replace(/\.[^.]+$/,''):'';S.at=Date.now()}
+    if(dest.mode==='new'){const b={id:bid(),course:dest.course,name:dest.name,at:Date.now(),subs};S.batches.push(b);S.b=b.id}
     else{for(const s of subs){const o=S.subs.find(x=>(s.sid&&x.sid===s.sid)||x.name===s.name);if(o)o.files.push(...s.files);else S.subs.push(s)}}
     b.set(t('analyzing'),'',1);await tick();runAll();save();S.view='list';S.cur=null;render();toast(t('done')(t('students')(S.subs.length)))}
   catch(e){toast(String(e&&e.message||e))}
   finally{b.close()}}
+/* which course and assignment the files belong to (Moodle ZIP names look like «EARC2214-3762-assignment-101-395976.zip») */
+function guessName(files){const n=(files[0]&&files[0].name||'').replace(/\.[^.]+$/,'');const m=n.match(/^([A-Za-z]{2,6}\s?\d{3,5})-\d+-(.+?)(?:-\d+-\d+)?$/);return m?{course:m[1].toUpperCase(),name:m[2].replace(/_/g,' ').trim()}:{course:'',name:files.length===1?n:''}}
+function askBatch(files){return new Promise(res=>{const g=guessName(files),courses=[...new Set(S.batches.map(b=>b.course).filter(Boolean))],cb=curB();
+  const m=modal(`<div class="mh"><h2>${esc(t('dest'))}</h2><button class="ib" id="aX"${T(t('cancel'),'')}>${ic('close')}</button></div>
+   ${cb?`<div class="seg" style="align-self:flex-start"><button id="mNew" class="on">${esc(t('newAsg'))}</button><button id="mAdd">${esc(t('addTo'))}</button></div><div class="small" id="addInfo" hidden>${esc(t('addInfo'))}: ${esc((cb.course?cb.course+' · ':'')+cb.name)}</div>`:''}
+   <div id="newF" class="fld" style="gap:12px"><label>${esc(t('course'))}<input type="text" id="aCo" list="coL" value="${esc(g.course||(cb&&cb.course)||'')}" placeholder="EARC2214"><datalist id="coL">${courses.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+   <label>${esc(t('asg'))}<input type="text" id="aNm" value="${esc(g.name)}" placeholder="${esc(t('asgPh'))}" dir="auto"></label></div>
+   <div class="row"><span class="sp"></span><button class="btn dark" id="aOk">${esc(t('cont'))}</button></div>`);
+  let mode='new';m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='mNew'||b.id==='mAdd'){mode=b.id==='mNew'?'new':'add';$('#mNew',m).classList.toggle('on',mode==='new');$('#mAdd',m).classList.toggle('on',mode==='add');$('#newF',m).hidden=mode==='add';$('#addInfo',m).hidden=mode==='new'}
+    if(b.id==='aX'){m.remove();res(null)}
+    if(b.id==='aOk'){const course=$('#aCo',m).value.trim(),name=$('#aNm',m).value.trim()||t('asg')+' '+(S.batches.length+1);m.remove();res({mode,course,name})}})})}
 function ask(q,opts){return new Promise(r=>{const m=modal(`<h2>${esc(q)}</h2><div class="row"><button class="btn" data-a="">${esc(t('cancel'))}</button><span class="sp"></span>${opts.map(([v,n,c])=>`<button class="btn ${c||''}" data-a="${v}">${esc(n)}</button>`).join('')}</div>`);
   m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;m.remove();r(b.dataset.a||null)})})}
 
 /* a ready-made sample so the app can be tried at once: the three real cases from the handoff, retyped, plus a Word file */
 function sample(){const P=(...a)=>a;
+  const b={id:bid(),course:UI.lang==='ar'?'عيّنة':'Sample',name:UI.lang==='ar'?'تكليف تجريبي':'Sample assignment',at:Date.now(),subs:[]};S.batches.push(b);S.b=b.id;
   S.subs=[
    {id:'s1',sid:'90001',name:'طالب العيّنة ١',files:[{name:'onlinetext.html',kind:'html',words:150,tech:{plain:true,gpt:[],links:[]},paras:P(
      'قبل دراستي لمادة نظرية العمارة كنت اعتقد ان العمارة هي مجرد مباني جميلة , وكان تفكيري بسيط جدا في هذا الموضوع ولم اكن افهم لماذا يهتم المعماريون بالنظريات والافكار قبل التصميم',
@@ -733,19 +808,22 @@ function sample(){const P=(...a)=>a;
      'ثانيا:بعد الدراسة فالعمارة صارت بالنسبة لي شي اعمق من الشكل وانارني المساق في اخر مقطع لما حكينا عن الاستدامة وبصراحة ما كنت متوقع انه هيك رح يكون')}],note:''},
    {id:'s4',sid:'90004',name:'طالب العيّنة ٤',files:[{name:'essay.docx',kind:'docx',words:72,tech:{app:'Microsoft Office Word 16.0',totalTime:1,revision:1,creator:'Ahmad',lastBy:'Ahmad',created:'2026-11-28T21:02:00Z',modified:'2026-11-28T21:03:00Z',sessions:1,topShare:1,rsids:2,links:['https://www.archdaily.com/1000?utm_source=chatgpt.com']},paras:P(
      'يعد التصميم الداخلي من أهم المجالات التي تجمع بين الفن والوظيفة، حيث يلعب دورا محوريا في تحسين جودة الحياة. ومن خلال توظيف الإضاءة والألوان والمواد بشكل مدروس، يمكن للمصمم خلق بيئة متكاملة تعكس هوية المستخدم. علاوة على ذلك، فإن التصميم المستدام أصبح ضرورة ملحة في عالمنا المعاصر، مما يساهم في تقليل استهلاك الطاقة. وفي الختام، يمكن القول إن التصميم الداخلي ليس مجرد تزيين للمساحات، بل هو عملية إبداعية متكاملة.')}],note:''}];
-  S.name=UI.lang==='ar'?'عيّنة':'Sample';S.at=Date.now();runAll();save();S.view='list';render()}
+  runAll();save();S.view='list';render()}
 
 /* ---------- rendering ---------- */
 const view=$('#view');
 function render(){hideTip();const b=$('#bub');if(b)b.remove();
   document.documentElement.lang=UI.lang;document.documentElement.dir=L.dir;
   $('#disc').innerHTML=ic('info')+'<span>'+esc(t('disc'))+'</span>';
-  const has=S.subs.length>0;$('#bList').classList.toggle('on',S.view==='list'||S.view==='stu');$('#bSim').classList.toggle('on',S.view==='sim'||S.view==='pair');
+  if(!curB()&&S.batches[0])S.b=S.batches[0].id;const has=S.subs.length>0;$('#bList').classList.toggle('on',S.view==='list'||S.view==='stu');$('#bSim').classList.toggle('on',S.view==='sim'||S.view==='pair');
   $('#bList').disabled=$('#bSim').disabled=!has;
   if(!has)S.view='empty';
   ({empty:vEmpty,list:vList,stu:vStu,sim:vSim,pair:vPair}[S.view]||vEmpty)();
   info()}
-function info(){const L2=[];if(S.subs.length){L2.push(t('students')(S.subs.length));L2.push(SET.keep?t('saved'):t('notSaved'))}
+function batchSel(){const el=$('#bSel');if(!el)return;if(!S.batches.length){el.hidden=true;return}el.hidden=false;
+  const cs=[...new Set(S.batches.map(b=>b.course||''))];
+  el.innerHTML=cs.map(c=>{const xs=S.batches.filter(b=>(b.course||'')===c);return`<optgroup label="${esc(c||t('noCourse'))}">${xs.map(b=>`<option value="${b.id}" ${b.id===S.b?'selected':''}>${esc(b.name)} · ${b.subs.length}</option>`).join('')}</optgroup>`}).join('')}
+function info(){batchSel();const L2=[];if(S.subs.length){L2.push(t('students')(S.subs.length));L2.push(SET.keep?t('saved'):t('notSaved'))}
   $('#appver').innerHTML=L2.map(x=>`<span class="ai">${esc(x)}</span>`).join('')+`<span>Check ${APP_VER}</span>`}
 function vEmpty(){view.innerHTML=`<div class="empty"><div class="drop" id="drop"><h2>${esc(t('emptyH'))}</h2><div class="small">${esc(t('emptyD'))}</div>
   <div class="row"><button class="btn dark" data-act="import">${ic('import')}${esc(t('choose'))}</button><button class="btn" data-act="sample">${ic('file')}${esc(t('sample'))}</button></div>
@@ -782,18 +860,18 @@ function techRows(f){const x=f.tech||{},M=t('M'),R2=[];const add=(k,v)=>{if(v!=n
   if(f.kind==='docx'){add('app',x.app);add('time',x.totalTime);add('rev',x.revision);add('sess',x.sessions!=null?x.sessions+(x.rsids?' / '+x.rsids:''):'');add('top',x.topShare!=null?Math.round(x.topShare*100)+'%':'');add('creator',x.creator);add('lastBy',x.lastBy);add('created',d(x.created));add('modified',d(x.modified))}
   if(f.kind==='pdf'){add('producer',x.producer);add('pcreator',x.creator);add('creator',x.author);add('created',x.created);add('modified',x.modified);add('pages',x.pages)}
   return R2.length?`<div class="meta">${R2.join('')}</div>`:''}
-function fileProblem(f){if(f.err)return f.err;if(f.kind==='img')return t('img');if(f.kind==='doc')return t('doc');if(f.kind==='other')return t('other');if(f.kind==='pdf'&&f.tech&&f.tech.noText)return t('scanned');if(!f.paras||!f.paras.length)return t('noText');return''}
+function fileProblem(f){if(f.err)return f.err;if(f.tech&&f.tech.broken)return t('brokenF');if(f.kind==='img')return t('img');if(f.kind==='imgin')return t('imgin');if(f.kind==='doc')return t('doc');if(f.kind==='other')return t('other');if(f.kind==='pdf'&&f.tech&&f.tech.noText)return t('scanned');if(!f.paras||!f.paras.length)return t('noText');return''}
 function vStu(){const s=S.subs.find(x=>x.id===S.cur);if(!s){S.view='list';return vList()}const r=res(s.id),{L2}=rows(),i=L2.findIndex(x=>x.s.id===s.id);
-  const reasons=[...r.tech.map(x=>({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k,ex:''})),...r.reasons.map(x=>({pts:x.pts,txt:t('S')[x.k]+(x.n>1?' ×'+x.n:''),ex:x.ex.join('، ')}))].sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts));
+  const reasons=[...r.tech.map(x=>({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k,ex:''})),...r.reasons.map(x=>({pts:x.pts,off:x.off,txt:t('S')[x.k]+(x.n>1?' ×'+x.n:''),ex:x.ex.join('، ')}))].sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts));
   let pi=0;
   view.innerHTML=`<div class="col"><div class="shead"><button class="ib" data-act="list"${T(t('back'),'')}>${ic(UI.lang==='ar'?'next':'prev')}</button><h2>${esc(s.name)}</h2>
      <div class="legend"><button data-leg="A" class="${UI.showA?'':'off'}"><i style="background:var(--aiu)"></i>${esc(t('showAI'))}</button><button data-leg="H" class="${UI.showH?'':'off'}"><i style="background:var(--huu)"></i>${esc(t('showHU'))}</button></div>
      <button class="ib" data-act="prevSt"${T(t('prevSt'),'')} ${i<=0?'disabled':''}>${ic(L.dir==='rtl'?'next':'prev')}</button><button class="ib" data-act="nextSt"${T(t('nextSt'),'')} ${i>=L2.length-1?'disabled':''}>${ic(L.dir==='rtl'?'prev':'next')}</button></div>
-   <div class="stu"><div class="txt ${UI.showA?'':'hideA'} ${UI.showH?'':'hideH'}" id="txt">${r.paras.map(p=>{pi++;return`<div class="para ${p.short?'short':''}"><div class="ps"${T(t('paraScore'),'')}><b>${p.score}</b><div class="bar"><i style="width:${p.score}%;background:${lvColor(p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low')}"></i></div></div><div class="pt" dir="auto"><span class="fn">${esc(t('para'))} ${pi}${s.files.length>1?' · '+esc(p.f):''}${p.short?' · '+esc(t('short')):''}</span>${marks(p.t,p.hits)}</div></div>`}).join('')||`<div class="small" style="padding:24px">${esc(t('noText'))}</div>`}</div>
+   <div class="stu"><div class="txt ${UI.showA?'':'hideA'} ${UI.showH?'':'hideH'}" id="txt">${r.paras.map(p=>{pi++;return`<div class="para ${p.short?'short':''}"><div class="ps"${T(t('paraScore'),'')}><b>${p.score??'—'}</b><div class="bar"><i style="width:${p.score||0}%;background:${lvColor(p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low')}"></i></div></div><div class="pt" dir="auto"><span class="fn">${esc(t('para'))} ${pi}${s.files.length>1?' · '+esc(p.f):''}${p.lang==='en'?' · English':p.short?' · '+esc(t('short')):''}${p.hzOff?' · '+esc(t('hzP')):''}</span>${marks(p.t,p.hits)}</div></div>`}).join('')||`<div class="small" style="padding:24px">${esc(t('noText'))}</div>`}</div>
    <aside class="side"><div class="card"><div class="big"><b>${r.score==null?'—':r.score}</b><span class="chip lv-${r.level}">${esc(t('lv')[r.level])}</span></div><div class="bar"><i style="width:${r.score||0}%;background:${lvColor(r.level)}"></i></div>
        <div class="small">${r.words} ${esc(t('words'))} · ${esc(t('textScore'))} ${r.textScore??'—'} · ${esc(t('techScore'))} ${(r.tech.reduce((a,x)=>a+x.pts,0)>0?'+':'')+r.tech.reduce((a,x)=>a+x.pts,0)}</div></div>
-     <div class="card"><span class="lab">${esc(t('why'))}</span><ul class="rs">${reasons.map(x=>`<li><span class="pt ${x.pts>0?'p':x.pts<0?'m':'z'}">${x.pts>0?'+':''}${Math.round(x.pts)}</span><span dir="auto">${esc(x.txt)}${x.ex?`<span class="ex">${esc(x.ex)}</span>`:''}</span></li>`).join('')}</ul></div>
-     <div class="card"><span class="lab">${esc(t('filesH'))}</span>${s.files.map(f=>{const pb=fileProblem(f);return`<div><b dir="auto">${esc(f.name)}</b> <span class="small">${kindName(f.kind)}${f.words?' · '+f.words+' '+esc(t('words')):''}</span>${pb?`<div class="bad">${esc(pb)}</div>`:''}${techRows(f)}</div>`}).join('')}</div>
+     <div class="card"><span class="lab">${esc(t('why'))}</span><ul class="rs">${reasons.map(x=>`<li><span class="pt ${x.pts>0?'p':x.pts<0?'m':'z'}">${x.pts>0?'+':''}${Math.round(x.pts)}</span><span dir="auto">${esc(x.txt)}${x.off?`<span class="ex">${esc(t('hzOffR'))}</span>`:''}${x.ex?`<span class="ex">${esc(x.ex)}</span>`:''}</span></li>`).join('')}</ul></div>
+     <div class="card"><span class="lab">${esc(t('filesH'))}</span>${s.files.map(f=>{const pb=fileProblem(f);return`<div><b dir="auto">${esc(f.name)}</b> <span class="small">${kindName(f.kind)}${f.words?' · '+f.words+' '+esc(t('words')):''}</span>${pb?`<div class="bad">${esc(pb)}</div>`:''}${f.brokenParas&&f.brokenParas.length?`<div class="small" dir="auto" style="font-weight:400">${esc(f.brokenParas.join(' … ').slice(0,180))}…</div>`:''}${techRows(f)}</div>`}).join('')}</div>
      <div class="card"><span class="lab">${esc(t('noteH'))}</span><textarea class="note" id="note" dir="auto" placeholder="${esc(t('notePh'))}">${esc(s.note||'')}</textarea></div></aside></div></div>`}
 /* similarity */
 function vSim(){const P=SIM.pairs,nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
@@ -804,23 +882,27 @@ function vPair(){const p=SIM.pairs[S.pair];if(!p){S.view='sim';return vSim()}con
 
 /* ---------- settings ---------- */
 function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
+  const cb=curB();
   const m=modal(`<div class="mh"><h2>${esc(t('setH'))}</h2><button class="ib" id="sX"${T(t('saveClose'),'')}>${ic('close')}</button></div>
+   ${cb?`<h3>${esc(t('curAsg'))}</h3><div class="row" style="align-items:flex-end"><label style="flex:0 1 180px">${esc(t('course'))}<input type="text" id="sCo" value="${esc(cb.course||'')}"></label><label style="flex:1 1 220px">${esc(t('asg'))}<input type="text" id="sNm" value="${esc(cb.name)}" dir="auto"></label><button class="btn danger" id="sDelB">${ic('trash')}${esc(t('delB'))}</button></div>`:''}
    <label class="chk"><input type="checkbox" id="sKeep" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label><div class="small">${esc(t('setKeepD'))}</div>
    <h3>${esc(t('setTh'))}</h3><div class="row"><label>${esc(t('thRev'))}<input type="number" id="thR" value="${SET.th.rev}" min="1" max="99" style="width:100px"></label><label>${esc(t('thHigh'))}<input type="number" id="thH" value="${SET.th.high}" min="1" max="100" style="width:100px"></label></div>
    <label>${esc(t('setPhr'))}<textarea id="sPhr" dir="rtl">${esc(SET.phr)}</textarea></label>
    <label>${esc(t('setHum'))}<textarea id="sHum" dir="rtl" style="min-height:100px">${esc(SET.hum)}</textarea></label>
    <h3>${esc(t('setW'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${[...SIG_AI,...SIG_HU].map(k=>`<span>${esc(S2[k])}</span><input type="number" data-w="${k}" data-i="0" value="${W[k][0]}"><input type="number" data-w="${k}" data-i="1" value="${W[k][1]}">`).join('')}</div>
+   <h3>${esc(t('setHz'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${Object.keys(HZ_PTS).map(k=>`<span>${esc(t('HZ')[k])}</span><input type="number" data-h="${k}" data-i="0" value="${SET.hz[k][0]}"><input type="number" data-h="${k}" data-i="1" value="${SET.hz[k][1]}">`).join('')}</div>
    <h3>${esc(t('setT'))}</h3><div class="wgrid" style="grid-template-columns:1fr 84px">${Object.keys(DEF_TECH).map(k=>`<span>${esc(TK[k]||k)}</span><input type="number" data-t="${k}" value="${SET.tech[k]}">`).join('')}</div>
    <div class="row"><button class="btn" id="sReset">${esc(t('reset'))}</button><span class="sp"></span><button class="btn danger" id="sWipe">${ic('trash')}${esc(t('clearData'))}</button></div>
    <div class="small">${esc(t('ver'))} ${APP_VER}</div>`);
   const commit=()=>{const n=(v,d)=>{v=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632));return isNaN(v)?d:v};
     SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.hum=$('#sHum',m).value;
-    m.querySelectorAll('[data-w]').forEach(i=>{SET.w[i.dataset.w][+i.dataset.i]=n(i.value,DEF_W[i.dataset.w][+i.dataset.i])});m.querySelectorAll('[data-t]').forEach(i=>{SET.tech[i.dataset.t]=n(i.value,DEF_TECH[i.dataset.t])});
-    const k=$('#sKeep',m).checked;if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave();runAll();render()};
+    m.querySelectorAll('[data-w]').forEach(i=>{SET.w[i.dataset.w][+i.dataset.i]=n(i.value,DEF_W[i.dataset.w][+i.dataset.i])});m.querySelectorAll('[data-h]').forEach(i=>{SET.hz[i.dataset.h][+i.dataset.i]=n(i.value,HZ_PTS[i.dataset.h][+i.dataset.i])});m.querySelectorAll('[data-t]').forEach(i=>{SET.tech[i.dataset.t]=n(i.value,DEF_TECH[i.dataset.t])});
+    if(cb){cb.course=$('#sCo',m).value.trim();cb.name=$('#sNm',m).value.trim()||cb.name;save()}const k=$('#sKeep',m).checked;if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave();runAll();render()};
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(e.target===m){commit();return}if(!b)return;
     if(b.id==='sX'){commit();m.remove()}
     if(b.id==='sReset'){const k=SET.keep;SET=SET_DEF();SET.keep=k;setSave();m.remove();runAll();render();openSettings()}
-    if(b.id==='sWipe'){if(await ask(t('confirmClear'),[['y',t('clearData'),'danger']])){await wipe();S.subs=[];R.clear();S.view='empty';m.remove();render();toast(t('deleted'))}}})}
+    if(b.id==='sWipe'){if(await ask(t('confirmClear'),[['y',t('clearData'),'danger']])){await wipe();S.batches=[];S.b=null;R.clear();S.view='empty';m.remove();render();toast(t('deleted'))}}
+    if(b.id==='sDelB'){const cb=curB();if(cb&&await ask(t('confirmDelB')+' «'+cb.name+'»',[['y',t('delB'),'danger']])){S.batches=S.batches.filter(x=>x.id!==cb.id);S.b=S.batches[0]?S.batches[0].id:null;save();if(!S.batches.length)await wipe();runAll();m.remove();S.view=S.batches.length?'list':'empty';render();toast(t('deleted'))}}})}
 
 /* ---------- export ---------- */
 function csvEsc(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
@@ -831,9 +913,9 @@ async function saveFile(filename,blob){
   const m=modal(`<h2>${esc(t('ready'))}</h2><div class="small" dir="auto">${esc(filename)}</div><button class="btn dark" id="shB">${esc(t('share'))}</button><button class="btn" id="dlB">${esc(t('download'))}</button><button class="btn" id="clB">${esc(t('close'))}</button>`);
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shB'){try{await navigator.share({files:[file],title:filename})}catch(err){}}else if(b.id==='dlB')anchor();else if(b.id==='clB')m.remove()})}
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
-const fname=ext=>`Check-${(S.name||'results').replace(/[\\/:*?"<>|]/g,'_').slice(0,40)}-${stamp()}.${ext}`;
+const fname=ext=>`Check-${((curB()&&curB().course?curB().course+'-':'')+(S.name||'results')).replace(/[\\/:*?"<>|]/g,'_').slice(0,40)}-${stamp()}.${ext}`;
 function exportCsv(){const H=UI.lang==='ar'?['الترتيب','الطالب','الرقم','الملفات','الكلمات','المؤشر','المستوى','أبرز الأسباب','أعلى فقرة','ملاحظة المدرس']:['Rank','Student','ID','Files','Words','Score','Level','Main reasons','Highest paragraph','Teacher note'];
-  const{L2}=rows(),out=[H];L2.forEach(({s,r},i)=>out.push([i+1,s.name,s.sid,s.files.map(f=>f.name).join(' | '),r.words,r.score??'',t('lv')[r.level],topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join(' | '),r.paras.length?Math.max(...r.paras.map(p=>p.score)):'',s.note||'']));
+  const{L2}=rows(),out=[H];L2.forEach(({s,r},i)=>out.push([i+1,s.name,s.sid,s.files.map(f=>f.name).join(' | '),r.words,r.score??'',t('lv')[r.level],topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join(' | '),r.paras.some(p=>p.score!=null)?Math.max(...r.paras.filter(p=>p.score!=null).map(p=>p.score)):'',s.note||'']));
   saveFile(fname('csv'),new Blob(['﻿'+out.map(r=>r.map(csvEsc).join(',')).join('\r\n')],{type:'text/csv'}))}
 function openExport(){if(!S.subs.length){toast(t('nothing'));return}
   const m=modal(`<div class="mh"><h2>${esc(t('expH'))}</h2><button class="ib" id="xX"${T(t('close'),'')}>${ic('close')}</button></div>
@@ -887,11 +969,11 @@ async function exportPdf(o){const b=busy(t('expPdf'));try{
   if(o.each)for(let k=0;k<L2.length;k++){const{s,r}=L2[k];b.set(t('expPdf'),s.name,k/L2.length);await tick();D.newPage();
     g().font='600 34px '+FF;D.at(s.name,D.y+34);g().font='600 34px '+FF;D.at(`${r.score??'—'}  ${t('lv')[r.level]}`,D.y+34,{end:true,c:LVC[r.level]});D.y+=56;
     g().font='400 20px '+FF;D.at(`${s.sid?s.sid+' · ':''}${r.words} ${t('words')} · ${s.files.map(f=>f.name).join(' · ')}`,D.y+20,{c:'#666'});D.y+=40;
-    const rs=[...r.tech.filter(x=>x.pts||x.k==='plain'||x.k==='norec'||x.k==='pdfsrc').map(x=>({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k})),...r.reasons.map(x=>({pts:x.pts,txt:t('S')[x.k]+(x.ex.length?': '+x.ex.slice(0,3).join('، '):'')}))].sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts)).slice(0,8);
+    const rs=[...r.tech.filter(x=>x.pts||['plain','norec','pdfsrc','broken','lang','hzoff'].includes(x.k)).map(x=>({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k})),...r.reasons.map(x=>({pts:x.pts,txt:t('S')[x.k]+(x.ex.length?': '+x.ex.slice(0,3).join('، '):'')}))].sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts)).slice(0,8);
     for(const x of rs)D.para(`${x.pts>0?'+':''}${Math.round(x.pts)}  ${x.txt}`,{size:20,c:x.pts>0?'#a3271c':x.pts<0?'#24703b':'#555'});
     if(s.note){D.gap(6);D.para((UI.lang==='ar'?'ملاحظة: ':'Note: ')+s.note,{size:20,bold:true})}
     D.gap(8);D.rule();g().font='600 18px '+FF;D.at(`■ ${t('showAI')}    ■ ${t('showHU')}`,D.y+18,{c:'#666'});D.y+=34;
-    r.paras.forEach((p,j)=>{D.need(70);g().font='600 18px '+FF;D.at(`${t('para')} ${j+1} · ${p.score}`,D.y+18,{c:LVC[p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low']});D.y+=28;
+    r.paras.forEach((p,j)=>{D.need(70);g().font='600 18px '+FF;D.at(`${t('para')} ${j+1} · ${p.score??'—'}`,D.y+18,{c:p.score==null?'#999':LVC[p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low']});D.y+=28;
       D.para(p.t,{size:22,spans:p.hits.map(h=>SIG_AI.includes(h.k)?{s:h.s,e:h.e,c:'rgba(214,58,46,.16)',u:'#d63a2e'}:{s:h.s,e:h.e,c:'rgba(47,138,74,.16)',u:'#2f8a4a'})});D.gap(12)})}
   b.set(t('expPdf'),'',1);const pages=await D.blobs();b.close();await saveFile(fname('pdf'),makePdfPages(pages))}
   catch(e){b.close();toast('PDF: '+(e.message||e))}}
@@ -919,10 +1001,11 @@ document.addEventListener('change',e=>{if(e.target.id==='keepQ'){SET.keep=e.targ
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.key==='Escape'){const md=$('.modal');if(md){md.remove();return}if(S.view==='stu'){S.view='list';render()}else if(S.view==='pair'){S.view='sim';render()}return}
   if(S.view==='stu'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}});
+document.addEventListener('change',e=>{if(e.target.id==='bSel'){S.b=e.target.value;S.view='list';S.cur=null;runAll();save();render()}});
 $('#fIn').onchange=e=>{const f=[...e.target.files];e.target.value='';importFiles(f)};
 document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{if(!e.target.closest('#drop')){e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])}});
 try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('standalone')}catch(e){}
-(async()=>{setLoad();L=TX[UI.lang]||TX.ar;headIcons();db=await idbOpen();await load();if(S.subs.length){runAll();S.view='list'}
+(async()=>{setLoad();L=TX[UI.lang]||TX.ar;headIcons();db=await idbOpen();await load();if(S.batches.length){runAll();S.view='list'}
   if(/[?&]sample\b/.test(location.search))sample();else render()})();
 
 </script>
