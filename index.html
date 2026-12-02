@@ -235,7 +235,68 @@ const DEF_PHRASES=`تجدر الإشارة
 نقلة نوعية
 مزيج متناغم
 توازن دقيق
-بعداً جديداً`;
+بعداً جديداً
+في ظل
+في عصر يتسم
+في عالم يتسارع
+يتجلى ذلك في
+تتجلى
+من هذا المنطلق
+انطلاقاً من
+ومن هنا
+لا سيما
+تكمن أهمية
+الأمر الذي
+وهذا ما يجعل
+مما يجعله
+مما يجعلها
+يمكن القول إن
+وبذلك يتضح
+في المحصلة
+يجمع بين … و
+الجمع بين … و
+توازن بين … و
+حوار بين … و
+جسر بين
+يروي قصة
+لغة بصرية
+تجربة فريدة
+تجربة غنية
+قيمة مضافة
+رؤية شاملة
+نهج شامل
+بيئة متكاملة
+بشكل متزايد
+من المهم أن *3
+يمثل *2
+تمثل *2
+تناغم *2`;
+/* style: a negation, then the affirmation it sets up («لم تعد … بل أصبحت»). Students use it too, so it counts per text: once = a little, repeated = more */
+const DEF_NEG=`لم يعد … بل
+لم تعد … بل
+لم يعد … وإنما
+لم تعد … وإنما
+لم يعد … أصبح
+لم تعد … أصبحت
+لم يعد … صار
+لم تعد … صارت
+لم يكن … بل
+لم تكن … بل
+لم يكن … وإنما
+لم تكن … وإنما
+ليس … بل
+ليست … بل
+ليسوا … بل
+ليس … وإنما
+ليست … وإنما
+ليس فقط … بل
+ليس هذا فحسب
+لا … فحسب … بل
+لا … فقط … بل
+لا يقتصر … بل
+لا تقتصر … بل
+لا يتعلق الأمر … بل
+لا … بقدر ما`;
 const DEF_HUMAN=`هيك
 هلأ
 كتير
@@ -279,7 +340,7 @@ const PROC=/^(و|ف|ب|ل|ك|وب|ول|فب|فل|وال|بال|فال|كال|ل�
 /* ---------- weights (editable): points per hit, cap per paragraph ---------- */
 const DEF_W={tan:[6,24],dia:[8,32],phr:[7,35],sym:[6,24],perf:[10,10],uni:[8,8],par:[4,12],quo:[4,12],md:[10,20],inv:[5,15],
   err:[-10,-45],typo:[-8,-24],pun:[-6,-24],col:[-8,-32],per:[-4,-12],run:[-10,-10]};
-const DEF_TECH={pptFast:10,pptColon:8,aiimg:45,aiimgPart:20,aisize:8,imgEarly:10,imgtwin:10,early:15,link:35,gpt:20,word:-8,invis:6,speed:25,speed2:15,slow:-10,onesess:12,manysess:-10,lowrev:5,creator:5,paste:6,browser:8,shared:5,pair:15};
+const DEF_TECH={neg:8,neg1:3,pptFast:10,pptColon:8,aiimg:45,aiimgPart:20,aisize:8,imgEarly:10,imgtwin:10,early:15,link:35,gpt:20,word:-8,invis:6,speed:25,speed2:15,slow:-10,onesess:12,manysess:-10,lowrev:5,creator:5,paste:6,browser:8,shared:5,pair:15};
 const DEF_TH={rev:40,high:65};
 const DEF_PHRASES_EN=`delve
 delves into
@@ -340,12 +401,12 @@ function analyzeEn(text,ctx){const hits=[],add=(s,e,k,why)=>hits.push({s,e,k,why
   const contrib={};let sc=20;for(const k in by){const[w,cap]=W[k]||[0,0];const v=w>=0?Math.min(cap,w*by[k]):Math.max(cap,w*by[k]);contrib[k]=v;sc+=v}
   if(nW<12)sc=20+(sc-20)*nW/12;
   return{t:text,nW,hits:hits.sort((a,b)=>a.s-b.s),para,by,contrib,score:Math.round(Math.max(0,Math.min(100,sc))),short:nW<12,lang:'en'}}
-const SIG_AI=['tan','dia','phr','sym','perf','uni','par','quo','md','inv'],SIG_HU=['err','typo','pun','col','per','run'];
+const SIG_AI=['tan','dia','phr','neg','sym','perf','uni','par','quo','md','inv'],SIG_HU=['err','typo','pun','col','per','run'];
 
 /* phrase list → matchers on the normalised text; "…" = a few words in between, "*N" = counts only from N repeats in the paragraph */
 function phraseMatchers(src){const out=[];for(let line of String(src||'').split('\n')){line=line.trim();if(!line)continue;let min=1;const m=line.match(/\s\*(\d+)$/);if(m){min=+m[1];line=line.slice(0,m.index).trim()}
-  const parts=line.split(/\s*(?:…|\.\.\.)\s*/).map(p=>normWord(p).trim().split(/\s+/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+')).filter(Boolean);if(!parts.length)continue;
-  const body=parts.join('(?:\\s+\\S+){0,8}?\\s+');
+  const parts=line.split(/\s*(?:…|\.\.\.)\s*/).map(p=>normWord(p).trim().split(/\s+/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s،,؛:]+')).filter(Boolean);if(!parts.length)continue;
+  const body=parts.join('(?:[\\s،,؛:]+[^\\s،,؛:]+){0,8}?[\\s،,؛:]+');
   out.push({label:line,min,re:new RegExp(`(?<![\\u0621-\\u064Aa-z])(?:[وفبلك])?${body}(?![\\u0621-\\u064Aa-z])`,'g')})}return out}
 function wordSet(src){return new Set(String(src||'').split(/\s+/).map(normWord).filter(Boolean))}
 
@@ -362,6 +423,9 @@ function analyzePara(text,ctx){
   /* ready-made phrases */
   for(const p of ctx.phr){p.re.lastIndex=0;const found=[];let q;while((q=p.re.exec(N.n))){const s=N.map[q.index]??0,ee=N.map[q.index+q[0].length-1]??s;let e=ee+1;while(e<text.length&&/[\u064B-\u0652\u0670\u0640]/.test(text[e]))e++;found.push([s,e])}
     if(found.length>=p.min)for(const[s,e]of found)if(!hits.some(h=>h.k==='phr'&&h.s<e&&s<h.e))add(s,e,'phr',p.label)}
+  /* style: negation → affirmation (scored per student in scoreSub; a phrase hit inside it is replaced) */
+  for(const p of ctx.neg||[]){p.re.lastIndex=0;let q;while((q=p.re.exec(N.n))){const s=N.map[q.index]??0,e=(N.map[q.index+q[0].length-1]??s)+1;if(hits.some(h=>h.k==='neg'&&h.s<e&&s<h.e))continue;
+    for(let i=hits.length-1;i>=0;i--)if(hits[i].k==='phr'&&hits[i].s<e&&s<hits[i].e)hits.splice(i,1);add(s,e,'neg',p.label)}}
   /* symbols that are not on a student's keyboard (Word's autocorrect makes curly quotes and … itself, so those count only outside Word) */
   const symRe=ctx.word?/[«»—]|[\u0621-\u064A]\u0640(?=[\s"'“”«»]|$)/g:/[«»—–…“”‘’]|[\u0621-\u064A]\u0640(?=[\s"'“”«»]|$)/g;
   symRe.lastIndex=0;while((m=symRe.exec(text)))add(m.index,m.index+m[0].length,'sym',m[0]);
@@ -434,7 +498,7 @@ function scoreSub(sub,ctx){
   let textScore=null;if(U.length&&U.every(p=>p.score!=null)){const mx=Math.max(...U.map(p=>p.score)),tw=U.reduce((a,p)=>a+p.nW,0)||1,mean=U.reduce((a,p)=>a+p.score*p.nW,0)/tw;textScore=0.55*mx+0.45*mean}
   /* reasons from the text: total effect of each signal */
   const R=[],agg={},ex={};for(const p of P)for(const k in p.contrib){agg[k]=(agg[k]||0)+p.contrib[k]*Math.max(.3,Math.min(1,p.nW/40));(ex[k]=ex[k]||[]);for(const h of p.hits)if(h.k===k&&ex[k].length<4&&!ex[k].includes(h.why))ex[k].push(h.why)}
-  for(const k in agg){const n=P.reduce((a,p)=>a+(p.by[k]||0),0);R.push({k,pts:agg[k],n,ex:ex[k]||[],off:off&&(k==='err'||k==='typo'||k==='pun'||k==='run')})}
+  for(const k in agg){if(k==='neg')continue;const n=P.reduce((a,p)=>a+(p.by[k]||0),0);R.push({k,pts:agg[k],n,ex:ex[k]||[],off:off&&(k==='err'||k==='typo'||k==='pun'||k==='run')})}
   /* technical evidence */
   const T=ctx.tech,tech=[];let tsum=0;const tr=(k,pts,arg)=>{tech.push({k,pts,arg});tsum+=pts};
   for(const f of sub.files){const t=f.tech||{};
@@ -456,7 +520,9 @@ function scoreSub(sub,ctx){
     const au=f.kind==='docx'||f.kind==='pptx'||f.kind==='odp'?t.creator:f.kind==='pdf'?t.author:'';if(au&&!nameMatch(au,sub.name))tr('creator',/[\u0600-\u06FF]/.test(au)===/[\u0600-\u06FF]/.test(sub.name)?T.creator:0,au)}
   if(sub.imgTwin&&sub.imgTwin.length)tr('imgtwin',T.imgtwin,sub.imgTwin.join('، '));
   if(sub.sim){if(sub.sim.top&&sub.sim.top.c>=0.35)tr('pair',T.pair,[sub.sim.top.name,Math.round(sub.sim.top.c*100)]);if(sub.sim.shared>=0.05&&sub.sim.sharedN>=5)tr('shared',T.shared,Math.round(sub.sim.shared*100))}
-  for(const h of HZ)tr(h.k,h.pts,{n:h.n,ex:h.ex});if(off)tr('hzoff',0);
+  for(const h of HZ)tr(h.k,h.pts,{n:h.n,ex:h.ex});
+  {const H=P.filter(p=>p.lang!=='en').flatMap(p=>p.hits.filter(h=>h.k==='neg').map(h=>p.t.slice(h.s,h.e)));const n=H.length;
+   if(n){const per=T.neg??8,one=T.neg1??3;tr('neg',n===1?one:Math.min(per*3,per*n),{n,ex:H.slice(0,3).map(x=>x.length>60?x.slice(0,57)+'…':x)})}}if(off)tr('hzoff',0);
   if(SP.length&&SP.every(p=>p.lang==='en'))tr('langEn',0);
   /* uncheckable parts */
   const bad=sub.files.filter(f=>(!f.paras||!f.paras.length)&&!(f.tech&&f.tech.img));for(const f of sub.files)if(f.tech&&f.tech.broken)tr('broken',0,f.tech.broken);
@@ -480,7 +546,7 @@ function sharedSpans(text,other){const N=normMap(text),toks=[];let m;const re=/[
   const on=new Array(toks.length).fill(false);for(let i=0;i+2<toks.length;i++)if(other.has(toks[i].w+' '+toks[i+1].w+' '+toks[i+2].w))on[i]=on[i+1]=on[i+2]=true;
   const out=[];for(let i=0;i<toks.length;i++)if(on[i]){let j=i;while(j+1<toks.length&&on[j+1])j++;out.push({s:toks[i].s,e:toks[j].e,k:'sim'});i=j}return out}
 
-if(typeof module!=='undefined'&&module.exports)module.exports={DEF_PHRASES_EN,analyzeEn,humanizer,HZ_PTS,analyzePara,scoreSub,phraseMatchers,wordSet,similarity,sharedSpans,normMap,DEF_PHRASES,DEF_HUMAN,DEF_W,DEF_TECH,DEF_TH,SIG_AI,SIG_HU};
+if(typeof module!=='undefined'&&module.exports)module.exports={DEF_NEG,DEF_PHRASES_EN,analyzeEn,humanizer,HZ_PTS,analyzePara,scoreSub,phraseMatchers,wordSet,similarity,sharedSpans,normMap,DEF_PHRASES,DEF_HUMAN,DEF_W,DEF_TECH,DEF_TH,SIG_AI,SIG_HU};
 
 /* ---------- zip (no libraries) ---------- */
 async function zipEntries(file){
@@ -795,7 +861,7 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],form
 </script>
 <script>
 'use strict';
-const APP_VER='1.2.3';
+const APP_VER='1.2.4';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -814,6 +880,7 @@ const shortLink=u=>{try{const x=new URL(u),m=x.search.match(/utm_source=[^&]+/);
 /* ---------- words (two faces) ---------- */
 const TX={
 ar:{dir:'rtl',
+  setNeg:'أساليب: نفي ثم إثبات (مرة في النص = 3 نقاط، التكرار = 8 لكل مرة حتى 24)',
   keyNote:'ملف Keynote: ما بينقرأ في المتصفح، اطلب تصديره pptx',formsAcc:(a,at)=>'من Google Forms · الحساب: '+a+(at?' · '+at:''),formsNoB:'افتح أولاً التكليف اللي فيه ملفات النموذج، وبعدين أضف ملف الإجابات',
   formsDone:(k,m)=>'ربطت '+k+' طالب بالاسم والرقم من ملف الإجابات'+(m?' · '+m+' بدون ربط (اسم الحساب مختلف)':''),
   cDec:'القرار',zerosN:'أصفار',zComply:'صفر لغير الملتزمين',zComplyD:'يعطي صفر لكل من ينقصه ملف من شروط التسليم (من إعدادات التكليف)',zComplyQ:n=>'إعطاء صفر لـ '+n+' طالب لم يلتزم بشروط التسليم؟',
@@ -881,19 +948,20 @@ ar:{dir:'rtl',
   rep:'تقرير Check',repDate:'التاريخ',batch:'الدفعة',pg:'صفحة',
   confirmClear:'حذف كل التسليمات المحفوظة من هذا الجهاز؟',deleted:'تم الحذف',
   lv:{high:'مرتفع',rev:'يستحق مراجعة',low:'منخفض',none:'لم يُفحص'},
-  S:{tan:'تنوين مكتوب',dia:'تشكيل داخل الكلمات',phr:'عبارات جاهزة',sym:'رموز غير موجودة على الكيبورد',perf:'إملاء بلا أي خطأ في فقرة طويلة',uni:'جمل متساوية الطول',par:'أقواس توضيحية',quo:'تنصيص حول الأسماء',md:'بقايا تنسيق Markdown',inv:'رموز غير مرئية',
+  S:{neg:'أسلوب نفي ثم إثبات',tan:'تنوين مكتوب',dia:'تشكيل داخل الكلمات',phr:'عبارات جاهزة',sym:'رموز غير موجودة على الكيبورد',perf:'إملاء بلا أي خطأ في فقرة طويلة',uni:'جمل متساوية الطول',par:'أقواس توضيحية',quo:'تنصيص حول الأسماء',md:'بقايا تنسيق Markdown',inv:'رموز غير مرئية',
      err:'أخطاء إملائية بشرية',typo:'أخطاء طباعة',pun:'ترقيم بشري',col:'كلمات عامية',per:'صوت شخصي',run:'جملة طويلة بلا ترقيم',sim:'صياغة مشتركة'},
-  SD:{tan:'التنوين مثل «جذرياً» و«بدلاً» نادراً ما يكتبه الطالب على الكيبورد',dia:'الضمة والفتحة والكسرة والشدة داخل الكلمة، مثل «تُقاس»',phr:'عبارة متكررة في نصوص الذكاء الاصطناعي',sym:'رموز مثل « » — … أو المدّة بعد «لـ»',perf:'فقرة طويلة بلا أي خطأ إملائي أو ترقيمي',uni:'أطوال الجمل متقاربة جداً',par:'أقواس فيها شرح أو مصطلح إنجليزي',quo:'علامات تنصيص حول اسم أو مصطلح قصير',md:'رموز مثل ** و### من صفحة الدردشة',inv:'رموز لا تُرى تأتي مع النسخ',
+  SD:{neg:'«لم تعد … بل أصبحت»، «ليست مجرد … بل»: الطلاب بيستخدموه أحياناً، بس تكراره في نفس النص نمط شائع عند الذكاء الاصطناعي',tan:'التنوين مثل «جذرياً» و«بدلاً» نادراً ما يكتبه الطالب على الكيبورد',dia:'الضمة والفتحة والكسرة والشدة داخل الكلمة، مثل «تُقاس»',phr:'عبارة متكررة في نصوص الذكاء الاصطناعي',sym:'رموز مثل « » — … أو المدّة بعد «لـ»',perf:'فقرة طويلة بلا أي خطأ إملائي أو ترقيمي',uni:'أطوال الجمل متقاربة جداً',par:'أقواس فيها شرح أو مصطلح إنجليزي',quo:'علامات تنصيص حول اسم أو مصطلح قصير',md:'رموز مثل ** و### من صفحة الدردشة',inv:'رموز لا تُرى تأتي مع النسخ',
      err:'همزات ناقصة أو تاء مربوطة/ألف مقصورة خاطئة: دليل كتابة بشرية',typo:'حرف مكرر أو كلمة مكررة',pun:'مسافة قبل الفاصلة أو بلا مسافة بعدها، أو فاصلة إنجليزية',col:'كلمة عامية',per:'رأي أو تجربة بصيغة المتكلم',run:'جملة طويلة جداً بلا علامات ترقيم',sim:'تسلسل كلمات موجود عند الطالب الآخر'},
   T:{link:a=>'رابط من أداة ذكاء اصطناعي: '+shortLink(a),gpt:a=>'آثار نسخ من صفحة دردشة ('+a+')',word:()=>'كُتب في Word ولُصق في المودل',plain:()=>'نص نظيف بلا تنسيق: كُتب في المودل أو لُصق كنص عادي',invis:a=>'رموز غير مرئية ('+a+')',
      norec:a=>'لا يوجد سجل كتابة'+(a?' ('+a+')':''),speed:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',speed2:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',slow:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير (وقت كافٍ)',time:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',
      onesess:a=>a+'٪ من النص في جلسة كتابة واحدة',manysess:a=>'النص موزع على '+a+' جلسات كتابة',lowrev:a=>'حُفظ الملف '+a+' مرة فقط',paste:a=>'تنسيق ملصوق داخل الملف ('+a+')',browser:a=>'PDF مطبوع من المتصفح ('+a+')',pdfsrc:a=>'منتِج الـ PDF: '+a,
      creator:a=>'صاحب الملف «'+a+'» لا يطابق اسم الطالب (تحقق يدوياً)',
-     broken:a=>'نص الـ PDF تالف (كلمات شائعة '+a.fw+'٪، لام-ألف مقلوبة '+a.lr+'٪): لم يُحسب له مؤشر',lang:()=>'النص بالإنجليزية: المؤشرات العربية لا تنطبق عليه',langEn:()=>'النص بالإنجليزية: فُحص بالمؤشرات الإنجليزية',pptFast:a=>'عرض سريع جداً: '+a[0]+' شريحة في '+a[1]+' دقيقة تحرير',pptColon:a=>'أسطر العرض بصيغة «عنوان: شرح» ('+a+'٪)',pptGen:a=>'صُمّم في '+a+' وصُدّر',pptCredit:a=>'قالب جاهز: '+a,aiimg:a=>'صورة مولّدة بالذكاء الاصطناعي ('+a.n+(a.by?' · '+a.by:'')+')',aiimgPart:a=>'صورة فيها عناصر مولّدة ('+a.n+')',aisize:a=>'صورة بمقاس أدوات التوليد بدون بيانات كاميرا ('+a.n+' · '+a.s+')',imgEarly:a=>'صورة التُقطت قبل نشر التكليف ('+a.n+' · '+a.d+')',imgtwin:a=>'صورة من نفس الجهاز ونفس الدقيقة مع: '+a,early:a=>'ملف Word أُنشئ قبل نشر التكليف ('+a+')',hzoff:()=>'آثار أداة أنسنة: الأخطاء البشرية لم تُحتسب لأنها على الأغلب مضافة',
+     broken:a=>'نص الـ PDF تالف (كلمات شائعة '+a.fw+'٪، لام-ألف مقلوبة '+a.lr+'٪): لم يُحسب له مؤشر',lang:()=>'النص بالإنجليزية: المؤشرات العربية لا تنطبق عليه',langEn:()=>'النص بالإنجليزية: فُحص بالمؤشرات الإنجليزية',neg:a=>'أسلوب نفي ثم إثبات ×'+a.n+': '+a.ex.join(' · '),pptFast:a=>'عرض سريع جداً: '+a[0]+' شريحة في '+a[1]+' دقيقة تحرير',pptColon:a=>'أسطر العرض بصيغة «عنوان: شرح» ('+a+'٪)',pptGen:a=>'صُمّم في '+a+' وصُدّر',pptCredit:a=>'قالب جاهز: '+a,aiimg:a=>'صورة مولّدة بالذكاء الاصطناعي ('+a.n+(a.by?' · '+a.by:'')+')',aiimgPart:a=>'صورة فيها عناصر مولّدة ('+a.n+')',aisize:a=>'صورة بمقاس أدوات التوليد بدون بيانات كاميرا ('+a.n+' · '+a.s+')',imgEarly:a=>'صورة التُقطت قبل نشر التكليف ('+a.n+' · '+a.d+')',imgtwin:a=>'صورة من نفس الجهاز ونفس الدقيقة مع: '+a,early:a=>'ملف Word أُنشئ قبل نشر التكليف ('+a+')',hzoff:()=>'آثار أداة أنسنة: الأخطاء البشرية لم تُحتسب لأنها على الأغلب مضافة',
      hzmix:a=>'نفس الكلمة مكتوبة صح ومرة غلط: '+a.ex.join('، '),hzkbd:a=>'أخطاء بين حروف متباعدة على الكيبورد: '+a.ex.join('، '),hzglyph:a=>'حروف شبيهة من أبجديات أخرى: '+a.ex.join('، '),hzeven:a=>'الأخطاء موزعة بانتظام، تقريباً كل '+a.ex[0]+' كلمات',hzclash:a=>'عبارات جاهزة مع أخطاء كثيرة في '+a.n+' فقرة',pair:a=>'تشابه '+a[1]+'٪ مع '+a[0],shared:a=>a+'٪ من الصياغة موجودة عند 3 طلاب أو أكثر'},
-  TK:{pptFast:'عرض سريع جداً',pptColon:'نمط «عنوان: شرح»',aiimg:'صورة مولّدة (علامة في الملف)',aiimgPart:'صورة فيها عناصر مولّدة',aisize:'مقاس أدوات التوليد',imgEarly:'صورة أقدم من التكليف',imgtwin:'نفس الجهاز ونفس الدقيقة',early:'ملف أقدم من التكليف',link:'رابط من أداة ذكاء اصطناعي',gpt:'آثار نسخ من صفحة دردشة',word:'آثار Word في نص المودل',invis:'رموز غير مرئية في HTML',speed:'سرعة كتابة عالية جداً',speed2:'سرعة كتابة عالية',slow:'وقت تحرير كافٍ',onesess:'جلسة كتابة واحدة',manysess:'جلسات كتابة كثيرة',lowrev:'مرات حفظ قليلة',creator:'صاحب الملف مختلف',paste:'تنسيق ملصوق',browser:'PDF من المتصفح',shared:'صياغة مشتركة مع الصف',pair:'تشابه مع طالب'},
+  TK:{neg:'نفي ثم إثبات (تكرار، لكل مرة)',neg1:'نفي ثم إثبات (مرة وحدة)',pptFast:'عرض سريع جداً',pptColon:'نمط «عنوان: شرح»',aiimg:'صورة مولّدة (علامة في الملف)',aiimgPart:'صورة فيها عناصر مولّدة',aisize:'مقاس أدوات التوليد',imgEarly:'صورة أقدم من التكليف',imgtwin:'نفس الجهاز ونفس الدقيقة',early:'ملف أقدم من التكليف',link:'رابط من أداة ذكاء اصطناعي',gpt:'آثار نسخ من صفحة دردشة',word:'آثار Word في نص المودل',invis:'رموز غير مرئية في HTML',speed:'سرعة كتابة عالية جداً',speed2:'سرعة كتابة عالية',slow:'وقت تحرير كافٍ',onesess:'جلسة كتابة واحدة',manysess:'جلسات كتابة كثيرة',lowrev:'مرات حفظ قليلة',creator:'صاحب الملف مختلف',paste:'تنسيق ملصوق',browser:'PDF من المتصفح',shared:'صياغة مشتركة مع الصف',pair:'تشابه مع طالب'},
   M:{app:'البرنامج',time:'دقائق التحرير',rev:'مرات الحفظ',sess:'جلسات الكتابة',top:'أكبر جلسة',creator:'المؤلف',lastBy:'آخر تعديل',created:'الإنشاء',modified:'التعديل',producer:'المنتِج',pcreator:'برنامج الإنشاء',pages:'الصفحات'}},
 en:{dir:'ltr',
+  setNeg:'Styles: negation then affirmation (once in a text = 3 points, repeated = 8 each up to 24)',
   keyNote:'Keynote file: cannot be read in the browser; ask for a pptx export',formsAcc:(a,at)=>'From Google Forms · account: '+a+(at?' · '+at:''),formsNoB:'Open the assignment with the form files first, then add the responses sheet',
   formsDone:(k,m)=>k+' student(s) matched to a name and ID from the responses sheet'+(m?' · '+m+' not matched (different account name)':''),
   cDec:'Decision',zerosN:'Zeros',zComply:'Zero for non-compliant',zComplyD:'Gives 0 to everyone missing a required file (Assignment settings)',zComplyQ:n=>'Give 0 to '+n+' student(s) who did not follow the submission rules?',
@@ -961,23 +1029,23 @@ en:{dir:'ltr',
   rep:'Check report',repDate:'Date',batch:'Batch',pg:'Page',
   confirmClear:'Delete all saved submissions from this device?',deleted:'Deleted',
   lv:{high:'High',rev:'Review',low:'Low',none:'Not checked'},
-  S:{tan:'Typed tanween',dia:'Diacritics inside words',phr:'Stock phrases',sym:'Symbols not on a keyboard',perf:'Flawless spelling in a long paragraph',uni:'Sentences of even length',par:'Explanatory brackets',quo:'Quoted names',md:'Markdown leftovers',inv:'Invisible characters',
+  S:{neg:'Negation then affirmation',tan:'Typed tanween',dia:'Diacritics inside words',phr:'Stock phrases',sym:'Symbols not on a keyboard',perf:'Flawless spelling in a long paragraph',uni:'Sentences of even length',par:'Explanatory brackets',quo:'Quoted names',md:'Markdown leftovers',inv:'Invisible characters',
      err:'Human spelling slips',typo:'Typing slips',pun:'Keyboard-style punctuation',col:'Colloquial words',per:'Personal voice',run:'Run-on sentence',sim:'Shared wording'},
-  SD:{tan:'Tanween such as «جذرياً» is rarely typed by students',dia:'Short vowels or shadda inside a word, e.g. «تُقاس»',phr:'A phrase common in AI-written Arabic',sym:'Symbols like « » — … or a tatweel after «لـ»',perf:'A long paragraph with no spelling or punctuation slip',uni:'Sentences of very similar length',par:'Brackets with an explanation or an English term',quo:'Quotes around a short name or term',md:'Symbols like ** and ### from a chat page',inv:'Invisible characters that come with copying',
+  SD:{neg:'«not X … but Y» framing: students use it too, but repeating it in one text is typical of AI',tan:'Tanween such as «جذرياً» is rarely typed by students',dia:'Short vowels or shadda inside a word, e.g. «تُقاس»',phr:'A phrase common in AI-written Arabic',sym:'Symbols like « » — … or a tatweel after «لـ»',perf:'A long paragraph with no spelling or punctuation slip',uni:'Sentences of very similar length',par:'Brackets with an explanation or an English term',quo:'Quotes around a short name or term',md:'Symbols like ** and ### from a chat page',inv:'Invisible characters that come with copying',
      err:'Missing hamza, ه for ة, ي for ى: evidence of human typing',typo:'A tripled letter or repeated word',pun:'Space before a comma, none after it, or a Latin comma',col:'A colloquial word',per:'An opinion or experience in the first person',run:'A very long sentence with no punctuation',sim:'A word sequence also found in the other student\'s text'},
   T:{link:a=>'Link from an AI tool: '+shortLink(a),gpt:a=>'Traces of copying from a chat page ('+a+')',word:()=>'Written in Word, pasted into Moodle',plain:()=>'Clean text with no formatting: typed in Moodle or pasted as plain text',invis:a=>'Invisible characters ('+a+')',
      norec:a=>'No writing record'+(a?' ('+a+')':''),speed:a=>a[0]+' words in '+a[1]+' min of editing',speed2:a=>a[0]+' words in '+a[1]+' min of editing',slow:a=>a[0]+' words in '+a[1]+' min of editing (ample time)',time:a=>a[0]+' words in '+a[1]+' min of editing',
      onesess:a=>a+'% of the text in one writing session',manysess:a=>'Text spread over '+a+' writing sessions',lowrev:a=>'Saved only '+a+' time(s)',paste:a=>'Pasted formatting inside the file ('+a+')',browser:a=>'PDF printed from a browser ('+a+')',pdfsrc:a=>'PDF producer: '+a,
      creator:a=>'File author «'+a+'» does not match the student',
-     broken:a=>'Broken PDF text (common words '+a.fw+'%, reversed lam-alef '+a.lr+'%): not scored',lang:()=>'English text: the Arabic signals do not apply',langEn:()=>'English text: checked with the English signals',pptFast:a=>'Very fast deck: '+a[0]+' slides in '+a[1]+' editing min',pptColon:a=>'Deck lines as «Title: explanation» ('+a+'%)',pptGen:a=>'Designed in '+a+' and exported',pptCredit:a=>'Ready-made template: '+a,aiimg:a=>'AI-generated image ('+a.n+(a.by?' · '+a.by:'')+')',aiimgPart:a=>'Image with generated parts ('+a.n+')',aisize:a=>'Image at a generator size with no camera data ('+a.n+' · '+a.s+')',imgEarly:a=>'Photo taken before the assignment was released ('+a.n+' · '+a.d+')',imgtwin:a=>'Photo from the same phone in the same minute as: '+a,early:a=>'Word file created before the assignment was released ('+a+')',hzoff:()=>'Humanizer traces: human slips not counted, probably added by the tool',
+     broken:a=>'Broken PDF text (common words '+a.fw+'%, reversed lam-alef '+a.lr+'%): not scored',lang:()=>'English text: the Arabic signals do not apply',langEn:()=>'English text: checked with the English signals',neg:a=>'Negation then affirmation ×'+a.n+': '+a.ex.join(' · '),pptFast:a=>'Very fast deck: '+a[0]+' slides in '+a[1]+' editing min',pptColon:a=>'Deck lines as «Title: explanation» ('+a+'%)',pptGen:a=>'Designed in '+a+' and exported',pptCredit:a=>'Ready-made template: '+a,aiimg:a=>'AI-generated image ('+a.n+(a.by?' · '+a.by:'')+')',aiimgPart:a=>'Image with generated parts ('+a.n+')',aisize:a=>'Image at a generator size with no camera data ('+a.n+' · '+a.s+')',imgEarly:a=>'Photo taken before the assignment was released ('+a.n+' · '+a.d+')',imgtwin:a=>'Photo from the same phone in the same minute as: '+a,early:a=>'Word file created before the assignment was released ('+a+')',hzoff:()=>'Humanizer traces: human slips not counted, probably added by the tool',
      hzmix:a=>'Same word written right and wrong: '+a.ex.join(', '),hzkbd:a=>'Slips between far-apart keys: '+a.ex.join(', '),hzglyph:a=>'Look-alike letters: '+a.ex.join(', '),hzeven:a=>'Errors evenly spaced, about every '+a.ex[0]+' words',hzclash:a=>'Stock phrases with many errors in '+a.n+' paragraph(s)',pair:a=>a[1]+'% similar to '+a[0],shared:a=>a+'% of the wording also appears in 3+ students'},
-  TK:{pptFast:'Very fast deck',pptColon:'«Title: explanation» pattern',aiimg:'AI image (mark in file)',aiimgPart:'Image with generated parts',aisize:'Generator size',imgEarly:'Photo older than the assignment',imgtwin:'Same phone, same minute',early:'File older than the assignment',link:'Link from an AI tool',gpt:'Traces of a chat page',word:'Word traces in Moodle text',invis:'Invisible characters in HTML',speed:'Very fast writing',speed2:'Fast writing',slow:'Ample editing time',onesess:'One writing session',manysess:'Many writing sessions',lowrev:'Few saves',creator:'Different file author',paste:'Pasted formatting',browser:'PDF from a browser',shared:'Wording shared with the class',pair:'Similar to a student'},
+  TK:{neg:'Negation→affirmation (repeated, each)',neg1:'Negation→affirmation (once)',pptFast:'Very fast deck',pptColon:'«Title: explanation» pattern',aiimg:'AI image (mark in file)',aiimgPart:'Image with generated parts',aisize:'Generator size',imgEarly:'Photo older than the assignment',imgtwin:'Same phone, same minute',early:'File older than the assignment',link:'Link from an AI tool',gpt:'Traces of a chat page',word:'Word traces in Moodle text',invis:'Invisible characters in HTML',speed:'Very fast writing',speed2:'Fast writing',slow:'Ample editing time',onesess:'One writing session',manysess:'Many writing sessions',lowrev:'Few saves',creator:'Different file author',paste:'Pasted formatting',browser:'PDF from a browser',shared:'Wording shared with the class',pair:'Similar to a student'},
   M:{app:'Application',time:'Editing minutes',rev:'Saves',sess:'Writing sessions',top:'Largest session',creator:'Author',lastBy:'Last modified by',created:'Created',modified:'Modified',producer:'Producer',pcreator:'Creator app',pages:'Pages'}}};
 let L=TX.ar;const t=k=>L[k]!=null?L[k]:(TX.en[k]!=null?TX.en[k]:k);
 
 /* ---------- settings, ui, state ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
-const SET_DEF=()=>({v:2,phrEn:DEF_PHRASES_EN,phr:DEF_PHRASES,hum:DEF_HUMAN,w:clone(DEF_W),tech:clone(DEF_TECH),hz:clone(HZ_PTS),th:clone(DEF_TH),keep:true});
+const SET_DEF=()=>({v:2,lv:1,neg:DEF_NEG,phrEn:DEF_PHRASES_EN,phr:DEF_PHRASES,hum:DEF_HUMAN,w:clone(DEF_W),tech:clone(DEF_TECH),hz:clone(HZ_PTS),th:clone(DEF_TH),keep:true});
 let SET=SET_DEF();
 const UI={lang:'ar',theme:'light',sort:'score',dir:-1,filter:'all',q:'',showA:true,showH:true};
 /* every import is an assignment (تكليف) that belongs to a course (مساق), like exercises in Grade */
@@ -987,7 +1055,9 @@ Object.defineProperty(S,'subs',{get(){const b=curB();return b?b.subs:[]},set(v){
 Object.defineProperty(S,'name',{get(){const b=curB();return b?b.name:''}});
 const bid=()=>Math.random().toString(36).slice(2,10);
 const R=new Map();let SIM={pairs:[],sh:[]};
-function setLoad(){try{const o=JSON.parse(localStorage.getItem('check-set')||'null');if(o){SET=Object.assign(SET_DEF(),o);SET.w=Object.assign(clone(DEF_W),o.w||{});SET.tech=Object.assign(clone(DEF_TECH),o.tech||{});SET.hz=Object.assign(clone(HZ_PTS),o.hz||{});SET.th=Object.assign(clone(DEF_TH),o.th||{});if(!o.v||o.v<2){SET.keep=true;SET.v=2;setSave()}}}catch(e){}
+function setLoad(){try{const o=JSON.parse(localStorage.getItem('check-set')||'null');if(o){SET=Object.assign(SET_DEF(),o);SET.w=Object.assign(clone(DEF_W),o.w||{});SET.tech=Object.assign(clone(DEF_TECH),o.tech||{});SET.hz=Object.assign(clone(HZ_PTS),o.hz||{});SET.th=Object.assign(clone(DEF_TH),o.th||{});if(!o.v||o.v<2){SET.keep=true;SET.v=2;setSave()}
+    /* lists v1 (1.2.4): add the new default phrases to the teacher's own list without removing their edits */
+    if((o.lv||0)<1){const have=new Set(String(SET.phr||'').split('\n').map(x=>x.trim()));const add=DEF_PHRASES.split('\n').filter(x=>x.trim()&&!have.has(x.trim()));if(add.length)SET.phr=String(SET.phr||'').replace(/\s*$/,'')+'\n'+add.join('\n');if(!o.neg)SET.neg=DEF_NEG;SET.lv=1;setSave()}}}catch(e){}
   try{Object.assign(UI,JSON.parse(localStorage.getItem('check-ui')||'{}'))}catch(e){}}
 const setSave=()=>{try{localStorage.setItem('check-set',JSON.stringify(SET))}catch(e){}};
 const uiSave=()=>{try{const{q,...o}=UI;localStorage.setItem('check-ui',JSON.stringify(o))}catch(e){}};
@@ -1000,7 +1070,7 @@ async function load(){if(!SET.keep)return;const j=await idb('readonly',s=>s.get(
 const wipe=()=>idb('readwrite',s=>s.delete('state'));
 
 /* ---------- analysis of the whole batch ---------- */
-function ctx(){const b=curB();return{released:b&&b.grade&&b.grade.released||'',phrEn:phraseMatchers(SET.phrEn||DEF_PHRASES_EN),phr:phraseMatchers(SET.phr),hum:wordSet(SET.hum),w:SET.w,tech:SET.tech,hz:SET.hz,th:SET.th}}
+function ctx(){const b=curB();return{released:b&&b.grade&&b.grade.released||'',phrEn:phraseMatchers(SET.phrEn||DEF_PHRASES_EN),phr:phraseMatchers(SET.phr),neg:phraseMatchers(SET.neg||DEF_NEG),hum:wordSet(SET.hum),w:SET.w,tech:SET.tech,hz:SET.hz,th:SET.th}}
 function imgTwins(){const m=new Map();for(const s of S.subs){s.imgTwin=[];for(const f of s.files){const x=f.tech;if(!x||!x.img||!x.model||!(x.dto||x.dt))continue;const k=(x.make||'')+'|'+x.model+'|'+(x.dto||x.dt).slice(0,16);if(!m.has(k))m.set(k,new Set());m.get(k).add(s)}}
   for(const set of m.values())if(set.size>1)for(const s of set)for(const o of set)if(o!==s&&!s.imgTwin.includes(o.name))s.imgTwin.push(o.name)}
 function runAll(){imgTwins();const c=ctx();SIM=similarity(S.subs.filter(s=>s.files.some(f=>f.paras&&f.paras.length)));R.clear();for(const s of S.subs)R.set(s.id,scoreSub(s,c))}
@@ -1231,15 +1301,16 @@ function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
    <label class="chk"><input type="checkbox" id="sKeep" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label><div class="small">${esc(t('setKeepD'))}</div>
    <h3>${esc(t('setTh'))}</h3><div class="row"><label>${esc(t('thRev'))}<input type="number" id="thR" value="${SET.th.rev}" min="1" max="99" style="width:100px"></label><label>${esc(t('thHigh'))}<input type="number" id="thH" value="${SET.th.high}" min="1" max="100" style="width:100px"></label></div>
    <label>${esc(t('setPhr'))}<textarea id="sPhr" dir="rtl">${esc(SET.phr)}</textarea></label>
+   <label>${esc(t('setNeg'))}<textarea id="sNeg" dir="rtl" style="min-height:120px">${esc(SET.neg||DEF_NEG)}</textarea></label>
    <label>${esc(t('setPhrEn'))}<textarea id="sPhrEn" dir="ltr" style="min-height:120px">${esc(SET.phrEn||DEF_PHRASES_EN)}</textarea></label>
    <label>${esc(t('setHum'))}<textarea id="sHum" dir="rtl" style="min-height:100px">${esc(SET.hum)}</textarea></label>
-   <h3>${esc(t('setW'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${[...SIG_AI,...SIG_HU].map(k=>`<span>${esc(S2[k])}</span><input type="number" data-w="${k}" data-i="0" value="${W[k][0]}"><input type="number" data-w="${k}" data-i="1" value="${W[k][1]}">`).join('')}</div>
+   <h3>${esc(t('setW'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${[...SIG_AI,...SIG_HU].filter(k=>DEF_W[k]).map(k=>`<span>${esc(S2[k])}</span><input type="number" data-w="${k}" data-i="0" value="${W[k][0]}"><input type="number" data-w="${k}" data-i="1" value="${W[k][1]}">`).join('')}</div>
    <h3>${esc(t('setHz'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${Object.keys(HZ_PTS).map(k=>`<span>${esc(t('HZ')[k])}</span><input type="number" data-h="${k}" data-i="0" value="${SET.hz[k][0]}"><input type="number" data-h="${k}" data-i="1" value="${SET.hz[k][1]}">`).join('')}</div>
    <h3>${esc(t('setT'))}</h3><div class="wgrid" style="grid-template-columns:1fr 84px">${Object.keys(DEF_TECH).map(k=>`<span>${esc(TK[k]||k)}</span><input type="number" data-t="${k}" value="${SET.tech[k]}">`).join('')}</div>
    <div class="row"><button class="btn" id="sReset">${esc(t('reset'))}</button><span class="sp"></span><button class="btn danger" id="sWipe">${ic('trash')}${esc(t('clearData'))}</button></div>
    <div class="small">${esc(t('ver'))} ${APP_VER}</div>`);
   const commit=()=>{const n=(v,d)=>{v=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632));return isNaN(v)?d:v};
-    SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.phrEn=$('#sPhrEn',m).value;SET.hum=$('#sHum',m).value;
+    SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.neg=$('#sNeg',m).value;SET.phrEn=$('#sPhrEn',m).value;SET.hum=$('#sHum',m).value;
     m.querySelectorAll('[data-w]').forEach(i=>{SET.w[i.dataset.w][+i.dataset.i]=n(i.value,DEF_W[i.dataset.w][+i.dataset.i])});m.querySelectorAll('[data-h]').forEach(i=>{SET.hz[i.dataset.h][+i.dataset.i]=n(i.value,HZ_PTS[i.dataset.h][+i.dataset.i])});m.querySelectorAll('[data-t]').forEach(i=>{SET.tech[i.dataset.t]=n(i.value,DEF_TECH[i.dataset.t])});
     if(cb){cb.course=$('#sCo',m).value.trim();cb.name=$('#sNm',m).value.trim()||cb.name;save()}const k=$('#sKeep',m).checked;if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave();runAll();render()};
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(e.target===m){commit();return}if(!b)return;
