@@ -102,6 +102,20 @@ mark.a{background:var(--ai);box-shadow:inset 0 -2px var(--aiu)}mark.h{background
 .col{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
 textarea.note{min-height:90px}
 .bad{font-size:var(--f12);color:var(--warn);font-weight:600}
+/* grading */
+.gbar{padding-bottom:0}.gbar .btn{height:36px;padding:0 14px}
+.gcard .big b{font-size:40px}
+.qb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.qb button{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);min-height:56px;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.qb button b{font-size:20px;font-weight:600}.qb button span{font-size:11px;font-weight:600;color:var(--mute);line-height:1.2;text-align:center}
+.qb button.on{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.qb button.on span{color:var(--btnink)}
+.steps{display:flex;flex-direction:column;font-size:var(--f12);font-weight:600;color:var(--mute)}
+.cks{display:flex;flex-wrap:wrap;gap:6px}.cks button{height:32px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 12px;font-size:var(--f12);font-weight:600;cursor:pointer;position:relative}
+.cks button::after{content:'';position:absolute;inset:-4px}.cks .ok{color:var(--ok)}.cks .no{color:var(--bad);border-color:var(--bad)}
+.cks span{font-size:var(--f12);font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
+td.mk b{font-size:17px}
+.rd{display:flex;flex-direction:column;gap:4px;margin:8px 0;padding:10px;border-radius:var(--r);background:var(--bg);font-size:var(--f12);line-height:1.55}
+.rd b{font-weight:600;font-size:13px}.rd span{color:var(--ink)}.rd span.small{color:var(--mute)}
 /* similarity */
 .pairs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .pair{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
@@ -156,7 +170,8 @@ html.standalone{padding-top:max(20px,env(safe-area-inset-top,0px))!important}
   <div class="disc" id="disc"></div>
   <main id="view"></main>
   <footer class="bot"><select id="bSel" aria-label="Assignment" hidden></select><span class="sp"></span><div id="appver"></div></footer>
-  <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pdf,.txt,application/zip,text/html,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+  <input type="file" id="fMoodle" accept=".csv,text/csv" hidden>
+  <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pptx,.odp,.key,.pdf,.txt,.csv,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,text/html,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 </div>
 <script>
 /* ================= Check — analysis engine (pure; no DOM) =================
@@ -264,8 +279,67 @@ const PROC=/^(و|ف|ب|ل|ك|وب|ول|فب|فل|وال|بال|فال|كال|ل�
 /* ---------- weights (editable): points per hit, cap per paragraph ---------- */
 const DEF_W={tan:[6,24],dia:[8,32],phr:[7,35],sym:[6,24],perf:[10,10],uni:[8,8],par:[4,12],quo:[4,12],md:[10,20],inv:[5,15],
   err:[-10,-45],typo:[-8,-24],pun:[-6,-24],col:[-8,-32],per:[-4,-12],run:[-10,-10]};
-const DEF_TECH={link:35,gpt:20,word:-8,invis:6,speed:25,speed2:15,slow:-10,onesess:12,manysess:-10,lowrev:5,creator:5,paste:6,browser:8,shared:5,pair:15};
+const DEF_TECH={pptFast:10,pptColon:8,aiimg:45,aiimgPart:20,aisize:8,imgEarly:10,imgtwin:10,early:15,link:35,gpt:20,word:-8,invis:6,speed:25,speed2:15,slow:-10,onesess:12,manysess:-10,lowrev:5,creator:5,paste:6,browser:8,shared:5,pair:15};
 const DEF_TH={rev:40,high:65};
+const DEF_PHRASES_EN=`delve
+delves into
+tapestry
+multifaceted
+pivotal
+crucial
+realm
+landscape
+underscore
+underscores
+seamlessly
+foster
+fosters
+enhance
+enhances
+furthermore *2
+moreover *2
+additionally *2
+in conclusion
+in today's world
+in today’s world
+it is important to note
+it's important to note
+it’s important to note
+plays a vital role
+plays a crucial role
+plays a pivotal role
+a testament to
+not only … but also
+doesn't lie in … but in
+doesn’t lie in … but in
+not merely … but
+serves as a
+harmonious
+intricate
+profound
+nuanced
+holistic
+deeper understanding
+ever-evolving
+shed light on
+navigate the complexities`;
+const EN_ERR=new Set('becuase becasue beacuse thier recieve recieved seperate seperately definately alot untill wich wether occured begining beleive belive enviroment goverment arguement accomodate tommorow truely buisness concious existance freind garantee independant lenght neccessary noticable occassion persue publically realy refered relevent responsability succesful suprise tecnology teh thats dont doesnt cant wont isnt im ive didnt wasnt arent'.split(' '));
+const EN_COL=new Set('gonna wanna gotta kinda u ur pls plz thx tbh idk lol btw cuz coz ok okay yeah yep nope stuff'.split(' '));
+/* English paragraphs (a student may write in English): the same idea with English signals */
+function analyzeEn(text,ctx){const hits=[],add=(s,e,k,why)=>hits.push({s,e,k,why}),N=normMap(text),words=[];let m;const re=/[A-Za-z’']+/g;while((m=re.exec(text)))words.push({w:m[0],s:m.index,e:m.index+m[0].length});
+  for(const p of ctx.phrEn||[]){p.re.lastIndex=0;const found=[];let q;while((q=p.re.exec(N.n))){const s0=N.map[q.index]??0,e0=(N.map[q.index+q[0].length-1]??s0)+1;found.push([s0,e0])}if(found.length>=p.min)for(const[a,b]of found)if(!hits.some(h=>h.k==='phr'&&h.s<b&&a<h.e))add(a,b,'phr',p.label)}
+  for(const q of text.matchAll(/[A-Za-z]—[A-Za-z]|[«»]/g))add(q.index,q.index+q[0].length,'sym',q[0]);
+  for(const x of words){if(/[’']/.test(x.w))continue;const w=x.w.toLowerCase();if(EN_ERR.has(w)){add(x.s,x.e,'err',x.w);continue}if(EN_COL.has(w)){add(x.s,x.e,'col',x.w);continue}if(x.w==='i')add(x.s,x.e,'typo','i');else if(/(.)\1\1/.test(w))add(x.s,x.e,'typo',x.w)}
+  for(const q of text.matchAll(/\s+[,.;:?!](?=\s|$)/g))add(q.index,q.index+q[0].length,'pun','␣'+q[0].trim());
+  for(const q of text.matchAll(/[,.;?!](?=[A-Za-z])/g))if(!/\d/.test(text[q.index-1]||'')&&!/[A-Z]\.[A-Z]/.test(text.slice(q.index-1,q.index+2)))add(q.index,q.index+1,'pun',q[0]+'·');
+  const nW=words.length,sen=text.split(/[.?!;\n]+/).map(x=>(x.match(/[A-Za-z]+/g)||[]).length).filter(n=>n>0),errs=hits.filter(h=>h.k==='err'||h.k==='typo'||h.k==='pun').length,para=[];
+  if(nW>=40&&!errs)para.push(['perf']);
+  const longS=sen.filter(n=>n>=5);if(longS.length>=4){const mu=longS.reduce((a,b)=>a+b,0)/longS.length,sd=Math.sqrt(longS.reduce((a,b)=>a+(b-mu)**2,0)/longS.length);if(sd/mu<0.3)para.push(['uni'])}
+  if(sen.some(n=>n>=60))para.push(['run']);
+  const W=ctx.w,by={};for(const h of hits)by[h.k]=(by[h.k]||0)+1;for(const[k]of para)by[k]=(by[k]||0)+1;
+  const contrib={};let sc=20;for(const k in by){const[w,cap]=W[k]||[0,0];const v=w>=0?Math.min(cap,w*by[k]):Math.max(cap,w*by[k]);contrib[k]=v;sc+=v}
+  if(nW<12)sc=20+(sc-20)*nW/12;
+  return{t:text,nW,hits:hits.sort((a,b)=>a.s-b.s),para,by,contrib,score:Math.round(Math.max(0,Math.min(100,sc))),short:nW<12,lang:'en'}}
 const SIG_AI=['tan','dia','phr','sym','perf','uni','par','quo','md','inv'],SIG_HU=['err','typo','pun','col','per','run'];
 
 /* phrase list → matchers on the normalised text; "…" = a few words in between, "*N" = counts only from N repeats in the paragraph */
@@ -279,7 +353,7 @@ function wordSet(src){return new Set(String(src||'').split(/\s+/).map(normWord).
 function sentences(t){return t.split(/[.؟?!؛\n]+/).map(s=>s.trim()).filter(Boolean)}
 function analyzePara(text,ctx){
   const nAr=(text.match(/[\u0621-\u064A]/g)||[]).length,nLa=(text.match(/[A-Za-z]/g)||[]).length;
-  if(nLa>20&&nLa>nAr*2)return{t:text,nW:(text.match(RE_TOK)||[]).length,hits:[],para:[],by:{},contrib:{},score:null,short:true,lang:'en'};
+  if(nLa>20&&nLa>nAr*2)return analyzeEn(text,ctx);
   const hits=[],add=(s,e,k,why)=>hits.push({s,e,k,why}),N=normMap(text),words=[];let m;
   RE_TOK.lastIndex=0;while((m=RE_TOK.exec(text)))words.push({w:m[0],s:m.index,e:m.index+m[0].length});
   const nW=words.length,arW=words.filter(x=>RE_AR.test(x.w));
@@ -328,7 +402,7 @@ const KBR=[[...'ضصثقفغعهخحجد'],[...'شسيبلاتنمكط'],['ئ','
 const kbAdj=(a,b)=>{const p=KBP[a],q=KBP[b];return!!(p&&q&&Math.hypot(p[0]-q[0],p[1]-q[1])<=1.6)};
 const SPELL=c=>({'أ':'ا','إ':'ا','آ':'ا','ى':'ي'}[c]||c);
 function humanizer(P,src){const out=[],words=[],errAt=[];let wi=0;
-  for(const p of P){if(p.score==null)continue;let m;RE_TOK.lastIndex=0;const starts=[];while((m=RE_TOK.exec(p.t))){if(RE_AR.test(m[0]))words.push(stripD(m[0]));starts.push(m.index)}
+  for(const p of P){if(p.score==null||p.lang==='en')continue;let m;RE_TOK.lastIndex=0;const starts=[];while((m=RE_TOK.exec(p.t))){if(RE_AR.test(m[0]))words.push(stripD(m[0]));starts.push(m.index)}
     for(const h of p.hits)if(h.k==='err'||h.k==='typo'||h.k==='pun'){let k=starts.findIndex(x=>x>h.s);errAt.push(wi+(k<0?starts.length:k))}wi+=starts.length}
   /* 1. the same word written right in one place and wrong in another (hamza, ة/ه, ى/ي) */
   const grp=new Map();for(const w of words){if(w.length<4)continue;const k=[...w].map(SPELL).join('');if(!grp.has(k))grp.set(k,new Map());const g=grp.get(k);g.set(w,(g.get(w)||0)+1)}
@@ -373,15 +447,22 @@ function scoreSub(sub,ctx){
       if(t.revision!=null&&t.revision<=2&&w>=200)tr('lowrev',T.lowrev,t.revision);
       if(t.paste)tr('paste',T.paste,t.paste)}
     if(f.kind==='pdf'){if(t.browser)tr('browser',T.browser,t.producer);else if(t.producer||t.creator)tr('pdfsrc',0,t.creator||t.producer)}
-    const au=f.kind==='docx'?t.creator:f.kind==='pdf'?t.author:'';if(au&&!nameMatch(au,sub.name))tr('creator',/[\u0600-\u06FF]/.test(au)===/[\u0600-\u06FF]/.test(sub.name)?T.creator:0,au)}
+    if(f.kind==='pptx'||f.kind==='odp'){const ai=(t.media||[]).filter(x=>x.ai);if(ai.length)tr('aiimg',T.aiimg,{n:ai.length+' / '+t.media.length+' ('+ai[0].n+')',by:ai[0].by});
+      if(!t.noRecord&&t.totalTime!=null&&t.slides>=5&&t.totalTime/t.slides<1)tr('pptFast',T.pptFast,[t.slides,t.totalTime]);if(t.colonLead)tr('pptColon',T.pptColon,t.colonLead);
+      if(t.gen)tr('pptGen',0,t.gen);if(t.credit)tr('pptCredit',0,t.credit)}
+    if(t.img){if(t.ai)tr(t.ai==='iptcPart'?'aiimgPart':'aiimg',t.ai==='iptcPart'?T.aiimgPart:T.aiimg,{n:f.name,ai:t.ai,by:t.c2paBy||t.ds||t.sdKey||''});else if(t.aiSize)tr('aisize',T.aisize,{n:f.name,s:t.w+'×'+t.h});
+      const d=t.dto||t.dt;if(ctx.released&&d&&new Date(d.replace(/^(\d{4}):(\d\d):(\d\d)/,'$1-$2-$3'))<new Date(ctx.released))tr('imgEarly',T.imgEarly,{n:f.name,d:d.slice(0,10).replace(/:/g,'-')})}
+    if(ctx.released&&(f.kind==='docx'||f.kind==='pptx'||f.kind==='odp')&&t.created&&new Date(t.created)<new Date(ctx.released))tr('early',T.early,String(t.created).slice(0,10));
+    const au=f.kind==='docx'||f.kind==='pptx'||f.kind==='odp'?t.creator:f.kind==='pdf'?t.author:'';if(au&&!nameMatch(au,sub.name))tr('creator',/[\u0600-\u06FF]/.test(au)===/[\u0600-\u06FF]/.test(sub.name)?T.creator:0,au)}
+  if(sub.imgTwin&&sub.imgTwin.length)tr('imgtwin',T.imgtwin,sub.imgTwin.join('، '));
   if(sub.sim){if(sub.sim.top&&sub.sim.top.c>=0.35)tr('pair',T.pair,[sub.sim.top.name,Math.round(sub.sim.top.c*100)]);if(sub.sim.shared>=0.05&&sub.sim.sharedN>=5)tr('shared',T.shared,Math.round(sub.sim.shared*100))}
   for(const h of HZ)tr(h.k,h.pts,{n:h.n,ex:h.ex});if(off)tr('hzoff',0);
-  if(P.length&&!SP.length)tr('lang',0);
+  if(SP.length&&SP.every(p=>p.lang==='en'))tr('langEn',0);
   /* uncheckable parts */
-  const bad=sub.files.filter(f=>!f.paras||!f.paras.length);for(const f of sub.files)if(f.tech&&f.tech.broken)tr('broken',0,f.tech.broken);
-  let score=null;if(textScore!=null)score=Math.round(Math.max(0,Math.min(100,textScore+tsum)));
+  const bad=sub.files.filter(f=>(!f.paras||!f.paras.length)&&!(f.tech&&f.tech.img));for(const f of sub.files)if(f.tech&&f.tech.broken)tr('broken',0,f.tech.broken);
+  let score=null;if(textScore==null&&tech.some(x=>x.k==='aiimg'||x.k==='aiimgPart'))score=Math.round(Math.max(0,Math.min(100,20+tsum)));else if(textScore!=null)score=Math.round(Math.max(0,Math.min(100,textScore+tsum)));
   const th=ctx.th,level=score==null?'none':score>=th.high?'high':score>=th.rev?'rev':'low';
-  return{paras:P,words,score,textScore:textScore==null?null:Math.round(textScore),reasons:R,tech,level,bad,hz:off}}
+  return{en:SP.length>0&&SP.every(p=>p.lang==='en'),paras:P,words,score,textScore:textScore==null?null:Math.round(textScore),reasons:R,tech,level,bad,hz:off}}
 const GENERIC=/^(user|admin|administrator|owner|hp|dell|lenovo|asus|acer|pc|windows user|microsoft office user|office|student|mac|apple|ipad|iphone|المستخدم|مستخدم|\s*)$/i;
 function nameMatch(a,b){if(GENERIC.test(String(a).trim()))return true;const tk=s=>normWord(String(s)).replace(/[^\u0621-\u064Aa-z\s]/g,' ').split(/\s+/).filter(x=>x.length>=3);const A=tk(a),B=new Set(tk(b));if(!A.length||!B.size)return true;return A.some(x=>B.has(x))}
 
@@ -399,7 +480,7 @@ function sharedSpans(text,other){const N=normMap(text),toks=[];let m;const re=/[
   const on=new Array(toks.length).fill(false);for(let i=0;i+2<toks.length;i++)if(other.has(toks[i].w+' '+toks[i+1].w+' '+toks[i+2].w))on[i]=on[i+1]=on[i+2]=true;
   const out=[];for(let i=0;i<toks.length;i++)if(on[i]){let j=i;while(j+1<toks.length&&on[j+1])j++;out.push({s:toks[i].s,e:toks[j].e,k:'sim'});i=j}return out}
 
-if(typeof module!=='undefined'&&module.exports)module.exports={humanizer,HZ_PTS,analyzePara,scoreSub,phraseMatchers,wordSet,similarity,sharedSpans,normMap,DEF_PHRASES,DEF_HUMAN,DEF_W,DEF_TECH,DEF_TH,SIG_AI,SIG_HU};
+if(typeof module!=='undefined'&&module.exports)module.exports={DEF_PHRASES_EN,analyzeEn,humanizer,HZ_PTS,analyzePara,scoreSub,phraseMatchers,wordSet,similarity,sharedSpans,normMap,DEF_PHRASES,DEF_HUMAN,DEF_W,DEF_TECH,DEF_TH,SIG_AI,SIG_HU};
 
 /* ---------- zip (no libraries) ---------- */
 async function zipEntries(file){
@@ -447,7 +528,7 @@ async function zipRead(file,en){
 
 /* ================= Check — file readers (browser) =================
    Moodle ZIP → students → files. Each file gives paragraphs (text) and "tech" (traces of where the text came from). */
-const KIND=n=>{const e=(/\./.test(n)?n.split('.').pop():'').toLowerCase();return e==='html'||e==='htm'?'html':e==='docx'?'docx':e==='pdf'?'pdf':e==='txt'?'txt':/^(jpe?g|png|heic|heif|webp|gif|bmp|tiff?)$/.test(e)?'img':e==='doc'?'doc':'other'};
+const KIND=n=>{const e=(/\./.test(n)?n.split('.').pop():'').toLowerCase();return e==='html'||e==='htm'?'html':e==='docx'?'docx':e==='pptx'?'pptx':e==='odp'?'odp':e==='key'?'key':e==='csv'?'csv':e==='pdf'?'pdf':e==='txt'?'txt':/^(jpe?g|png|heic|heif|webp|gif|bmp|tiff?)$/.test(e)?'img':e==='doc'?'doc':'other'};
 const JUNK=e=>!e.name.endsWith('/')&&!/(^|\/)(__MACOSX|\.DS_Store|Thumbs\.db)/i.test(e.name)&&!/(^|\/)\._/.test(e.name);
 function parseFolder(f){const m=f.match(/(?:^|_)(\d{4,})(?:_|$)/);const sid=m?m[1]:'';let n=f.replace(/assignsubmission_[a-z]*_?/gi,'');if(sid)n=n.replace(sid,'');n=n.replace(/_+/g,' ').trim();return{sid,name:n||f}}
 const STU_RE=/_assignsubmission_/i,SID_RE=/(?:^|_)\d{4,}(?:_|$)/;
@@ -569,6 +650,95 @@ function quality(ps){const w=ps.join(' ').match(/[\u0621-\u064A\u064B-\u0652]+/g
   const a=fw/w.length,b=lr/w.length,c=mt/w.length;return(a<0.08||b>0.01||c>0.01)?{fw:Math.round(a*100),lr:Math.round(b*1000)/10,mt:Math.round(c*1000)/10}:null}
 /* long reports: stop at the references list */
 function cutRefs(ps){if(ps.length<12)return ps;for(let i=Math.floor(ps.length*0.6);i<ps.length;i++){if(/^\s*(قائمة\s+)?(المراجع|المصادر|المصادر\s+والمراجع|المراجع\s+والمصادر)\s*:?\s*$|^\s*(references|bibliography)\s*:?\s*$/i.test(ps[i]))return ps.slice(0,i)}return ps}
+/* ---------- images: EXIF (camera, dates, software), XMP / IPTC digital source type, C2PA, Stable-Diffusion text chunks, size ---------- */
+function exifParse(u8,start){const out={};try{const le=u8[start]===0x49,dv=new DataView(u8.buffer,u8.byteOffset+start,Math.min(u8.length-start,1<<20)),g16=o=>dv.getUint16(o,le),g32=o=>dv.getUint32(o,le);
+  const str=(o,n)=>{let t='';for(let i=0;i<n;i++){const c=dv.getUint8(o+i);if(!c)break;t+=String.fromCharCode(c)}return t.trim()};
+  const ifd=(off,map)=>{if(off<8||off>dv.byteLength-2)return;const n=g16(off);for(let i=0;i<n&&i<300;i++){const e=off+2+i*12,tag=g16(e),type=g16(e+2),cnt=g32(e+4),vo=cnt*({1:1,2:1,3:2,4:4,5:8,7:1}[type]||1)>4?g32(e+8):e+8;const k=map[tag];if(!k)continue;
+      if(type===2)out[k]=str(vo,cnt);else if(type===3)out[k]=g16(vo);else if(type===4)out[k]=g32(vo);else if(type===7){let t='';for(let j=8;j<cnt&&j<80;j++){const c=dv.getUint8(vo+j);if(c)t+=String.fromCharCode(c)}out[k]=t.trim()}else if(k==='exif')out[k]=g32(vo)}};
+  const M0={0x010F:'make',0x0110:'model',0x0131:'software',0x0132:'dt',0x010E:'desc',0x8769:'exif'},M1={0x9003:'dto',0xA434:'lens',0x9286:'comment',0xA002:'pw',0xA003:'ph'};
+  ifd(g32(4),M0);if(out.exif)ifd(out.exif,M1);delete out.exif}catch(e){}return out}
+const ascii=u8=>{let t='';const n=Math.min(u8.length,4e6);for(let i=0;i<n;i+=65536)t+=String.fromCharCode.apply(null,u8.subarray(i,Math.min(n,i+65536)));return t};
+const AI_SIZES=new Set(['1024x1024','1024x1536','1536x1024','1792x1024','1024x1792','1152x896','896x1152','1216x832','832x1216','1344x768','768x1344','512x512','768x768','2048x2048','1456x816','816x1456','1232x928','928x1232']);
+async function readImage(blob,name){const u8=new Uint8Array(await blob.arrayBuffer()),x={img:true};let ex={};
+  if(u8[0]===0xFF&&u8[1]===0xD8){x.fmt='JPEG';for(let i=2;i<u8.length-4;){if(u8[i]!==0xFF){i++;continue}const mk=u8[i+1],len=(u8[i+2]<<8)|u8[i+3];
+      if(mk===0xE1&&u8[i+4]===0x45&&u8[i+5]===0x78&&!Object.keys(ex).length)ex=exifParse(u8,i+10);
+      if(mk>=0xC0&&mk<=0xCF&&mk!==0xC4&&mk!==0xC8&&mk!==0xCC){x.h=(u8[i+5]<<8)|u8[i+6];x.w=(u8[i+7]<<8)|u8[i+8];break}
+      if(mk===0xDA)break;i+=2+len}}
+  else if(u8[0]===0x89&&u8[1]===0x50){x.fmt='PNG';const dv=new DataView(u8.buffer);x.w=dv.getUint32(16);x.h=dv.getUint32(20);const td=new TextDecoder();const txt={};
+    for(let i=8;i<u8.length-12;){const L=dv.getUint32(i),ty=String.fromCharCode(u8[i+4],u8[i+5],u8[i+6],u8[i+7]);if(ty==='tEXt'||ty==='iTXt'){const d=u8.subarray(i+8,i+8+L),z=d.indexOf(0),k=td.decode(d.subarray(0,z));let v=d.subarray(z+1);if(ty==='iTXt'){let c=0,j=0;while(j<v.length&&c<3){if(v[j]===0)c++;j++}v=v.subarray(j+2)}txt[k]=td.decode(v).slice(0,600)}
+      if(ty==='eXIf')ex=exifParse(u8,i+8);if(ty==='IEND'||L>u8.length)break;i+=12+L}
+    const k=Object.keys(txt).find(k=>/^(parameters|prompt|workflow|Dream|sd-metadata|invokeai_metadata|Comment|Description)$/i.test(k)&&/steps|sampler|seed|cfg|prompt|model|ksampler|negative/i.test(txt[k]));if(k){x.sd=txt[k].replace(/\s+/g,' ').slice(0,240);x.sdKey=k}
+    if(txt.Software)ex.software=ex.software||txt.Software}
+  else if(/^RIFF/.test(String.fromCharCode(...u8.subarray(0,4))))x.fmt='WEBP';else x.fmt=(name.split('.').pop()||'').toUpperCase();
+  Object.assign(x,ex);if(!x.w&&ex.pw){x.w=ex.pw;x.h=ex.ph}
+  const a=ascii(u8);
+  const ds=a.match(/digitalsourcetype[^a-z]{0,40}(?:[^"'<>\s]*\/)?(trainedAlgorithmicMedia|compositeSynthetic|algorithmicMedia|compositeWithTrainedAlgorithmicMedia)/i);if(ds)x.ds=ds[1];
+  if(/c2pa|jumbf|urn:uuid:[0-9a-f-]{36}.{0,40}c2pa/i.test(a)&&/jumb|c2pa\.(actions|hash|claim)|c2pa_manifest|contentauth/i.test(a)){x.c2pa=true;const who=a.match(/(OpenAI|ChatGPT|DALL[·.\-]?E|GPT-?4o|Adobe Firefly|Firefly|Microsoft Designer|Bing Image Creator|Google|Gemini|Imagen|Midjourney|Meta AI|Stability|Ideogram|Leonardo)/i);if(who)x.c2paBy=who[1];if(/trainedAlgorithmicMedia|c2pa\.created|created_by_ai|ai_generated/i.test(a))x.c2paAI=true}
+  const tool=a.match(/CreatorTool[^>]{0,10}>?\s*["']?([^"'<]{2,60})/i);if(tool&&!x.software)x.software=tool[1].trim();
+  if(!x.make&&!x.model&&!x.sd&&!x.ds&&!x.c2pa&&/midjourney|stable diffusion|dall-?e|firefly|leonardo\.ai|ideogram/i.test(a))x.aiWord=(a.match(/midjourney|stable diffusion|dall-?e|firefly|leonardo\.ai|ideogram/i)||[''])[0];
+  x.screenshot=/screenshot|لقطة شاشة/i.test(x.comment||'')||/screenshot|screen ?shot|لقطة/i.test(name);
+  x.edited=/photoshop|lightroom|snapseed|picsart|canva|gimp|pixlr|vsco|facetune|meitu|capcut|remini|instasize|polarr/i.test(x.software||'')?x.software:'';
+  x.aiSize=!!(x.w&&AI_SIZES.has(x.w+'x'+x.h))&&!x.make;
+  x.ai=x.sd?'sd':x.ds==='trainedAlgorithmicMedia'||x.ds==='algorithmicMedia'?'iptc':x.c2pa&&(x.c2paAI||/openai|chatgpt|dall|gpt|firefly|designer|bing|gemini|imagen|midjourney|meta ai|stability|ideogram|leonardo/i.test(x.c2paBy||''))?'c2pa':x.ds?'iptcPart':'';
+  return x}
+/* ---------- PowerPoint (.pptx): slide text + speaker notes, record, generator traces, embedded images ---------- */
+async function readPptx(blob){const ens=await zipEntries(blob),byName=n=>ens.find(x=>x.name===n),get=async n=>{const e=byName(n);return e?await (await zipRead(blob,e)).text():null};
+  const X=s=>s?new DOMParser().parseFromString(s,'application/xml'):null,tag=(d,n)=>d?[...d.getElementsByTagName(n)]:[],one=(d,n)=>{const e=tag(d,n)[0];return e?e.textContent.trim():''};
+  const num=n=>+((n.match(/(\d+)\.xml$/)||[0,0])[1]);
+  const slides=ens.filter(e=>/^ppt\/slides\/slide\d+\.xml$/.test(e.name)).sort((a,b)=>num(a.name)-num(b.name)),notes=ens.filter(e=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(e.name)).sort((a,b)=>num(a.name)-num(b.name));
+  const paras=[],names=[],lines=[];
+  for(const e of slides){const d=X(await (await zipRead(blob,e)).text());for(const nv of tag(d,'p:cNvPr'))names.push(nv.getAttribute('name')||'');
+    const L2=[];for(const p of tag(d,'a:p')){const tx=tag(p,'a:t').map(x=>x.textContent).join('').replace(/\s+/g,' ').trim();if(tx){L2.push(tx);lines.push(tx)}}if(L2.length)paras.push(L2.join('\n'))}
+  let nNotes=0;for(const e of notes){const d=X(await (await zipRead(blob,e)).text());const L2=[];for(const sp of tag(d,'p:sp')){if(tag(sp,'p:ph').some(ph=>/sldImg|sldNum|hdr|ftr|dt/.test(ph.getAttribute('type')||'')))continue;for(const p of tag(sp,'a:p')){const tx=tag(p,'a:t').map(x=>x.textContent).join('').replace(/\s+/g,' ').trim();if(tx&&!/^\d+$/.test(tx))L2.push(tx)}}if(L2.length){paras.push(L2.join('\n'));nNotes++}}
+  const app=X(await get('docProps/app.xml')),core=X(await get('docProps/core.xml')),tech={slides:slides.length,notes:nNotes};
+  if(app){tech.app=[one(app,'Application'),one(app,'AppVersion')].filter(Boolean).join(' ');const tt=one(app,'TotalTime');tech.totalTime=tt!==''?+tt:null}
+  if(core){tech.creator=one(core,'dc:creator');tech.lastBy=one(core,'cp:lastModifiedBy');const r=one(core,'cp:revision');tech.revision=r!==''?+r:null;tech.created=one(core,'dcterms:created');tech.modified=one(core,'dcterms:modified')}
+  tech.noRecord=!app||tech.totalTime==null||/google|canva|gamma|keynote|libre|wps|onlyoffice|pages/i.test(tech.app||'');
+  if(names.some(n=>/^Google Shape;/.test(n)))tech.gen='Google Slides';
+  deckTraces(tech,paras,lines);
+  tech.links=[];const relTxt=(await Promise.all(ens.filter(e=>/^ppt\/slides\/_rels\//.test(e.name)).slice(0,80).map(async e=>(await zipRead(blob,e)).text()))).join(' ');for(const m of relTxt.matchAll(/Target="([^"]+)"/g))if(LINK_RE.test(m[1]))tech.links.push(m[1].replace(/&amp;/g,'&'));
+  tech.media=await deckMedia(blob,ens,/^ppt\/media\/.+\.(png|jpe?g|webp|gif|bmp|tiff?|heic)$/i);
+  return{paras,tech}}
+/* shared by PowerPoint and ODP: template credits, «Title: explanation» lines, embedded images */
+function deckTraces(tech,paras,lines){const all=paras.join('\n');const cr=all.match(/slidesgo|slidescarnival|freepik|flaticon|canva\.com|gamma\.app|presentationgo|slidemodel|envato|this presentation template/i);if(cr)tech.credit=cr[0];
+  const colon=lines.filter(l=>/^[^:：]{2,40}[:：]\s+\S/.test(l)).length;if(lines.length>=8&&colon/lines.length>=0.5)tech.colonLead=Math.round(colon/lines.length*100)}
+async function deckMedia(blob,ens,re){const out=[],media=ens.filter(e=>re.test(e.name)).slice(0,40);
+  for(const e of media){try{const x=await readImage(await zipRead(blob,e),e.name);out.push({n:e.name.split('/').pop(),ai:x.ai,by:x.c2paBy||x.ds||x.sdKey||'',cam:!!(x.make||x.model),shot:x.screenshot,aiSize:x.aiSize,w:x.w,h:x.h})}catch(err){}}
+  return out}
+/* ---------- OpenDocument presentation (.odp: LibreOffice; also exported by Google Slides) ---------- */
+async function readOdp(blob){const ens=await zipEntries(blob),get=async n=>{const e=ens.find(x=>x.name===n);return e?await (await zipRead(blob,e)).text():null};
+  const X=s=>s?new DOMParser().parseFromString(s,'application/xml'):null,tag=(d,n)=>d?[...d.getElementsByTagName(n)]:[],one=(d,n)=>{const e=tag(d,n)[0];return e?e.textContent.trim():''};
+  const doc=X(await get('content.xml')),pages=tag(doc,'draw:page'),paras=[],lines=[];let nNotes=0;
+  const txt=el=>[...el.getElementsByTagName('*')].filter(x=>x.tagName==='text:p'||x.tagName==='text:h').map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+  for(const pg of pages){const notes=tag(pg,'presentation:notes')[0],L2=[];
+    for(const fr of [...pg.children].filter(c=>c!==notes))for(const l of txt(fr)){L2.push(l);lines.push(l)}if(L2.length)paras.push(L2.join('\n'));
+    if(notes){const N=txt(notes).filter(l=>!/^\d+$/.test(l));if(N.length){paras.push(N.join('\n'));nNotes++}}}
+  const meta=X(await get('meta.xml')),tech={slides:pages.length,notes:nNotes};
+  if(meta){tech.app=one(meta,'meta:generator');const d=one(meta,'meta:editing-duration'),m=d.match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?/);tech.totalTime=d&&m?Math.round((+(m[1]||0))*1440+(+(m[2]||0))*60+(+(m[3]||0))+(+(m[4]||0))/60):null;
+    const c=one(meta,'meta:editing-cycles');tech.revision=c!==''?+c:null;tech.creator=one(meta,'meta:initial-creator')||one(meta,'dc:creator');tech.lastBy=one(meta,'dc:creator');tech.created=one(meta,'meta:creation-date');tech.modified=one(meta,'dc:date')}
+  tech.noRecord=!meta||tech.totalTime==null||/google|canva|gamma|keynote|wps|onlyoffice/i.test(tech.app||'');if(/google/i.test(tech.app||''))tech.gen='Google Slides';
+  deckTraces(tech,paras,lines);tech.links=[];for(const m of ((await get('content.xml'))||'').matchAll(/xlink:href="([^"]+)"/g))if(LINK_RE.test(m[1]))tech.links.push(m[1].replace(/&amp;/g,'&'));
+  tech.media=await deckMedia(blob,ens,/^Pictures\/.+\.(png|jpe?g|webp|gif|bmp|tiff?|heic)$/i);
+  return{paras,tech}}
+/* ---------- Moodle quiz «Responses» report (CSV): one row per student, essay columns = long answers ---------- */
+function csvRows(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x!==''))}
+const blankAns=v=>!v||!v.trim()||/^[-–—]$/.test(v.trim());
+async function readQuizCsv(file){const rows=csvRows(await file.text());if(rows.length<2)return null;const H=rows[0].map(h=>h.trim()),fi=(...res)=>{for(const r of res){const i=H.findIndex(h=>r.test(h));if(i>=0)return i}return -1};
+  const resp=H.map((h,i)=>/^(الاستجابة|Response)\s*\d+/i.test(h)?i:-1).filter(i=>i>=0);if(!resp.length)return null;
+  const body=rows.slice(1).filter(r=>!/المعدل|average/i.test(r[0]||''));
+  /* an essay column: long answers whose pieces are the student's own. Choice / matching columns repeat the same option text across students */
+  const stat=resp.map(i=>{const v=body.map(r=>r[i]||'').filter(x=>!blankAns(x)),seg=v.map(x=>x.split(/\s*;\s*/).map(y=>y.replace(/\s+/g,' ').trim()).filter(Boolean)),cnt=new Map();
+    for(const g of seg)for(const y of new Set(g))cnt.set(y,(cnt.get(y)||0)+1);const all=seg.flat(),rep=all.length?all.filter(y=>cnt.get(y)>=3).length/all.length:1;
+    return{i,avg:v.length?v.reduce((a,x)=>a+x.length,0)/v.length:0,rep}});
+  const own=stat.filter(x=>x.rep<0.3);let essay=own.filter(x=>x.avg>=150).map(x=>x.i);if(!essay.length){const b=own.slice().sort((a,b)=>b.avg-a.avg)[0];if(b&&b.avg>=60)essay=[b.i]}
+  const nameC=fi(/^الاسم رباعيا$/,/^(full name|الاسم الكامل)$/i),fnC=fi(/^(first name|الاسم الأول)$/i),lnC=fi(/^(last name|surname|اسم العائلة)$/i),idC=fi(/اسم المستخدم|^username$/i,/id number|رقم الهوية/i,/email|البريد/i),
+    durC=fi(/الفترة|time taken|duration|المدة/i),stC=fi(/^(الحالة|state)$/i),enC=fi(/الاسم رباعيا \(E\)/);
+  const subs=[];for(const r of body){const name=(nameC>=0?r[nameC]:[r[fnC]||'',r[lnC]||''].join(' ')).trim()||(enC>=0?r[enC]:'');if(!name)continue;
+    const files=essay.map(i=>{const v=r[i]||'',ps=blankAns(v)?[]:splitParas(v.replace(/\s*;\s*(?=\S)/g,'\n'));return{name:H[i],kind:'quiz',paras:ps,words:wc(ps),tech:{quiz:true}}});
+    subs.push({id:Math.random().toString(36).slice(2,10),sid:idC>=0?(r[idC]||'').trim():'',name,folder:'',files,note:'',quiz:{dur:durC>=0?r[durC]:'',state:stC>=0?r[stC]:''}})}
+  return{subs,essay:essay.map(i=>H[i])}}
 const wc=ps=>ps.reduce((a,p)=>a+(p.match(/[ء-يA-Za-z0-9]+/g)||[]).length,0);
 async function readOne(name,blob,folder){let kind=KIND(name);
   if(kind==='other'&&blob.size<3e6){try{const head=await blob.slice(0,600).text();if(/^\s*(<!doctype html|<html|<body|<p[\s>]|<div[\s>]|<span[\s>]|<h\d)/i.test(head)||(/onlinetext/i.test(folder||'')&&/<[a-z]/i.test(head)))kind='html'}catch(e){}}
@@ -579,29 +749,53 @@ async function readOne(name,blob,folder){let kind=KIND(name);
     else if(kind==='docx')r=await readDocx(blob);
     else if(kind==='pdf')r=await readPdf(blob);
     else if(kind==='txt')r=await readTxt(blob);
-    if(r){f.paras=cutRefs(r.paras);f.tech=r.tech;f.words=wc(f.paras);const q=quality(f.paras);if(q){f.tech.broken=q;f.brokenParas=f.paras.slice(0,3);f.paras=[]}}}
+    else if(kind==='pptx')r=await readPptx(blob);
+    else if(kind==='odp')r=await readOdp(blob);
+    else if(kind==='img'||kind==='imgin'){f.tech=await readImage(blob,name);return f}
+    if(r){f.paras=cutRefs(r.paras);f.tech=r.tech;f.words=wc(f.paras);const q=kind==='pptx'||kind==='odp'?null:quality(f.paras);if(q){f.tech.broken=q;f.brokenParas=f.paras.slice(0,3);f.paras=[]}}}
   catch(e){f.err=String(e&&e.message||e).slice(0,160)}
   return f}
 
+/* ---------- Google Forms «File upload»: Drive names each file «original - Respondent name.ext» ---------- */
+const FORMS_RE=/^(.*\S) - ([^\/]+?)(\.[A-Za-z0-9]{1,5})$/;
+const formsName=fn=>{const m=fn.match(FORMS_RE);return m?{who:m[2].trim(),fn:m[1]+m[3]}:null};
+const nrm=s=>String(s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/عبد\s+/g,'عبد').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
+function nameScore(a,b){const A=nrm(a),B=nrm(b);if(!A.length||!B.length)return 0;const common=A.filter(x=>B.includes(x)).length;return common/Math.min(A.length,B.length)+(common>=2?1:0)}
+/* the Forms responses sheet (CSV): Timestamp + the name / ID questions */
+function readFormsCsv(text){const rows=csvRows(text);if(rows.length<2)return null;const H=rows[0].map(h=>h.trim());
+  const tsC=H.findIndex(h=>/^(timestamp|طابع زمني|الطابع الزمني|الختم الزمني)$/i.test(h));if(tsC<0&&!rows.slice(1).some(r=>r.some(v=>/drive\.google\.com\/open\?id=/.test(v))))return null;
+  const nameC=H.findIndex(h=>/اسم|name/i.test(h)&&!/user|مستخدم|email|بريد/i.test(h)),idC=H.findIndex((h,i)=>i!==nameC&&/رقم|ID|number|student no/i.test(h)),emC=H.findIndex(h=>/email|البريد/i.test(h));
+  if(nameC<0)return null;
+  return rows.slice(1).map(r=>({name:(r[nameC]||'').trim(),sid:idC>=0?(r[idC]||'').trim():'',at:tsC>=0?r[tsC]:'',email:emC>=0?(r[emC]||'').trim():''})).filter(x=>x.name)}
+/* give Forms submissions (named by the Google account) the typed full name and ID from the responses sheet */
+function applyForms(subs,rows){const free=rows.slice();let ok=0;
+  for(const s of subs){if(!s.forms)continue;let best=null,bs=0;for(const r of free){const sc=Math.max(nameScore(s.forms,r.name),r.email&&s.forms&&nrm(r.email.split('@')[0]).join('')===nrm(s.forms).join('')?2:0);if(sc>bs){bs=sc;best=r}}
+    if(best&&bs>=1){s.name=best.name;s.sid=best.sid||s.sid;s.formsAt=best.at;free.splice(free.indexOf(best),1);ok++}}
+  return{ok,miss:subs.filter(s=>s.forms).length-ok,rows:free.length}}
 /* a Moodle ZIP (or several), or loose files → [{id,sid,name,folder,files:[…]}] */
-async function readInputs(files,onp){const groups=new Map(),jobs=[];
+async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],forms=[];
   for(const file of files){
+    if(/\.csv$/i.test(file.name)){const q=await readQuizCsv(file);if(q){quiz.push(...q.subs);continue}const fr=readFormsCsv(await file.text());if(fr){forms.push(...fr);continue}
+      throw new Error('CSV: '+file.name+' — not a Moodle quiz «Responses» report or a Google Forms responses sheet')}
     if(/\.zip$/i.test(file.name)){const ens=(await zipEntries(file)).filter(JUNK);
+      /* a Google Forms / Drive download: no Moodle folders, most files named «… - Name.ext» */
+      if(!ens.some(e=>STU_RE.test(e.name))&&ens.filter(e=>formsName(e.name.split('/').pop())).length>=Math.max(1,ens.length*0.6)){
+        for(const e of ens){const fn=e.name.split('/').pop(),fm=formsName(fn);jobs.push({folder:fm?fm.who:fn.replace(/\.[^.]+$/,''),fn:fm?fm.fn:fn,get:()=>zipRead(file,e),forms:true})}continue}
       for(const e of ens){const p=e.name.split('/');let fn=p.pop(),folder;
         if(p.length)folder=studentFolder(p);else{const m=fn.match(/^(.*?_assignsubmission_[a-z]+_)(.+)$/i);if(m){folder=m[1];fn=m[2]}else folder=fn.replace(/\.[^.]+$/,'')}
         jobs.push({folder,fn,get:()=>zipRead(file,e)})}}
-    else jobs.push({folder:file.name.replace(/\.[^.]+$/,''),fn:file.name,get:async()=>file,loose:true})}
+    else{const fm=formsName(file.name);jobs.push(fm?{folder:fm.who,fn:fm.fn,get:async()=>file,forms:true}:{folder:file.name.replace(/\.[^.]+$/,''),fn:file.name,get:async()=>file,loose:true})}}
   let i=0;for(const j of jobs){onp&&onp(++i,jobs.length,j.fn);
-    const pf=j.loose?{sid:'',name:j.folder}:parseFolder(j.folder),key=pf.sid||pf.name;
-    if(!groups.has(key))groups.set(key,{id:Math.random().toString(36).slice(2,10),sid:pf.sid,name:pf.name,folder:j.folder,files:[],note:''});
+    const pf=j.loose||j.forms?{sid:'',name:j.folder}:parseFolder(j.folder),key=(j.forms?'f:':'')+(pf.sid||pf.name);
+    if(!groups.has(key))groups.set(key,Object.assign({id:Math.random().toString(36).slice(2,10),sid:pf.sid,name:pf.name,folder:j.folder,files:[],note:''},j.forms?{forms:pf.name}:{}));
     let f;try{f=await readOne(j.fn,await j.get(),j.folder)}catch(e){f={name:j.fn,kind:KIND(j.fn),err:String(e&&e.message||e)}}
     groups.get(key).files.push(f);await new Promise(r=>setTimeout(r,0))}
-  return[...groups.values()]}
+  const out=[...groups.values(),...quiz];out.quiz=quiz.length>0;if(forms.length){out.formsRows=forms;out.formsInfo=applyForms(out,forms)}return out}
 
 </script>
 <script>
 'use strict';
-const APP_VER='1.1.0';
+const APP_VER='1.2.3';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -620,11 +814,48 @@ const shortLink=u=>{try{const x=new URL(u),m=x.search.match(/utm_source=[^&]+/);
 /* ---------- words (two faces) ---------- */
 const TX={
 ar:{dir:'rtl',
+  keyNote:'ملف Keynote: ما بينقرأ في المتصفح، اطلب تصديره pptx',formsAcc:(a,at)=>'من Google Forms · الحساب: '+a+(at?' · '+at:''),formsNoB:'افتح أولاً التكليف اللي فيه ملفات النموذج، وبعدين أضف ملف الإجابات',
+  formsDone:(k,m)=>'ربطت '+k+' طالب بالاسم والرقم من ملف الإجابات'+(m?' · '+m+' بدون ربط (اسم الحساب مختلف)':''),
+  cDec:'القرار',zerosN:'أصفار',zComply:'صفر لغير الملتزمين',zComplyD:'يعطي صفر لكل من ينقصه ملف من شروط التسليم (من إعدادات التكليف)',zComplyQ:n=>'إعطاء صفر لـ '+n+' طالب لم يلتزم بشروط التسليم؟',
+  needDocx:'ملف Word (docx)',needPptx:'ملف عرض (pptx أو odp)',needPhotos:(h,n)=>'صور كاميرا '+h+' من '+n,needNoPdf:'سلّم PDF وحده',comply:'ملتزم بشروط التسليم',
+  reqH:'شروط التسليم',reqD:'من لا يلتزم يظهر في «صفر لغير الملتزمين».',reqDocx:'ملف Word (docx) مطلوب',reqPptx:'ملف عرض PowerPoint مطلوب (pptx أو odp)',reqNoPdf:'لا يُقبل PDF وحده',reqPhotos:'أقل عدد لصور الكاميرا (مراحل العمل)',quizNoReq:'اختبار: لا توجد شروط ملفات.',
+  decHint:'القرار: صفر مع السبب، أو فاضي. التقييم الحقيقي في Grade.',quizInfo:(d,st)=>'الاختبار: المدة '+d+' · الحالة '+st,quizK:'اختبار',noAns:'بدون إجابة',
+  expZeros:'قائمة الأصفار (CSV)',expZerosD:'أسماء المصفّرين وأرقامهم وسبب كل صفر — للاختبارات: أدخل الأصفار من «التصحيح اليدوي» حسب السؤال.',
+  PX:{slides:(n,k)=>n+' شريحة'+(k?' · ملاحظات متحدث في '+k:''),noRec:a=>'ما في سجل تحرير'+(a?' ('+a+')':'')+': الملف مصدّر من أداة أخرى، فما بنعرف وقت العمل.',fast:(m,n,p)=>m+' دقيقة تحرير لـ '+n+' شريحة = '+p+' دقيقة للشريحة: سريع جداً، على الأغلب انعمل بأداة توليد أو انلصق جاهز.',time:(m,n,p)=>m+' دقيقة تحرير لـ '+n+' شريحة = '+p+' دقيقة للشريحة.',
+    rev:n=>'انحفظ '+n+' مرة.',gen:g=>'بصمة '+g+' داخل الملف: صُمّم هناك وصُدّر.',credit:c=>'أثر قالب جاهز داخل الملف: «'+c+'».',colon:p=>p+'٪ من الأسطر بصيغة «عنوان: شرح»: بنية منتظمة نمطية في المحتوى المولّد.',
+    media:(n,c,a)=>n+' صورة داخل العرض · '+c+' صورة كاميرا'+(a?' · '+a+' فيها علامة توليد:':''),cr:c=>'المؤلف: «'+c+'».',last:l=>'آخر حفظ من «'+l+'».',early:(c,r)=>'أُنشئ '+c+' قبل نشر التكليف ('+r+'): ملف قديم أو منسوخ.',
+    sAI:'فيه صور مولّدة بالذكاء الاصطناعي',sTpl:'قالب جاهز',sAuto:'بنية نمطية آلية',sFast:'انعمل بسرعة غير طبيعية',sNone:'ما في سجل عمل',sMixed:'غير محسوم',caveat:'القوالب واقتراحات التصميم مسموحة عادة؛ هذه مؤشرات للمراجعة، والدليل الأقوى ملف Word.'},
+  IX:{sd:p=>'في الملف أوامر توليد صور (Stable Diffusion أو أداة مشابهة): «'+p+'»',iptc:'علامة IPTC «trainedAlgorithmicMedia»: الصورة مولّدة بالذكاء الاصطناعي (Google وMidjourney وMeta وغيرها بيحطوها).',iptcPart:'علامة IPTC: الصورة فيها عناصر مولّدة بالذكاء الاصطناعي.',
+    c2paAI:b=>'بيانات C2PA من «'+b+'»: الصورة مولّدة أو معدّلة بأداة ذكاء اصطناعي.',c2pa:b=>'فيها بيانات C2PA'+(b?' («'+b+'»)':'')+': سجل مصدر الصورة، ممكن من كاميرا أو برنامج تعديل.',aiWord:w=>'اسم أداة توليد مكتوب داخل الملف: '+w,
+    cam:(m,l)=>'صُوّرت بـ '+m.trim()+(l?' ('+l+')':'')+': صورة كاميرا حقيقية.',shot:'لقطة شاشة: ما فيها بيانات كاميرا.',noCam:'ما فيها نوع جهاز: صورة معدّلة أو محفوظة من تطبيق، أو لقطة شاشة، أو منزّلة من الإنترنت أو من واتساب.',
+    date:d=>'التُقطت '+d+'.',early:(d,r)=>'التُقطت '+d+' قبل نشر التكليف ('+r+'): صورة قديمة.',edit:a=>'انعدّلت ببرنامج «'+a+'».',soft:a=>'البرنامج: '+a,
+    size:(w,h,f)=>'المقاس '+w+'×'+h+' '+f+'.',aiSize:(w,h)=>'المقاس '+w+'×'+h+' بدون بيانات كاميرا: مقاس شائع في أدوات توليد الصور.',twin:n=>'نفس الجهاز ونفس الدقيقة مع: '+n+' (ممكن واحد صوّر للثاني).',
+    sAI:'مولّدة بالذكاء الاصطناعي (علامة داخل الملف)',sPart:'فيها عناصر مولّدة',sCam:'صورة كاميرا',sShot:'لقطة شاشة',sNone:'بدون بيانات كافية',
+    caveat:'غياب العلامات مش دليل: لقطة الشاشة وواتساب بيمسحوها. للفحص اليدوي لصور ChatGPT: openai.com/verify'},
+  ofAll:'من أصل',cMark:'الدرجة',graded:'مقيَّم',gSet:'إعدادات التكليف',zHigh:'صفر للمرتفعين',zHighD:'يعطي صفر لكل من مؤشره مرتفع، بعد التأكيد. تقدر ترجّع أي طالب من صفحته',zUn:'صفر لغير المقروءة',zUnD:'صور فقط، أو بلا نص، أو PDF تالف، أو بالإنجليزية',
+  zHighQ:n=>'إعطاء صفر لـ '+n+' طالب مؤشرهم مرتفع؟',zUnQ:n=>'إعطاء صفر لـ '+n+' تسليم غير مقروء (صور، بلا نص، PDF تالف، إنجليزي)؟',zeroAll:'أعطِ صفر',zDone:n=>'صفر لـ '+n+' طالب',noneToZero:'ما في طلاب بهالحالة',
+  zeroWhy:{ai:'صفر: مؤشر الذكاء الاصطناعي مرتفع',unread:'صفر: تسليم غير مقروء أو بدون إجابة',comply:'صفر: غير ملتزم بشروط التسليم',manual:'صفر يدوي'},zeroTag:{ai:'مؤشر',unread:'غير مقروء',comply:'شروط',manual:'يدوي'},
+  QL:['ممتاز','جيد جداً','جيد','مقبول','ضعيف'],gShort:'قصير',gLong:'أطول من المطلوب',gMiss:'ناقص',gCap:'سقف «يستحق مراجعة»:',gHint:'اختر مستوى الجودة؛ تنتقل تلقائياً للطالب التالي (أو الأرقام 1–5)',
+  zeroOne:'صفر',gClear:'مسح القرار',ckSet:'عدّلته أنت',ckAuto:'تحديد تلقائي من الكلمات المفتاحية؛ اضغط للتبديل',
+  gFull:'العلامة الكاملة',gMin:'أقل عدد كلمات',gMax:'أكثر عدد كلمات',gCapL:'سقف «يستحق مراجعة»',gQ:'قيمة أزرار الجودة',gLen:'خصم الطول',gLen1:'أقل قليلاً (73–99٪)',gLen2:'أقل بكثير (40–72٪)',gLen3:'أقل من 40٪',gOver:'أطول من الحد +25٪',
+  gChecks:'بنود التعليمات',gChecksD:'لكل بند كلمات مفتاحية مفصولة بفواصل؛ إذا ما وُجدت أي كلمة يُعتبر البند ناقصاً، وتقدر تبدّله يدوياً.',gAdd:'بند',gCkPts:'خصم كل بند ناقص',gCkL:'البند، مثلاً: قبل وبعد',gCkK:'كلمات مفتاحية: قبل، بعد',
+  gRel:'تاريخ نشر التكليف',gRelD:'اختياري: ملف Word أُنشئ قبل هذا التاريخ يعني ملفاً قديماً أو منسوخاً.',
+  expMoodle:'تعبئة ورقة تقييم المودل',expMoodleD:'اختر ورقة التقييم (CSV) اللي نزّلتها من المودل؛ التطبيق يعبّي الدرجات والملاحظات.',mBad:'الملف مش ورقة تقييم من المودل',mDone:(a,b)=>'انكتبت '+a+' درجة'+(b?' · '+b+' سطر ما إله طالب هنا':''),
+  setPhrEn:'عبارات إنجليزية جاهزة (نفس القواعد)',rdH:'القراءة',
+  EX:{noRec:a=>'ما في سجل كتابة'+(a?' ('+a+')':'')+': ملفات Google Docs وPages وغيرها ما بتحفظ الجلسات ولا وقت التحرير، فما بنقدر نحكم من البيانات.',
+    t0:(w,t2)=>w+' كلمة والملف كان مفتوحاً '+t2+' دقيقة أو أقل: على الأغلب النص انلصق جاهزاً.',tFast:(w,t2,v)=>w+' كلمة في '+t2+' دقيقة تحرير = '+v+' كلمة بالدقيقة، أسرع من الكتابة الطبيعية (15–30).',tSlow:(w,t2,v)=>w+' كلمة في '+t2+' دقيقة = '+v+' كلمة بالدقيقة: وقت كافٍ لكتابة طبيعية.',tOk:(w,t2,v)=>w+' كلمة في '+t2+' دقيقة = '+v+' كلمة بالدقيقة: ضمن الكتابة الطبيعية.',
+    revLow:n=>'انحفظ '+n+' مرة فقط لنص طويل: على الأغلب انكتب بمكان ثاني وانلصق.',revHigh:n=>'انحفظ '+n+' مرة: اشتغل عليه على مراحل (أو الحفظ التلقائي في OneDrive).',revOk:n=>'انحفظ '+n+' مرة.',
+    sess:(a,b)=>'الجلسات: '+a+' جلسة فيها جزء ملموس من النص (2٪ أو أكثر)، من أصل '+b+' جلسة مسجلة في تاريخ الملف.',sessOld:'العدد الكلي كبير مقارنة بالنص: الملف قديم أو قالب، أو انلصق فيه محتوى من ملفات Word أخرى (أو عمل جماعي).',
+    topOne:p=>p+'٪ من النص في جلسة واحدة: النص دخل دفعة واحدة (لصق أو قعدة واحدة؛ دقائق التحرير تفرّق).',topMany:p=>'أكبر جلسة '+p+'٪ فقط: النص انكتب على مراحل، وهذا نمط بشري.',topMid:p=>'أكبر جلسة '+p+'٪: بين الحالتين.',
+    crGen:c=>'المؤلف «'+c+'» اسم جهاز أو حساب عام: بدون دلالة.',crOther:c=>'المؤلف «'+c+'» مختلف عن الطالب: الملف أصله من شخص آخر (زميل، سنة سابقة، جهاز مشترك).',crSame:c=>'المؤلف «'+c+'» يطابق الطالب.',crScript:(c,n)=>'المؤلف «'+c+'» مكتوب بحروف غير حروف اسم الطالب «'+n+'»: قارنهم بعينك (ممكن يكون نفس الاسم بالإنجليزي).',
+    lastOther:(l,c)=>'آخر تعديل من «'+l+'» وليس «'+c+'»: الملف تنقّل بين شخصين.',early:(c,r)=>'أُنشئ الملف '+c+' قبل نشر التكليف ('+r+'): ملف قديم أو منسوخ — دلالة قوية.',gapShort:m=>'بين الإنشاء وآخر تعديل '+m+' دقيقة فقط: انعمل وتسلّم بسرعة.',gapLong:d=>'بين الإنشاء وآخر تعديل '+d+' يوم: اشتغل عليه على فترة.',
+    sumPaste:'لصق دفعة واحدة',sumNatural:'كتابة طبيعية على مراحل',sumMoved:'ملف منقول أو قديم',sumMixed:'غير محسوم',caveat:'«حفظ باسم» ينسخ البيانات من الملف القديم، ودقائق التحرير تحسب وقت الفتح لا الكتابة: مؤشرات للمراجعة، لا أحكام.',
+    pdfWord:'PDF مصدّر من Word: ما فيه سجل كتابة. اطلب ملف Word نفسه لتشوف الجلسات والوقت.',pdfGoogle:'PDF من Google Docs: ما فيه سجل كتابة.',pdfBrowser:'PDF مطبوع من متصفح: ممكن يكون صفحة ويب أو صفحة دردشة انطبعت كما هي.',pdfBroken:'نص الـ PDF تالف، والبيانات لحالها ما بتكفي للحكم.',pdfOther:'ما في سجل كتابة في ملفات PDF.'},
   dest:'إلى أين تذهب الملفات؟',newAsg:'تكليف جديد',addTo:'إضافة للتكليف الحالي',addInfo:'تُضاف إلى',course:'المساق',asg:'التكليف',asgPh:'مثلاً: نظرية العمارة · التمرين الأول',cont:'متابعة',noCourse:'بلا مساق',
   curAsg:'التكليف الحالي',delB:'حذف التكليف',confirmDelB:'حذف التكليف وكل نتائجه من الجهاز؟',setHz:'أوزان آثار أداة الأنسنة (نقاط لكل مرة · الحد)',
-  imgin:'صورة داخل النص (لا تُفحص)',brokenF:'نص الـ PDF تالف: الحروف مقروءة غلط بسبب ترميز الخط (غالباً Word 2010 مع خط Simplified Arabic). لم يُحسب له مؤشر — اطلب ملف Word.',hzP:'آثار أنسنة',hzOffR:'لم تُحتسب: على الأغلب أضافتها أداة أنسنة',
+  imgin:'صورة داخل النص: تُفحص بياناتها فقط، لا محتواها',brokenF:'نص الـ PDF تالف: الحروف مقروءة غلط بسبب ترميز الخط (غالباً Word 2010 مع خط Simplified Arabic). لم يُحسب له مؤشر — اطلب ملف Word.',hzP:'آثار أنسنة',hzOffR:'لم تُحتسب: على الأغلب أضافتها أداة أنسنة',
   HZ:{hzmix:'نفس الكلمة صح ومرة غلط',hzkbd:'أخطاء بين حروف متباعدة على الكيبورد',hzglyph:'حروف شبيهة من أبجديات أخرى',hzeven:'أخطاء موزعة بانتظام',hzclash:'عبارات جاهزة مع أخطاء كثيرة'},
-  disc:'النتيجة مؤشر يساعدك تقرر مين تراجع، وليست دليلاً أو حكماً. القرار النهائي لك، مثلاً بعد سؤالين شفهيين للطالب.',
+  disc:'النتيجة مؤشر يساعدك تقرر مين تراجع، وليست دليلاً أو حكماً. القرار النهائي لك؛ والتقييم الحقيقي في Grade.',
   import:'استيراد',importD:'ملف ZIP من المودل (عرض جميع التسليمات ← تنزيل جميع التسليمات) أو ملفات منفردة',list:'النتائج',listD:'ترتيب الطلاب حسب المؤشر',sim:'التشابه',simD:'التشابه بين نصوص الطلاب',
   lang:'English',langD:'تبديل لغة الواجهة',theme:'المظهر',themeD:'فاتح أو داكن',settings:'الإعدادات',settingsD:'العبارات والأوزان والعتبات والحفظ',export:'تصدير',exportD:'CSV أو تقرير PDF',
   emptyH:'افحص تسليمات الطلاب',emptyD:'اسحب ملف ZIP هنا أو اختره. كل المعالجة داخل هذا الجهاز، والملفات لا تخرج منه.',choose:'اختيار ملفات',sample:'جرّب عيّنة',
@@ -637,7 +868,7 @@ ar:{dir:'rtl',
   back:'رجوع',prevSt:'الطالب السابق (↑)',nextSt:'الطالب التالي (↓)',para:'فقرة',paraScore:'مؤشر الفقرة',short:'قصيرة',
   why:'الأسباب',techH:'مصدر الملف',filesH:'الملفات',noteH:'ملاحظتك',notePh:'ملاحظة للطالب أو لك…',
   showAI:'مؤشرات آلية',showHU:'مؤشرات بشرية',textScore:'من النص',techScore:'من الملفات',
-  noText:'لا يوجد نص قابل للفحص',badFile:'لم يُفحص',img:'صورة (لا تُفحص)',doc:'ملف doc قديم (احفظه كـ docx)',other:'نوع غير مدعوم',scanned:'PDF ممسوح بلا نص',
+  noText:'لا يوجد نص قابل للفحص',badFile:'لم يُفحص',img:'صورة: تُفحص بياناتها فقط، لا محتواها',doc:'ملف doc قديم (احفظه كـ docx)',other:'نوع غير مدعوم',scanned:'PDF ممسوح بلا نص',
   simH:'التشابه بين الطلاب',simNone:'لا يوجد تشابه لافت بين النصوص.',simShared:n=>n+' تسلسل مشترك',simNote:'نسبة الصياغة المشتركة من النص الأقصر. التشابه قد يعني نقلاً من بعض أو من نفس المصدر.',
   setH:'الإعدادات',setLang:'اللغة',setKeep:'حفظ التسليمات على هذا الجهاز',setKeepD:'عند الإيقاف لا يُحفظ أي نص للطلاب، وتختفي النتائج عند إغلاق التطبيق. الإعدادات تُحفظ دائماً.',
   setPhr:'العبارات الجاهزة (سطر لكل عبارة؛ … تعني كلمات بينهما؛ *3 تعني لا تُحسب إلا إذا تكررت 3 مرات في الفقرة)',setHum:'كلمات عامية تدل على كتابة بشرية',
@@ -658,16 +889,53 @@ ar:{dir:'rtl',
      norec:a=>'لا يوجد سجل كتابة'+(a?' ('+a+')':''),speed:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',speed2:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',slow:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير (وقت كافٍ)',time:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',
      onesess:a=>a+'٪ من النص في جلسة كتابة واحدة',manysess:a=>'النص موزع على '+a+' جلسات كتابة',lowrev:a=>'حُفظ الملف '+a+' مرة فقط',paste:a=>'تنسيق ملصوق داخل الملف ('+a+')',browser:a=>'PDF مطبوع من المتصفح ('+a+')',pdfsrc:a=>'منتِج الـ PDF: '+a,
      creator:a=>'صاحب الملف «'+a+'» لا يطابق اسم الطالب (تحقق يدوياً)',
-     broken:a=>'نص الـ PDF تالف (كلمات شائعة '+a.fw+'٪، لام-ألف مقلوبة '+a.lr+'٪): لم يُحسب له مؤشر',lang:()=>'النص بالإنجليزية: المؤشرات العربية لا تنطبق عليه',hzoff:()=>'آثار أداة أنسنة: الأخطاء البشرية لم تُحتسب لأنها على الأغلب مضافة',
+     broken:a=>'نص الـ PDF تالف (كلمات شائعة '+a.fw+'٪، لام-ألف مقلوبة '+a.lr+'٪): لم يُحسب له مؤشر',lang:()=>'النص بالإنجليزية: المؤشرات العربية لا تنطبق عليه',langEn:()=>'النص بالإنجليزية: فُحص بالمؤشرات الإنجليزية',pptFast:a=>'عرض سريع جداً: '+a[0]+' شريحة في '+a[1]+' دقيقة تحرير',pptColon:a=>'أسطر العرض بصيغة «عنوان: شرح» ('+a+'٪)',pptGen:a=>'صُمّم في '+a+' وصُدّر',pptCredit:a=>'قالب جاهز: '+a,aiimg:a=>'صورة مولّدة بالذكاء الاصطناعي ('+a.n+(a.by?' · '+a.by:'')+')',aiimgPart:a=>'صورة فيها عناصر مولّدة ('+a.n+')',aisize:a=>'صورة بمقاس أدوات التوليد بدون بيانات كاميرا ('+a.n+' · '+a.s+')',imgEarly:a=>'صورة التُقطت قبل نشر التكليف ('+a.n+' · '+a.d+')',imgtwin:a=>'صورة من نفس الجهاز ونفس الدقيقة مع: '+a,early:a=>'ملف Word أُنشئ قبل نشر التكليف ('+a+')',hzoff:()=>'آثار أداة أنسنة: الأخطاء البشرية لم تُحتسب لأنها على الأغلب مضافة',
      hzmix:a=>'نفس الكلمة مكتوبة صح ومرة غلط: '+a.ex.join('، '),hzkbd:a=>'أخطاء بين حروف متباعدة على الكيبورد: '+a.ex.join('، '),hzglyph:a=>'حروف شبيهة من أبجديات أخرى: '+a.ex.join('، '),hzeven:a=>'الأخطاء موزعة بانتظام، تقريباً كل '+a.ex[0]+' كلمات',hzclash:a=>'عبارات جاهزة مع أخطاء كثيرة في '+a.n+' فقرة',pair:a=>'تشابه '+a[1]+'٪ مع '+a[0],shared:a=>a+'٪ من الصياغة موجودة عند 3 طلاب أو أكثر'},
-  TK:{link:'رابط من أداة ذكاء اصطناعي',gpt:'آثار نسخ من صفحة دردشة',word:'آثار Word في نص المودل',invis:'رموز غير مرئية في HTML',speed:'سرعة كتابة عالية جداً',speed2:'سرعة كتابة عالية',slow:'وقت تحرير كافٍ',onesess:'جلسة كتابة واحدة',manysess:'جلسات كتابة كثيرة',lowrev:'مرات حفظ قليلة',creator:'صاحب الملف مختلف',paste:'تنسيق ملصوق',browser:'PDF من المتصفح',shared:'صياغة مشتركة مع الصف',pair:'تشابه مع طالب'},
+  TK:{pptFast:'عرض سريع جداً',pptColon:'نمط «عنوان: شرح»',aiimg:'صورة مولّدة (علامة في الملف)',aiimgPart:'صورة فيها عناصر مولّدة',aisize:'مقاس أدوات التوليد',imgEarly:'صورة أقدم من التكليف',imgtwin:'نفس الجهاز ونفس الدقيقة',early:'ملف أقدم من التكليف',link:'رابط من أداة ذكاء اصطناعي',gpt:'آثار نسخ من صفحة دردشة',word:'آثار Word في نص المودل',invis:'رموز غير مرئية في HTML',speed:'سرعة كتابة عالية جداً',speed2:'سرعة كتابة عالية',slow:'وقت تحرير كافٍ',onesess:'جلسة كتابة واحدة',manysess:'جلسات كتابة كثيرة',lowrev:'مرات حفظ قليلة',creator:'صاحب الملف مختلف',paste:'تنسيق ملصوق',browser:'PDF من المتصفح',shared:'صياغة مشتركة مع الصف',pair:'تشابه مع طالب'},
   M:{app:'البرنامج',time:'دقائق التحرير',rev:'مرات الحفظ',sess:'جلسات الكتابة',top:'أكبر جلسة',creator:'المؤلف',lastBy:'آخر تعديل',created:'الإنشاء',modified:'التعديل',producer:'المنتِج',pcreator:'برنامج الإنشاء',pages:'الصفحات'}},
 en:{dir:'ltr',
+  keyNote:'Keynote file: cannot be read in the browser; ask for a pptx export',formsAcc:(a,at)=>'From Google Forms · account: '+a+(at?' · '+at:''),formsNoB:'Open the assignment with the form files first, then add the responses sheet',
+  formsDone:(k,m)=>k+' student(s) matched to a name and ID from the responses sheet'+(m?' · '+m+' not matched (different account name)':''),
+  cDec:'Decision',zerosN:'Zeros',zComply:'Zero for non-compliant',zComplyD:'Gives 0 to everyone missing a required file (Assignment settings)',zComplyQ:n=>'Give 0 to '+n+' student(s) who did not follow the submission rules?',
+  needDocx:'Word file (docx)',needPptx:'Slides file (pptx or odp)',needPhotos:(h,n)=>'camera photos '+h+' of '+n,needNoPdf:'PDF only',comply:'Follows the submission rules',
+  reqH:'Submission rules',reqD:'Anyone who does not follow them appears under «Zero for non-compliant».',reqDocx:'Word file (docx) required',reqPptx:'Slides file required (pptx or odp)',reqNoPdf:'PDF alone is not accepted',reqPhotos:'Minimum camera photos (work stages)',quizNoReq:'Quiz: no file rules.',
+  decHint:'Decision: 0 with the reason, or blank. Real marking happens in Grade.',quizInfo:(d,st)=>'Quiz: time '+d+' · state '+st,quizK:'Quiz',noAns:'No answer',
+  expZeros:'Zeros list (CSV)',expZerosD:'Names, IDs and the reason for each 0 — for quizzes, enter the zeros in «Manual grading» by question.',
+  PX:{slides:(n,k)=>n+' slides'+(k?' · speaker notes on '+k:''),noRec:a=>'No editing record'+(a?' ('+a+')':'')+': exported from another tool, so working time is unknown.',fast:(m,n,p)=>m+' editing min for '+n+' slides = '+p+' min per slide: very fast, most likely made with a generator or pasted.',time:(m,n,p)=>m+' editing min for '+n+' slides = '+p+' min per slide.',
+    rev:n=>'Saved '+n+' times.',gen:g=>g+' trace inside the file: designed there and exported.',credit:c=>'Ready-made template trace: «'+c+'».',colon:p=>p+'% of lines are «Title: explanation»: a regular pattern typical of generated content.',
+    media:(n,c,a)=>n+' images in the deck · '+c+' camera photos'+(a?' · '+a+' with a generator mark:':''),cr:c=>'Author: «'+c+'».',last:l=>'Last saved by «'+l+'».',early:(c,r)=>'Created '+c+', before the assignment was released ('+r+'): an old or copied file.',
+    sAI:'contains AI-generated images',sTpl:'ready-made template',sAuto:'regular generated pattern',sFast:'made unusually fast',sNone:'no working record',sMixed:'not clear',caveat:'Templates and design suggestions are usually allowed; these are signs for review, the strongest evidence is the Word file.'},
+  IX:{sd:p=>'Image-generation prompt inside the file (Stable Diffusion or similar): «'+p+'»',iptc:'IPTC mark «trainedAlgorithmicMedia»: the image is AI-generated (used by Google, Midjourney, Meta and others).',iptcPart:'IPTC mark: the image contains AI-generated parts.',
+    c2paAI:b=>'C2PA data from «'+b+'»: generated or edited with an AI tool.',c2pa:b=>'C2PA data'+(b?' («'+b+'»)':'')+': a provenance record, possibly from a camera or an editor.',aiWord:w=>'An image-generator name inside the file: '+w,
+    cam:(m,l)=>'Taken with '+m.trim()+(l?' ('+l+')':'')+': a real camera photo.',shot:'Screenshot: no camera data.',noCam:'No device: edited or saved from an app, a screenshot, or downloaded from the web or WhatsApp.',
+    date:d=>'Taken '+d+'.',early:(d,r)=>'Taken '+d+', before the assignment was released ('+r+'): an old photo.',edit:a=>'Edited with «'+a+'».',soft:a=>'Software: '+a,
+    size:(w,h,f)=>'Size '+w+'×'+h+' '+f+'.',aiSize:(w,h)=>'Size '+w+'×'+h+' with no camera data: a common image-generator size.',twin:n=>'Same phone and same minute as: '+n+' (one may have photographed the other\'s work).',
+    sAI:'AI-generated (mark inside the file)',sPart:'contains generated parts',sCam:'camera photo',sShot:'screenshot',sNone:'not enough data',
+    caveat:'No mark is not proof: screenshots and WhatsApp remove it. To check ChatGPT images by hand: openai.com/verify'},
+  ofAll:'of',cMark:'Mark',graded:'Graded',gSet:'Assignment settings',zHigh:'Zero for High',zHighD:'Gives 0 to every High student, after you confirm. You can restore anyone from their page',zUn:'Zero for unreadable',zUnD:'Images only, no text, broken PDF, or English',
+  zHighQ:n=>'Give 0 to '+n+' student(s) with a High score?',zUnQ:n=>'Give 0 to '+n+' unreadable submission(s) (images, no text, broken PDF, English)?',zeroAll:'Give 0',zDone:n=>'0 for '+n+' student(s)',noneToZero:'No students in this group',
+  zeroWhy:{ai:'0: High AI score',unread:'0: unreadable submission or no answer',comply:'0: did not follow the submission rules',manual:'0: set by you'},zeroTag:{ai:'score',unread:'unreadable',comply:'rules',manual:'manual'},
+  QL:['Excellent','Very good','Good','Fair','Weak'],gShort:'short',gLong:'longer than asked',gMiss:'missing',gCap:'Review cap:',gHint:'Pick the quality; the next student opens by itself (or keys 1–5)',
+  zeroOne:'Zero',gClear:'Clear decision',ckSet:'set by you',ckAuto:'automatic from the keywords; tap to switch',
+  gFull:'Full mark',gMin:'Min words',gMax:'Max words',gCapL:'Review cap',gQ:'Quality button values',gLen:'Length deduction',gLen1:'A bit short (73–99%)',gLen2:'Much shorter (40–72%)',gLen3:'Under 40%',gOver:'Over the max by 25%',
+  gChecks:'Instruction items',gChecksD:'Each item has keywords separated by commas; if none is found the item counts as missing. You can switch it by hand.',gAdd:'Item',gCkPts:'Deduction per missing item',gCkL:'Item, e.g. before and after',gCkK:'Keywords: before, after',
+  gRel:'Assignment release date',gRelD:'Optional: a Word file created before this date is an old or copied file.',
+  expMoodle:'Fill the Moodle grading worksheet',expMoodleD:'Choose the grading worksheet (CSV) downloaded from Moodle; marks and notes are filled in.',mBad:'This is not a Moodle grading worksheet',mDone:(a,b)=>a+' mark(s) written'+(b?' · '+b+' row(s) without a student here':''),
+  setPhrEn:'English stock phrases (same rules)',rdH:'Reading',
+  EX:{noRec:a=>'No writing record'+(a?' ('+a+')':'')+': Google Docs, Pages and others keep no sessions or editing time, so the record cannot be judged.',
+    t0:(w,t2)=>w+' words and the file was open '+t2+' minute(s) or less: the text was most likely pasted in.',tFast:(w,t2,v)=>w+' words in '+t2+' editing minutes = '+v+' words/min, faster than normal writing (15–30).',tSlow:(w,t2,v)=>w+' words in '+t2+' min = '+v+' words/min: ample time for normal writing.',tOk:(w,t2,v)=>w+' words in '+t2+' min = '+v+' words/min: within normal writing.',
+    revLow:n=>'Saved only '+n+' time(s) for a long text: most likely written elsewhere and pasted.',revHigh:n=>'Saved '+n+' times: worked on in stages (or OneDrive autosave).',revOk:n=>'Saved '+n+' times.',
+    sess:(a,b)=>'Sessions: '+a+' with a real part of the text (2% or more), out of '+b+' recorded in the file history.',sessOld:'The total is large for this text: an old file or template, content pasted from other Word files, or group work.',
+    topOne:p=>p+'% of the text in one session: it came in at once (pasted or one sitting; editing minutes tell which).',topMany:p=>'Largest session only '+p+'%: written in stages, a human pattern.',topMid:p=>'Largest session '+p+'%: in between.',
+    crGen:c=>'Author «'+c+'» is a device or generic account: no meaning.',crOther:c=>'Author «'+c+'» differs from the student: the file came from someone else (classmate, earlier year, shared computer).',crSame:c=>'Author «'+c+'» matches the student.',crScript:(c,n)=>'Author «'+c+'» is in a different script from the student «'+n+'»: compare by eye (it may be the same name).',
+    lastOther:(l,c)=>'Last saved by «'+l+'», not «'+c+'»: the file passed between two people.',early:(c,r)=>'Created '+c+', before the assignment was released ('+r+'): an old or copied file — a strong sign.',gapShort:m=>'Only '+m+' minute(s) between creation and last save: made and handed in quickly.',gapLong:d=>d+' day(s) between creation and last save: worked on over time.',
+    sumPaste:'pasted in at once',sumNatural:'natural writing in stages',sumMoved:'moved or old file',sumMixed:'not clear',caveat:'"Save As" copies the old file\'s data, and editing minutes count open time, not typing: signs for review, not verdicts.',
+    pdfWord:'PDF exported from Word: no writing record. Ask for the Word file itself to see sessions and time.',pdfGoogle:'PDF from Google Docs: no writing record.',pdfBrowser:'PDF printed from a browser: possibly a web or chat page printed as is.',pdfBroken:'The PDF text is broken; the data alone is not enough.',pdfOther:'PDF files carry no writing record.'},
   dest:'Where do these files go?',newAsg:'New assignment',addTo:'Add to current assignment',addInfo:'Added to',course:'Course',asg:'Assignment',asgPh:'e.g. Architecture theory · Exercise 1',cont:'Continue',noCourse:'No course',
   curAsg:'Current assignment',delB:'Delete assignment',confirmDelB:'Delete the assignment and all its results from this device?',setHz:'Humanizer trace weights (points per hit · max)',
-  imgin:'Image inside the text (not checked)',brokenF:'Broken PDF text: letters are read wrongly because of the font map (usually Word 2010 with Simplified Arabic). No score — ask for a Word file.',hzP:'humanizer traces',hzOffR:'Not counted: probably added by a humanizer tool',
+  imgin:'Image inside the text: only its data is checked, not its content',brokenF:'Broken PDF text: letters are read wrongly because of the font map (usually Word 2010 with Simplified Arabic). No score — ask for a Word file.',hzP:'humanizer traces',hzOffR:'Not counted: probably added by a humanizer tool',
   HZ:{hzmix:'Same word right and wrong',hzkbd:'Slips between far-apart keys',hzglyph:'Look-alike letters from other alphabets',hzeven:'Evenly spaced errors',hzclash:'Stock phrases with many errors'},
-  disc:'The score is an indicator to help you decide whom to review — not proof or a verdict. The decision is yours, for example after two oral questions.',
+  disc:'The score is an indicator to help you decide whom to review — not proof or a verdict. The decision is yours; real marking happens in Grade.',
   import:'Import',importD:'A Moodle ZIP (View all submissions → Download all submissions) or single files',list:'Results',listD:'Students ranked by score',sim:'Similarity',simD:'Similarity between students\' texts',
   lang:'العربية',langD:'Switch the interface language',theme:'Theme',themeD:'Light or dark',settings:'Settings',settingsD:'Phrases, weights, thresholds and saving',export:'Export',exportD:'CSV or PDF report',
   emptyH:'Check student submissions',emptyD:'Drop a ZIP here or choose it. Everything runs on this device; files never leave it.',choose:'Choose files',sample:'Try a sample',
@@ -680,7 +948,7 @@ en:{dir:'ltr',
   back:'Back',prevSt:'Previous student (↑)',nextSt:'Next student (↓)',para:'Paragraph',paraScore:'Paragraph score',short:'short',
   why:'Reasons',techH:'File source',filesH:'Files',noteH:'Your note',notePh:'A note for the student or for you…',
   showAI:'Machine-like signs',showHU:'Human signs',textScore:'from text',techScore:'from files',
-  noText:'No text to check',badFile:'Not checked',img:'Image (not checked)',doc:'Old .doc file (save as .docx)',other:'Unsupported type',scanned:'Scanned PDF with no text',
+  noText:'No text to check',badFile:'Not checked',img:'Image: only its data is checked, not its content',doc:'Old .doc file (save as .docx)',other:'Unsupported type',scanned:'Scanned PDF with no text',
   simH:'Similarity between students',simNone:'No notable similarity between texts.',simShared:n=>n+' shared sequences',simNote:'Share of wording found in the shorter text. Similarity can mean copying from each other or from the same source.',
   setH:'Settings',setLang:'Language',setKeep:'Keep submissions on this device',setKeepD:'When off, no student text is stored and results disappear when the app closes. Settings are always kept.',
   setPhr:'Stock phrases (one per line; … means words in between; *3 means it counts only from 3 repeats in a paragraph)',setHum:'Colloquial words that point to human writing',
@@ -701,15 +969,15 @@ en:{dir:'ltr',
      norec:a=>'No writing record'+(a?' ('+a+')':''),speed:a=>a[0]+' words in '+a[1]+' min of editing',speed2:a=>a[0]+' words in '+a[1]+' min of editing',slow:a=>a[0]+' words in '+a[1]+' min of editing (ample time)',time:a=>a[0]+' words in '+a[1]+' min of editing',
      onesess:a=>a+'% of the text in one writing session',manysess:a=>'Text spread over '+a+' writing sessions',lowrev:a=>'Saved only '+a+' time(s)',paste:a=>'Pasted formatting inside the file ('+a+')',browser:a=>'PDF printed from a browser ('+a+')',pdfsrc:a=>'PDF producer: '+a,
      creator:a=>'File author «'+a+'» does not match the student',
-     broken:a=>'Broken PDF text (common words '+a.fw+'%, reversed lam-alef '+a.lr+'%): not scored',lang:()=>'English text: the Arabic signals do not apply',hzoff:()=>'Humanizer traces: human slips not counted, probably added by the tool',
+     broken:a=>'Broken PDF text (common words '+a.fw+'%, reversed lam-alef '+a.lr+'%): not scored',lang:()=>'English text: the Arabic signals do not apply',langEn:()=>'English text: checked with the English signals',pptFast:a=>'Very fast deck: '+a[0]+' slides in '+a[1]+' editing min',pptColon:a=>'Deck lines as «Title: explanation» ('+a+'%)',pptGen:a=>'Designed in '+a+' and exported',pptCredit:a=>'Ready-made template: '+a,aiimg:a=>'AI-generated image ('+a.n+(a.by?' · '+a.by:'')+')',aiimgPart:a=>'Image with generated parts ('+a.n+')',aisize:a=>'Image at a generator size with no camera data ('+a.n+' · '+a.s+')',imgEarly:a=>'Photo taken before the assignment was released ('+a.n+' · '+a.d+')',imgtwin:a=>'Photo from the same phone in the same minute as: '+a,early:a=>'Word file created before the assignment was released ('+a+')',hzoff:()=>'Humanizer traces: human slips not counted, probably added by the tool',
      hzmix:a=>'Same word written right and wrong: '+a.ex.join(', '),hzkbd:a=>'Slips between far-apart keys: '+a.ex.join(', '),hzglyph:a=>'Look-alike letters: '+a.ex.join(', '),hzeven:a=>'Errors evenly spaced, about every '+a.ex[0]+' words',hzclash:a=>'Stock phrases with many errors in '+a.n+' paragraph(s)',pair:a=>a[1]+'% similar to '+a[0],shared:a=>a+'% of the wording also appears in 3+ students'},
-  TK:{link:'Link from an AI tool',gpt:'Traces of a chat page',word:'Word traces in Moodle text',invis:'Invisible characters in HTML',speed:'Very fast writing',speed2:'Fast writing',slow:'Ample editing time',onesess:'One writing session',manysess:'Many writing sessions',lowrev:'Few saves',creator:'Different file author',paste:'Pasted formatting',browser:'PDF from a browser',shared:'Wording shared with the class',pair:'Similar to a student'},
+  TK:{pptFast:'Very fast deck',pptColon:'«Title: explanation» pattern',aiimg:'AI image (mark in file)',aiimgPart:'Image with generated parts',aisize:'Generator size',imgEarly:'Photo older than the assignment',imgtwin:'Same phone, same minute',early:'File older than the assignment',link:'Link from an AI tool',gpt:'Traces of a chat page',word:'Word traces in Moodle text',invis:'Invisible characters in HTML',speed:'Very fast writing',speed2:'Fast writing',slow:'Ample editing time',onesess:'One writing session',manysess:'Many writing sessions',lowrev:'Few saves',creator:'Different file author',paste:'Pasted formatting',browser:'PDF from a browser',shared:'Wording shared with the class',pair:'Similar to a student'},
   M:{app:'Application',time:'Editing minutes',rev:'Saves',sess:'Writing sessions',top:'Largest session',creator:'Author',lastBy:'Last modified by',created:'Created',modified:'Modified',producer:'Producer',pcreator:'Creator app',pages:'Pages'}}};
 let L=TX.ar;const t=k=>L[k]!=null?L[k]:(TX.en[k]!=null?TX.en[k]:k);
 
 /* ---------- settings, ui, state ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
-const SET_DEF=()=>({v:2,phr:DEF_PHRASES,hum:DEF_HUMAN,w:clone(DEF_W),tech:clone(DEF_TECH),hz:clone(HZ_PTS),th:clone(DEF_TH),keep:true});
+const SET_DEF=()=>({v:2,phrEn:DEF_PHRASES_EN,phr:DEF_PHRASES,hum:DEF_HUMAN,w:clone(DEF_W),tech:clone(DEF_TECH),hz:clone(HZ_PTS),th:clone(DEF_TH),keep:true});
 let SET=SET_DEF();
 const UI={lang:'ar',theme:'light',sort:'score',dir:-1,filter:'all',q:'',showA:true,showH:true};
 /* every import is an assignment (تكليف) that belongs to a course (مساق), like exercises in Grade */
@@ -732,13 +1000,30 @@ async function load(){if(!SET.keep)return;const j=await idb('readonly',s=>s.get(
 const wipe=()=>idb('readwrite',s=>s.delete('state'));
 
 /* ---------- analysis of the whole batch ---------- */
-function ctx(){return{phr:phraseMatchers(SET.phr),hum:wordSet(SET.hum),w:SET.w,tech:SET.tech,hz:SET.hz,th:SET.th}}
-function runAll(){const c=ctx();SIM=similarity(S.subs.filter(s=>s.files.some(f=>f.paras&&f.paras.length)));R.clear();for(const s of S.subs)R.set(s.id,scoreSub(s,c))}
+function ctx(){const b=curB();return{released:b&&b.grade&&b.grade.released||'',phrEn:phraseMatchers(SET.phrEn||DEF_PHRASES_EN),phr:phraseMatchers(SET.phr),hum:wordSet(SET.hum),w:SET.w,tech:SET.tech,hz:SET.hz,th:SET.th}}
+function imgTwins(){const m=new Map();for(const s of S.subs){s.imgTwin=[];for(const f of s.files){const x=f.tech;if(!x||!x.img||!x.model||!(x.dto||x.dt))continue;const k=(x.make||'')+'|'+x.model+'|'+(x.dto||x.dt).slice(0,16);if(!m.has(k))m.set(k,new Set());m.get(k).add(s)}}
+  for(const set of m.values())if(set.size>1)for(const s of set)for(const o of set)if(o!==s&&!s.imgTwin.includes(o.name))s.imgTwin.push(o.name)}
+function runAll(){imgTwins();const c=ctx();SIM=similarity(S.subs.filter(s=>s.files.some(f=>f.paras&&f.paras.length)));R.clear();for(const s of S.subs)R.set(s.id,scoreSub(s,c))}
 const res=id=>R.get(id);
+/* ---------- decisions: Check only detects and gives 0 (with the reason); real marking happens in Grade ---------- */
+const G_DEF=()=>({req:{docx:false,pptx:false,photos:0,noPdfOnly:false},released:''});
+const gcfg=b=>{b=b||curB();if(!b)return G_DEF();const g=b.grade||{};b.grade={req:Object.assign(G_DEF().req,g.req||{}),released:g.released||''};return b.grade};
+const hasReq=b=>{const q=gcfg(b).req;return !!(q.docx||q.pptx||+q.photos||q.noPdfOnly)};
+/* what the assignment asked for and is missing in this submission */
+function complianceOf(s,b){const B=b||curB();if(B&&B.quiz)return[];const q=gcfg(B).req,miss=[],has=k=>s.files.some(f=>f.kind===k&&!f.err);
+  if(q.docx&&!has('docx'))miss.push(t('needDocx'));if(q.pptx&&!has('pptx')&&!has('odp'))miss.push(t('needPptx'));
+  const cam=s.files.filter(f=>f.tech&&f.tech.img&&(f.tech.make||f.tech.model)).length;if(+q.photos&&cam<+q.photos)miss.push(t('needPhotos')(cam,+q.photos));
+  const txt=s.files.filter(f=>['html','docx','pptx','odp','txt','pdf','quiz'].includes(f.kind));if(q.noPdfOnly&&txt.length&&txt.every(f=>f.kind==='pdf'))miss.push(t('needNoPdf'));
+  return miss}
+function gradeOf(s,r){const g=s.g||{};if(g.zero)return{m:0,zero:g.zero,steps:[t('zeroWhy')[g.zero]+(g.why?': '+g.why:'')]};return{m:null,steps:[]}}
+const isUnread=r=>r.level==='none'||r.en;
+function massZero(kind){const L2=S.subs.filter(s=>{const r=res(s.id);return kind==='ai'?r.level==='high':kind==='comply'?complianceOf(s).length>0:isUnread(r)});if(!L2.length){toast(t('noneToZero'));return}
+  ask((kind==='ai'?t('zHighQ'):kind==='comply'?t('zComplyQ'):t('zUnQ'))(L2.length)+'\n'+L2.slice(0,12).map(s=>s.name).join('، ')+(L2.length>12?'…':''),[['y',t('zeroAll'),'danger']]).then(a=>{if(!a)return;
+    for(const s of L2)s.g={zero:kind,why:kind==='comply'?complianceOf(s).join('، '):''};save();render();toast(t('zDone')(L2.length))})}
 function topReasons(r,n=3){const L2=[];for(const x of r.tech)if(x.pts)L2.push({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k});for(const x of r.reasons)if(Math.round(x.pts))L2.push({pts:x.pts,txt:t('S')[x.k]+(x.ex.length?': '+x.ex.slice(0,2).join('، '):'')});
   L2.sort((a,b)=>r.level==='low'?a.pts-b.pts:b.pts-a.pts);return L2.slice(0,n)}
 const lvColor=l=>l==='high'?'var(--bad)':l==='rev'?'var(--warn)':l==='low'?'var(--ok)':'var(--line)';
-const kindName=k=>({html:'HTML',docx:'Word',pdf:'PDF',txt:'TXT',img:'IMG',imgin:'IMG',doc:'DOC',other:'—'}[k]||k);
+const kindName=k=>({quiz:t('quizK'),pptx:'PowerPoint',odp:'ODP',key:'Keynote',csv:'CSV',html:'HTML',docx:'Word',pdf:'PDF',txt:'TXT',img:'IMG',imgin:'IMG',doc:'DOC',other:'—'}[k]||k);
 
 /* ---------- small ui helpers ---------- */
 let toastT;function toast(m){let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3200)}
@@ -773,9 +1058,11 @@ async function importFiles(files){if(!files.length)return;
   const dest=await askBatch(files);if(!dest)return;
   const b=busy(t('reading'));
   try{const subs=await readInputs(files,(i,n,fn)=>b.set(t('reading'),fn+'  ('+i+' / '+n+')',i/n));
-    if(dest.mode==='new'){const b={id:bid(),course:dest.course,name:dest.name,at:Date.now(),subs};S.batches.push(b);S.b=b.id}
+    /* only the Google Forms responses sheet: give names and IDs to the current assignment */
+    if(!subs.length&&subs.formsRows){if(!curB()){toast(t('formsNoB'));return}const inf=applyForms(S.subs,subs.formsRows);runAll();save();render();toast(t('formsDone')(inf.ok,inf.miss));return}
+    if(dest.mode==='new'){const b={id:bid(),course:dest.course,name:dest.name,at:Date.now(),subs,quiz:!!subs.quiz};S.batches.push(b);S.b=b.id}
     else{for(const s of subs){const o=S.subs.find(x=>(s.sid&&x.sid===s.sid)||x.name===s.name);if(o)o.files.push(...s.files);else S.subs.push(s)}}
-    b.set(t('analyzing'),'',1);await tick();runAll();save();S.view='list';S.cur=null;render();toast(t('done')(t('students')(S.subs.length)))}
+    b.set(t('analyzing'),'',1);await tick();runAll();save();S.view='list';S.cur=null;render();toast(subs.formsInfo?t('formsDone')(subs.formsInfo.ok,subs.formsInfo.miss):t('done')(t('students')(S.subs.length)))}
   catch(e){toast(String(e&&e.message||e))}
   finally{b.close()}}
 /* which course and assignment the files belong to (Moodle ZIP names look like «EARC2214-3762-assignment-101-395976.zip») */
@@ -838,15 +1125,17 @@ function rows(){let L2=S.subs.map(s=>({s,r:res(s.id)}));const q=UI.q.trim().toLo
   const cnt={all:L2.length,high:0,rev:0,low:0,none:0};for(const x of L2)cnt[x.r.level]++;
   if(UI.filter!=='all')L2=L2.filter(x=>x.r.level===UI.filter);
   const k=UI.sort,d=UI.dir,cmp=new Intl.Collator(UI.lang,{numeric:true}).compare;
-  L2.sort((a,b)=>{let v=0;if(k==='name')v=cmp(a.s.name,b.s.name);else if(k==='words')v=a.r.words-b.r.words;else if(k==='files')v=a.s.files.length-b.s.files.length;else v=(a.r.score??-1)-(b.r.score??-1);return v*d||cmp(a.s.name,b.s.name)});
+  L2.sort((a,b)=>{let v=0;if(k==='name')v=cmp(a.s.name,b.s.name);else if(k==='words')v=a.r.words-b.r.words;else if(k==='files')v=a.s.files.length-b.s.files.length;else if(k==='mark'){const ma=gradeOf(a.s,a.r).m,mb=gradeOf(b.s,b.r).m;v=(ma??-1)-(mb??-1)}else v=(a.r.score??-1)-(b.r.score??-1);return v*d||cmp(a.s.name,b.s.name)});
   return{L2,cnt}}
 function vList(){const{L2,cnt}=rows(),th=(k,n)=>`<th data-sort="${k}" class="${UI.sort===k?'on':''}">${esc(n)}<span class="ar">${UI.sort===k?(UI.dir<0?'↓':'↑'):''}</span></th>`;
-  view.innerHTML=`<div class="list"><div class="lbar"><input type="search" id="q" placeholder="${esc(t('search'))}" value="${esc(UI.q)}">
+  const B=curB(),zeros=S.subs.filter(s=>s.g&&s.g.zero).length,nCo=B&&!B.quiz&&hasReq(B)?S.subs.filter(s=>complianceOf(s).length).length:null,nHigh=S.subs.filter(s=>res(s.id).level==='high').length,nUn=S.subs.filter(s=>isUnread(res(s.id))).length;
+  view.innerHTML=`<div class="list"><div class="lbar gbar"><span class="chip" style="background:var(--p3)">${esc(t('zerosN'))} ${zeros}/${S.subs.length}</span><button class="btn" data-act="gSet">${ic('sliders')}${esc(t('gSet'))}</button><button class="btn" data-act="zHigh"${T(t('zHigh'),t('zHighD'))}>${esc(t('zHigh'))} · ${nHigh}</button>${nCo!=null?`<button class="btn" data-act="zComply"${T(t('zComply'),t('zComplyD'))}>${esc(t('zComply'))} · ${nCo}</button>`:''}<button class="btn" data-act="zUn"${T(t('zUn'),t('zUnD'))}>${esc(t('zUn'))} · ${nUn}</button></div><div class="lbar"><input type="search" id="q" placeholder="${esc(t('search'))}" value="${esc(UI.q)}">
    <div class="seg">${['all','high','rev','low','none'].filter(k=>k!=='none'||cnt.none).map(k=>`<button data-filter="${k}" class="${UI.filter===k?'on':''}">${esc(k==='all'?t('all'):t('lv')[k])}<i>${cnt[k]}</i></button>`).join('')}</div></div>
-   <div class="tbl"><table><thead><tr><th>${esc(t('cN'))}</th>${th('name',t('cName'))}${th('files',t('cFiles'))}${th('words',t('cWords'))}${th('score',t('cScore'))}<th>${esc(t('cWhy'))}</th><th></th></tr></thead><tbody>
+   <div class="tbl"><table><thead><tr><th>${esc(t('cN'))}</th>${th('name',t('cName'))}${th('files',t('cFiles'))}${th('words',t('cWords'))}${th('score',t('cScore'))}${th('mark',t('cDec'))}<th>${esc(t('cWhy'))}</th><th></th></tr></thead><tbody>
    ${L2.map(({s,r},i)=>`<tr class="r" data-stu="${s.id}"><td class="num small">${i+1}</td><td class="nm">${esc(s.name)}${s.sid?`<span class="small">${esc(s.sid)}</span>`:''}</td>
-     <td class="num small">${esc([...new Set(s.files.map(f=>kindName(f.kind)))].join(' · '))}${r.bad.length?` <span class="bad">· ${r.bad.length} ${esc(t('badFile'))}</span>`:''}</td><td class="num">${r.words}</td>
+     <td class="num small">${esc([...new Set(s.files.map(f=>kindName(f.kind)))].join(' · '))}${r.bad.length?` <span class="bad">· ${s.quiz?esc(t('noAns')):r.bad.length+' '+esc(t('badFile'))}</span>`:''}</td><td class="num">${r.words}</td>
      <td><div class="score"><b>${r.score==null?'—':r.score}</b><div class="bar"><i style="width:${r.score||0}%;background:${lvColor(r.level)}"></i></div><span class="chip lv-${r.level}">${esc(t('lv')[r.level])}</span></div></td>
+     <td class="num mk">${(g=>g.m==null?'<span class="small">—</span>':`<b>${g.m}</b>${g.zero?' <span class="small">'+esc(t('zeroTag')[g.zero])+'</span>':''}`)(gradeOf(s,r))}</td>
      <td><div class="why">${topReasons(r).map(x=>`<span class="${x.pts>0?'p':x.pts<0?'m':''}" dir="auto">${x.pts>0?'+':''}${Math.round(x.pts)} · ${esc(x.txt)}</span>`).join('')}</div></td>
      <td class="noteic">${s.note?ic('note'):''}</td></tr>`).join('')}</tbody></table></div></div>`;
   const q=$('#q');q.addEventListener('input',()=>{UI.q=q.value;const p=q.selectionStart;vList();const n=$('#q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}})}
@@ -856,22 +1145,64 @@ function marks(text,hits){/* nested-safe: split the text at every hit edge; each
   for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],seg=text.slice(a,b),over=hits.filter(h=>h.s<=a&&h.e>=b);if(!over.length){out+=esc(seg);continue}
     const h=over.find(x=>x.k==='sim')||over.find(x=>SIG_AI.includes(x.k))||over[0],c=h.k==='sim'?'s':SIG_AI.includes(h.k)?'a':'h';out+=`<mark class="${c}" data-k="${h.k}" data-why="${esc(h.why||'')}">${esc(seg)}</mark>`}
   return out}
+function gradeCard(s,r){const g=gradeOf(s,r),B=curB(),miss=complianceOf(s),q=s.quiz;
+  return`<div class="card gcard"><div class="big"><span class="lab">${esc(t('cDec'))}</span><b>${g.m==null?'—':'0'}</b></div>
+   ${g.steps.length?`<div class="steps">${g.steps.map(x=>`<span dir="auto">${esc(x)}</span>`).join('')}</div>`:`<div class="small">${esc(t('decHint'))}</div>`}
+   ${B&&!B.quiz&&hasReq(B)?`<div class="cks">${miss.length?miss.map(x=>`<span class="no">✗ ${esc(x)}</span>`).join(''):`<span class="ok">✓ ${esc(t('comply'))}</span>`}</div>`:''}
+   ${q?`<div class="small" dir="auto">${esc(t('quizInfo')(q.dur||'—',q.state||'—'))}</div>`:''}
+   ${s.forms?`<div class="small" dir="auto">${esc(t('formsAcc')(s.forms,s.formsAt||''))}</div>`:''}
+   <div class="row"><button class="btn danger" data-act="gZero">${esc(t('zeroOne'))} (0)</button><button class="btn" data-act="gClear">${esc(t('gClear'))}</button></div></div>`}
+/* plain-language reading of a PowerPoint file */
+function pptReading(f,s){const x=f.tech||{},E=t('PX'),L2=[],G=gcfg(),media=x.media||[],ai=media.filter(m=>m.ai),cam=media.filter(m=>m.cam).length;let sum;
+  L2.push(E.slides(x.slides||0,x.notes||0));
+  if(x.noRecord)L2.push(E.noRec(x.app||x.gen||''));else if(x.totalTime!=null){const per=x.slides?Math.round(x.totalTime/x.slides*10)/10:0;L2.push(per<1&&x.slides>=5?E.fast(x.totalTime,x.slides,per):E.time(x.totalTime,x.slides,per))}
+  if(x.revision!=null)L2.push(E.rev(x.revision));if(x.gen)L2.push(E.gen(x.gen));if(x.credit)L2.push(E.credit(x.credit));if(x.colonLead)L2.push(E.colon(x.colonLead));
+  if(media.length)L2.push(E.media(media.length,cam,ai.length)+(ai.length?' '+ai.map(m=>m.n+(m.by?' ('+m.by+')':'')).slice(0,3).join('، '):''));
+  if(x.creator)L2.push(E.cr(x.creator));if(x.lastBy&&x.creator&&x.lastBy!==x.creator)L2.push(E.last(x.lastBy));
+  if(G.released&&x.created&&new Date(x.created)<new Date(G.released))L2.push(E.early(String(x.created).slice(0,10),G.released));
+  sum=ai.length?E.sAI:x.credit?E.sTpl:x.colonLead?E.sAuto:(!x.noRecord&&x.totalTime!=null&&x.slides>=5&&x.totalTime/x.slides<1)?E.sFast:x.noRecord?E.sNone:E.sMixed;
+  return`<div class="rd"><b>${esc(t('rdH'))}: ${esc(sum)}</b>${L2.map(l=>`<span>${esc(l)}</span>`).join('')}<span class="small">${esc(E.caveat)}</span></div>`}
+/* plain-language reading of an image's data */
+function imgReading(f,s){const x=f.tech,E=t('IX'),L2=[],G=gcfg(),d=(x.dto||x.dt||'').replace(/^(\d{4}):(\d\d):(\d\d)/,'$1-$2-$3');let sum;
+  if(x.ai==='sd')L2.push(E.sd(x.sd));if(x.ai==='iptc')L2.push(E.iptc);if(x.ai==='iptcPart')L2.push(E.iptcPart);if(x.c2pa)L2.push(x.ai==='c2pa'?E.c2paAI(x.c2paBy||'C2PA'):E.c2pa(x.c2paBy||''));if(x.aiWord)L2.push(E.aiWord(x.aiWord));
+  if(x.make||x.model)L2.push(E.cam((x.make||'')+' '+(x.model||''),x.lens||''));else if(x.screenshot)L2.push(E.shot);else L2.push(E.noCam);
+  if(d)L2.push(G.released&&new Date(d)<new Date(G.released)?E.early(d.slice(0,16),G.released):E.date(d.slice(0,16)));
+  if(x.edited)L2.push(E.edit(x.edited));else if(x.software&&!x.make)L2.push(E.soft(x.software));
+  if(x.w)L2.push(x.aiSize?E.aiSize(x.w,x.h):E.size(x.w,x.h,x.fmt||''));
+  if(s.imgTwin&&s.imgTwin.length)L2.push(E.twin(s.imgTwin.join('، ')));
+  sum=x.ai==='iptcPart'?E.sPart:x.ai?E.sAI:x.make||x.model?E.sCam:x.screenshot?E.sShot:E.sNone;
+  return`<div class="rd"><b>${esc(t('rdH'))}: ${esc(sum)}</b>${L2.map(l=>`<span>${esc(l)}</span>`).join('')}<span class="small">${esc(E.caveat)}</span></div>`}
+/* plain-language reading of a Word file's record (and a PDF's producer) */
+function readingOf(f,s){const x=f.tech||{},E=t('EX'),w=f.words||0,L2=[];if(f.kind==='pdf'){const pc=(x.producer||'')+' '+(x.creator||'');L2.push(x.broken?E.pdfBroken:x.browser?E.pdfBrowser:/word/i.test(pc)?E.pdfWord:/google/i.test(pc)?E.pdfGoogle:E.pdfOther);return`<div class="rd"><b>${esc(t('rdH'))}</b>${L2.map(l=>`<span>${esc(l)}</span>`).join('')}</div>`}
+  if(x.noRecord)return`<div class="rd"><b>${esc(t('rdH'))}</b><span>${esc(E.noRec(x.app||''))}</span></div>`;
+  const tt=x.totalTime,wpm=tt!=null?Math.round(w/Math.max(1,tt)):null,G=gcfg(),gen=/^(user|admin|administrator|owner|hp|dell|lenovo|asus|acer|pc|windows user|microsoft office user|office|student|mac|apple|ipad|iphone|المستخدم|مستخدم)$/i,cr=x.creator||'',crGen=!cr||gen.test(cr.trim()),crScript=!crGen&&/[\u0600-\u06FF]/.test(cr)!==/[\u0600-\u06FF]/.test(s.name),crMis=!crGen&&!crScript&&!nameMatch(cr,s.name),early=G.released&&x.created&&new Date(x.created)<new Date(G.released);
+  const gap=x.created&&x.modified?Math.round((new Date(x.modified)-new Date(x.created))/60000):null;
+  /* combined reading */
+  let sum;if(crMis||early)sum=E.sumMoved;else if(x.topShare>=0.9&&(tt!=null&&(tt<=5||wpm>40))&&(x.revision==null||x.revision<=3))sum=E.sumPaste;else if(x.sessions>=4&&x.topShare<0.6&&(wpm==null||wpm<=40))sum=E.sumNatural;else sum=E.sumMixed;
+  if(tt!=null)L2.push(tt<=1&&w>=80?E.t0(w,tt):wpm>40?E.tFast(w,tt,wpm):wpm<15?E.tSlow(w,tt,wpm):E.tOk(w,tt,wpm));
+  if(x.revision!=null)L2.push(x.revision<=2&&w>=200?E.revLow(x.revision):x.revision>=10?E.revHigh(x.revision):E.revOk(x.revision));
+  if(x.sessions!=null)L2.push(E.sess(x.sessions,x.rsids||0)+(x.rsids>40&&x.rsids>x.sessions*5?' '+E.sessOld:''));
+  if(x.topShare!=null){const p=Math.round(x.topShare*100);L2.push(p>=90?E.topOne(p):p<60&&x.sessions>=4?E.topMany(p):E.topMid(p))}
+  if(cr)L2.push(crGen?E.crGen(cr):crScript?E.crScript(cr,s.name):crMis?E.crOther(cr):E.crSame(cr));
+  if(x.lastBy&&cr&&x.lastBy!==cr&&!gen.test(x.lastBy.trim()))L2.push(E.lastOther(x.lastBy,cr));
+  if(early)L2.push(E.early(String(x.created).slice(0,10),G.released));else if(gap!=null&&gap>=0&&gap<10)L2.push(E.gapShort(gap));else if(gap!=null&&gap>=1440)L2.push(E.gapLong(Math.round(gap/1440)));
+  return`<div class="rd"><b>${esc(t('rdH'))}: ${esc(sum)}</b>${L2.map(l=>`<span>${esc(l)}</span>`).join('')}<span class="small">${esc(E.caveat)}</span></div>`}
 function techRows(f){const x=f.tech||{},M=t('M'),R2=[];const add=(k,v)=>{if(v!=null&&v!=='')R2.push(`<span>${esc(M[k])}</span><span>${esc(v)}</span>`)};const d=s=>s?String(s).replace('T',' ').replace(/:\d\dZ?$/,'').replace(/Z$/,''):'';
-  if(f.kind==='docx'){add('app',x.app);add('time',x.totalTime);add('rev',x.revision);add('sess',x.sessions!=null?x.sessions+(x.rsids?' / '+x.rsids:''):'');add('top',x.topShare!=null?Math.round(x.topShare*100)+'%':'');add('creator',x.creator);add('lastBy',x.lastBy);add('created',d(x.created));add('modified',d(x.modified))}
+  if(f.kind==='docx'){add('app',x.app);add('time',x.totalTime);add('rev',x.revision);add('sess',x.sessions!=null?x.sessions+(x.rsids?' '+t('ofAll')+' '+x.rsids:''):'');add('top',x.topShare!=null?Math.round(x.topShare*100)+'%':'');add('creator',x.creator);add('lastBy',x.lastBy);add('created',d(x.created));add('modified',d(x.modified))}
   if(f.kind==='pdf'){add('producer',x.producer);add('pcreator',x.creator);add('creator',x.author);add('created',x.created);add('modified',x.modified);add('pages',x.pages)}
   return R2.length?`<div class="meta">${R2.join('')}</div>`:''}
-function fileProblem(f){if(f.err)return f.err;if(f.tech&&f.tech.broken)return t('brokenF');if(f.kind==='img')return t('img');if(f.kind==='imgin')return t('imgin');if(f.kind==='doc')return t('doc');if(f.kind==='other')return t('other');if(f.kind==='pdf'&&f.tech&&f.tech.noText)return t('scanned');if(!f.paras||!f.paras.length)return t('noText');return''}
+function fileProblem(f){if(f.err)return f.err;if(f.kind==='quiz'&&(!f.paras||!f.paras.length))return t('noAns');if(f.kind==='key')return t('keyNote');if(f.tech&&f.tech.broken)return t('brokenF');if(f.kind==='img')return t('img');if(f.kind==='imgin')return t('imgin');if(f.kind==='doc')return t('doc');if(f.kind==='other')return t('other');if(f.kind==='pdf'&&f.tech&&f.tech.noText)return t('scanned');if(!f.paras||!f.paras.length)return t('noText');return''}
 function vStu(){const s=S.subs.find(x=>x.id===S.cur);if(!s){S.view='list';return vList()}const r=res(s.id),{L2}=rows(),i=L2.findIndex(x=>x.s.id===s.id);
   const reasons=[...r.tech.map(x=>({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k,ex:''})),...r.reasons.map(x=>({pts:x.pts,off:x.off,txt:t('S')[x.k]+(x.n>1?' ×'+x.n:''),ex:x.ex.join('، ')}))].sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts));
   let pi=0;
   view.innerHTML=`<div class="col"><div class="shead"><button class="ib" data-act="list"${T(t('back'),'')}>${ic(UI.lang==='ar'?'next':'prev')}</button><h2>${esc(s.name)}</h2>
      <div class="legend"><button data-leg="A" class="${UI.showA?'':'off'}"><i style="background:var(--aiu)"></i>${esc(t('showAI'))}</button><button data-leg="H" class="${UI.showH?'':'off'}"><i style="background:var(--huu)"></i>${esc(t('showHU'))}</button></div>
      <button class="ib" data-act="prevSt"${T(t('prevSt'),'')} ${i<=0?'disabled':''}>${ic(L.dir==='rtl'?'next':'prev')}</button><button class="ib" data-act="nextSt"${T(t('nextSt'),'')} ${i>=L2.length-1?'disabled':''}>${ic(L.dir==='rtl'?'prev':'next')}</button></div>
-   <div class="stu"><div class="txt ${UI.showA?'':'hideA'} ${UI.showH?'':'hideH'}" id="txt">${r.paras.map(p=>{pi++;return`<div class="para ${p.short?'short':''}"><div class="ps"${T(t('paraScore'),'')}><b>${p.score??'—'}</b><div class="bar"><i style="width:${p.score||0}%;background:${lvColor(p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low')}"></i></div></div><div class="pt" dir="auto"><span class="fn">${esc(t('para'))} ${pi}${s.files.length>1?' · '+esc(p.f):''}${p.lang==='en'?' · English':p.short?' · '+esc(t('short')):''}${p.hzOff?' · '+esc(t('hzP')):''}</span>${marks(p.t,p.hits)}</div></div>`}).join('')||`<div class="small" style="padding:24px">${esc(t('noText'))}</div>`}</div>
-   <aside class="side"><div class="card"><div class="big"><b>${r.score==null?'—':r.score}</b><span class="chip lv-${r.level}">${esc(t('lv')[r.level])}</span></div><div class="bar"><i style="width:${r.score||0}%;background:${lvColor(r.level)}"></i></div>
+   <div class="stu"><div class="txt ${UI.showA?'':'hideA'} ${UI.showH?'':'hideH'}" id="txt">${r.paras.map(p=>{pi++;return`<div class="para ${p.short?'short':''}"><div class="ps"${T(t('paraScore'),'')}><b>${p.score??'—'}</b><div class="bar"><i style="width:${p.score||0}%;background:${lvColor(p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low')}"></i></div></div><div class="pt" dir="auto"><span class="fn">${esc(t('para'))} ${pi}${s.files.length>1||s.quiz?' · '+esc(p.f):''}${p.lang==='en'?' · English':p.short?' · '+esc(t('short')):''}${p.hzOff?' · '+esc(t('hzP')):''}</span>${marks(p.t,p.hits)}</div></div>`}).join('')||`<div class="small" style="padding:24px">${esc(t('noText'))}</div>`}</div>
+   <aside class="side">${gradeCard(s,r)}<div class="card"><div class="big"><b>${r.score==null?'—':r.score}</b><span class="chip lv-${r.level}">${esc(t('lv')[r.level])}</span></div><div class="bar"><i style="width:${r.score||0}%;background:${lvColor(r.level)}"></i></div>
        <div class="small">${r.words} ${esc(t('words'))} · ${esc(t('textScore'))} ${r.textScore??'—'} · ${esc(t('techScore'))} ${(r.tech.reduce((a,x)=>a+x.pts,0)>0?'+':'')+r.tech.reduce((a,x)=>a+x.pts,0)}</div></div>
      <div class="card"><span class="lab">${esc(t('why'))}</span><ul class="rs">${reasons.map(x=>`<li><span class="pt ${x.pts>0?'p':x.pts<0?'m':'z'}">${x.pts>0?'+':''}${Math.round(x.pts)}</span><span dir="auto">${esc(x.txt)}${x.off?`<span class="ex">${esc(t('hzOffR'))}</span>`:''}${x.ex?`<span class="ex">${esc(x.ex)}</span>`:''}</span></li>`).join('')}</ul></div>
-     <div class="card"><span class="lab">${esc(t('filesH'))}</span>${s.files.map(f=>{const pb=fileProblem(f);return`<div><b dir="auto">${esc(f.name)}</b> <span class="small">${kindName(f.kind)}${f.words?' · '+f.words+' '+esc(t('words')):''}</span>${pb?`<div class="bad">${esc(pb)}</div>`:''}${f.brokenParas&&f.brokenParas.length?`<div class="small" dir="auto" style="font-weight:400">${esc(f.brokenParas.join(' … ').slice(0,180))}…</div>`:''}${techRows(f)}</div>`}).join('')}</div>
+     <div class="card"><span class="lab">${esc(t('filesH'))}</span>${s.files.map(f=>{const pb=fileProblem(f);return`<div><b dir="auto">${esc(f.name)}</b> <span class="small">${kindName(f.kind)}${f.words?' · '+f.words+' '+esc(t('words')):''}</span>${pb?`<div class="bad">${esc(pb)}</div>`:''}${f.kind==='docx'||f.kind==='pdf'?readingOf(f,s):f.kind==='pptx'||f.kind==='odp'?pptReading(f,s):f.tech&&f.tech.img?imgReading(f,s):''}${f.brokenParas&&f.brokenParas.length?`<div class="small" dir="auto" style="font-weight:400">${esc(f.brokenParas.join(' … ').slice(0,180))}…</div>`:''}${techRows(f)}</div>`}).join('')}</div>
      <div class="card"><span class="lab">${esc(t('noteH'))}</span><textarea class="note" id="note" dir="auto" placeholder="${esc(t('notePh'))}">${esc(s.note||'')}</textarea></div></aside></div></div>`}
 /* similarity */
 function vSim(){const P=SIM.pairs,nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
@@ -879,6 +1210,18 @@ function vSim(){const P=SIM.pairs,nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'
 function vPair(){const p=SIM.pairs[S.pair];if(!p){S.view='sim';return vSim()}const A=S.subs.find(x=>x.id===p.a),B=S.subs.find(x=>x.id===p.b),shA=shingles(A),shB=shingles(B);
   const side=(s,other)=>`<div class="txt"><h3 dir="auto">${esc(s.name)}</h3>${s.files.flatMap(f=>f.paras||[]).map(x=>`<p dir="auto" style="line-height:1.9">${marks(x,sharedSpans(x,other))}</p>`).join('')}</div>`;
   view.innerHTML=`<div class="col"><div class="shead"><button class="ib" data-act="sim"${T(t('back'),'')}>${ic(UI.lang==='ar'?'next':'prev')}</button><h2>${Math.round(p.c*100)}% · ${esc(t('simShared')(p.k))}</h2></div><div class="two">${side(A,shB)}${side(B,shA)}</div></div>`}
+
+/* ---------- assignment settings: what the students must hand in, release date ---------- */
+function openGrading(){const b=curB();if(!b)return;const G=gcfg(b),q=G.req;
+  const m=modal(`<div class="mh"><h2>${esc(t('gSet'))}</h2><button class="ib" id="gX"${T(t('saveClose'),'')}>${ic('close')}</button></div><div class="small" dir="auto">${esc((b.course?b.course+' · ':'')+b.name)}</div>
+   ${b.quiz?`<div class="small">${esc(t('quizNoReq'))}</div>`:`<h3>${esc(t('reqH'))}</h3><div class="small">${esc(t('reqD'))}</div>
+   <label class="chk"><input type="checkbox" id="rDocx" ${q.docx?'checked':''}> ${esc(t('reqDocx'))}</label>
+   <label class="chk"><input type="checkbox" id="rPptx" ${q.pptx?'checked':''}> ${esc(t('reqPptx'))}</label>
+   <label class="chk"><input type="checkbox" id="rPdf" ${q.noPdfOnly?'checked':''}> ${esc(t('reqNoPdf'))}</label>
+   <label style="width:260px">${esc(t('reqPhotos'))}<input type="number" min="0" id="rPh" value="${+q.photos||0}"></label>`}
+   <h3>${esc(t('gRel'))}</h3><div class="small">${esc(t('gRelD'))}</div><input type="date" id="gRel" value="${esc(G.released||'')}" style="width:200px;height:var(--h);border-radius:var(--r);border:1px solid var(--line);padding:0 10px">`);
+  const commit=()=>{if(!b.quiz){q.docx=$('#rDocx',m).checked;q.pptx=$('#rPptx',m).checked;q.noPdfOnly=$('#rPdf',m).checked;q.photos=Math.max(0,parseInt($('#rPh',m).value)||0)}G.released=$('#gRel',m).value||'';save();runAll();render()};
+  m.addEventListener('click',e=>{const b2=e.target.closest('button');if(e.target===m){commit();return}if(b2&&b2.id==='gX'){commit();m.remove()}})}
 
 /* ---------- settings ---------- */
 function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
@@ -888,6 +1231,7 @@ function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
    <label class="chk"><input type="checkbox" id="sKeep" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label><div class="small">${esc(t('setKeepD'))}</div>
    <h3>${esc(t('setTh'))}</h3><div class="row"><label>${esc(t('thRev'))}<input type="number" id="thR" value="${SET.th.rev}" min="1" max="99" style="width:100px"></label><label>${esc(t('thHigh'))}<input type="number" id="thH" value="${SET.th.high}" min="1" max="100" style="width:100px"></label></div>
    <label>${esc(t('setPhr'))}<textarea id="sPhr" dir="rtl">${esc(SET.phr)}</textarea></label>
+   <label>${esc(t('setPhrEn'))}<textarea id="sPhrEn" dir="ltr" style="min-height:120px">${esc(SET.phrEn||DEF_PHRASES_EN)}</textarea></label>
    <label>${esc(t('setHum'))}<textarea id="sHum" dir="rtl" style="min-height:100px">${esc(SET.hum)}</textarea></label>
    <h3>${esc(t('setW'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${[...SIG_AI,...SIG_HU].map(k=>`<span>${esc(S2[k])}</span><input type="number" data-w="${k}" data-i="0" value="${W[k][0]}"><input type="number" data-w="${k}" data-i="1" value="${W[k][1]}">`).join('')}</div>
    <h3>${esc(t('setHz'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${Object.keys(HZ_PTS).map(k=>`<span>${esc(t('HZ')[k])}</span><input type="number" data-h="${k}" data-i="0" value="${SET.hz[k][0]}"><input type="number" data-h="${k}" data-i="1" value="${SET.hz[k][1]}">`).join('')}</div>
@@ -895,7 +1239,7 @@ function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
    <div class="row"><button class="btn" id="sReset">${esc(t('reset'))}</button><span class="sp"></span><button class="btn danger" id="sWipe">${ic('trash')}${esc(t('clearData'))}</button></div>
    <div class="small">${esc(t('ver'))} ${APP_VER}</div>`);
   const commit=()=>{const n=(v,d)=>{v=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632));return isNaN(v)?d:v};
-    SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.hum=$('#sHum',m).value;
+    SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.phrEn=$('#sPhrEn',m).value;SET.hum=$('#sHum',m).value;
     m.querySelectorAll('[data-w]').forEach(i=>{SET.w[i.dataset.w][+i.dataset.i]=n(i.value,DEF_W[i.dataset.w][+i.dataset.i])});m.querySelectorAll('[data-h]').forEach(i=>{SET.hz[i.dataset.h][+i.dataset.i]=n(i.value,HZ_PTS[i.dataset.h][+i.dataset.i])});m.querySelectorAll('[data-t]').forEach(i=>{SET.tech[i.dataset.t]=n(i.value,DEF_TECH[i.dataset.t])});
     if(cb){cb.course=$('#sCo',m).value.trim();cb.name=$('#sNm',m).value.trim()||cb.name;save()}const k=$('#sKeep',m).checked;if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave();runAll();render()};
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(e.target===m){commit();return}if(!b)return;
@@ -914,18 +1258,34 @@ async function saveFile(filename,blob){
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shB'){try{await navigator.share({files:[file],title:filename})}catch(err){}}else if(b.id==='dlB')anchor();else if(b.id==='clB')m.remove()})}
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
 const fname=ext=>`Check-${((curB()&&curB().course?curB().course+'-':'')+(S.name||'results')).replace(/[\\/:*?"<>|]/g,'_').slice(0,40)}-${stamp()}.${ext}`;
-function exportCsv(){const H=UI.lang==='ar'?['الترتيب','الطالب','الرقم','الملفات','الكلمات','المؤشر','المستوى','أبرز الأسباب','أعلى فقرة','ملاحظة المدرس']:['Rank','Student','ID','Files','Words','Score','Level','Main reasons','Highest paragraph','Teacher note'];
-  const{L2}=rows(),out=[H];L2.forEach(({s,r},i)=>out.push([i+1,s.name,s.sid,s.files.map(f=>f.name).join(' | '),r.words,r.score??'',t('lv')[r.level],topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join(' | '),r.paras.some(p=>p.score!=null)?Math.max(...r.paras.filter(p=>p.score!=null).map(p=>p.score)):'',s.note||'']));
+function exportZeros(){const H=UI.lang==='ar'?['الطالب','الرقم','القرار','السبب','المؤشر']:['Student','ID','Decision','Reason','Score'];const out=[H];
+  for(const s of S.subs){const r=res(s.id),g=gradeOf(s,r);if(g.m===0)out.push([s.name,s.sid,0,g.steps.join(' | '),r.score??''])}
+  if(out.length<2){toast(t('noneToZero'));return}saveFile(fname('zeros.csv').replace('.zeros.csv','-zeros.csv'),new Blob(['\ufeff'+out.map(r=>r.map(csvEsc).join(',')).join('\r\n')],{type:'text/csv'}))}
+function exportCsv(){const H=UI.lang==='ar'?['الترتيب','الطالب','الرقم','الملفات','الكلمات','المؤشر','المستوى','القرار','السبب','أبرز الأسباب','أعلى فقرة','ملاحظة المدرس']:['Rank','Student','ID','Files','Words','Score','Level','Decision','Reason','Main reasons','Highest paragraph','Teacher note'];
+  const{L2}=rows(),out=[H];L2.forEach(({s,r},i)=>out.push([i+1,s.name,s.sid,s.files.map(f=>f.name).join(' | '),r.words,r.score??'',t('lv')[r.level],...(g=>[g.m??'',g.steps.join(' | ')])(gradeOf(s,r)),topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join(' | '),r.paras.some(p=>p.score!=null)?Math.max(...r.paras.filter(p=>p.score!=null).map(p=>p.score)):'',s.note||'']));
   saveFile(fname('csv'),new Blob(['﻿'+out.map(r=>r.map(csvEsc).join(',')).join('\r\n')],{type:'text/csv'}))}
 function openExport(){if(!S.subs.length){toast(t('nothing'));return}
   const m=modal(`<div class="mh"><h2>${esc(t('expH'))}</h2><button class="ib" id="xX"${T(t('close'),'')}>${ic('close')}</button></div>
+   <button class="btn" id="xMoodle">${ic('sheet')}${esc(t('expMoodle'))}</button><div class="small">${esc(t('expMoodleD'))}</div>
+   <button class="btn" id="xZeros">${ic('sheet')}${esc(t('expZeros'))}</button><div class="small">${esc(t('expZerosD'))}</div>
    <button class="btn" id="xCsv">${ic('sheet')}${esc(t('expCsv'))}</button>
    <button class="btn dark" id="xPdf">${ic('printer')}${esc(t('expPdf'))}</button>
    <label class="chk"><input type="checkbox" id="xEach" checked> ${esc(t('expEach'))}</label>
    <label class="chk"><input type="checkbox" id="xOnly"> ${esc(t('expOnly'))}</label>
    <div class="small">${esc(t('disc'))}</div>`);
-  m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xX')m.remove();if(b.id==='xCsv'){m.remove();exportCsv()}if(b.id==='xPdf'){const o={each:$('#xEach',m).checked,only:$('#xOnly',m).checked};m.remove();exportPdf(o)}})}
+  m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xX')m.remove();if(b.id==='xCsv'){m.remove();exportCsv()}if(b.id==='xZeros'){m.remove();exportZeros()}if(b.id==='xMoodle'){m.remove();$('#fMoodle').click()}if(b.id==='xPdf'){const o={each:$('#xEach',m).checked,only:$('#xOnly',m).checked};m.remove();exportPdf(o)}})}
 
+/* fill Moodle's own grading worksheet (CSV): Grade = mark (graded students only), Feedback comments = teacher note; matched by the participant number */
+function parseCSV(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x!==''))}
+async function moodleFill(file){let rows;try{rows=parseCSV(await file.text())}catch(e){toast(t('mBad'));return}if(rows.length<2){toast(t('mBad'));return}
+  const H=rows[0],low=H.map(h=>h.trim().toLowerCase()),find=(...res)=>{for(const r of res){const i=low.findIndex(h=>r.test(h));if(i>=0)return i}return -1};
+  const idC=find(/^identifier$/,/المعر/,/identifier/),grC=find(/^grade$/,/^الدرجة$/,/^العلامة$/,/^grade\b(?!.*(max|change|modif))/,/درجة/),fbC=find(/feedback comments/,/تعليقات/,/feedback/);
+  if(idC<0||grC<0){toast(t('mBad'));return}let ok=0,none=0;const out=rows.map(r=>r.slice());
+  for(let i=1;i<out.length;i++){const row=out[i],id=((row[idC]||'').match(/\d+/g)||[]).pop(),s=id&&S.subs.find(x=>x.sid===id);if(!s){none++;continue}const g=gradeOf(s,res(s.id));if(g.m===0){row[grC]='0';ok++}if(fbC>=0&&s.note)row[fbC]=s.note}
+  await saveFile(fname('moodle.csv').replace('.moodle.csv','-moodle.csv'),new Blob(['\ufeff'+out.map(r=>r.map(csvEsc).join(',')).join('\r\n')],{type:'text/csv'}));toast(t('mDone')(ok,none))}
 /* PDF report: pages drawn on a canvas (so Arabic shapes correctly) and wrapped as JPEG pages — A4 at 150 dpi */
 function makePdfPages(pages){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
   push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');const obj=(n,body)=>{offs[n]=len;push(n+' 0 obj\n');(Array.isArray(body)?body:[body]).forEach(push);push('\nendobj\n')};
@@ -963,7 +1323,7 @@ async function exportPdf(o){const b=busy(t('expPdf'));try{
   D.y+=10;g().font='600 44px '+FF;D.at(t('rep'),D.y+44);D.y+=70;g().font='400 22px '+FF;D.at(`${S.name?t('batch')+': '+S.name+' · ':''}${t('repDate')}: ${stamp()} · ${t('students')(L2.length)}`,D.y+22,{c:'#555'});D.y+=50;
   D.para(t('disc'),{size:20,c:'#555'});D.gap(10);D.rule();
   /* summary table */
-  L2.forEach(({s,r},i)=>{D.need(84);const y=D.y+30;g().font='600 24px '+FF;D.at(`${i+1}.  ${s.name}`,y);g().font='600 26px '+FF;D.at(`${r.score??'—'}  ${t('lv')[r.level]}`,y,{end:true,c:LVC[r.level]});
+  L2.forEach(({s,r},i)=>{D.need(84);const y=D.y+30;g().font='600 24px '+FF;D.at(`${i+1}.  ${s.name}`,y);g().font='600 26px '+FF;{const gm=gradeOf(s,r).m;D.at(`${gm===0?t('cDec')+' 0  ·  ':''}${r.score??'—'}  ${t('lv')[r.level]}`,y,{end:true,c:LVC[r.level]})}
     g().font='400 18px '+FF;const why=topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join('  ·  ');D.y+=44;D.para(why.slice(0,220),{size:18,c:'#555',indent:40});D.gap(6)});
   /* a page per student */
   if(o.each)for(let k=0;k<L2.length;k++){const{s,r}=L2[k];b.set(t('expPdf'),s.name,k/L2.length);await tick();D.newPage();
@@ -995,13 +1355,17 @@ document.addEventListener('click',e=>{
   if(d.leg){if(d.leg==='A')UI.showA=!UI.showA;else UI.showH=!UI.showH;uiSave();render();return}
   switch(d.act){case'import':$('#fIn').click();break;case'sample':sample();break;case'list':S.view='list';render();break;case'sim':S.view='sim';render();break;
     case'lang':setLang(UI.lang==='ar'?'en':'ar');break;case'theme':UI.theme=UI.theme==='dark'?'light':'dark';uiSave();applyTheme();break;
-    case'settings':openSettings();break;case'export':openExport();break;case'prevSt':step(-1);break;case'nextSt':step(1);break}});
+    case'settings':openSettings();break;case'gSet':openGrading();break;case'zHigh':massZero('ai');break;case'zUn':massZero('unread');break;case'zComply':massZero('comply');break;
+    case'gZero':{const s=S.subs.find(x=>x.id===S.cur);if(s){s.g=Object.assign({},s.g,{zero:'manual'});save();render()}}break;
+    case'gClear':{const s=S.subs.find(x=>x.id===S.cur);if(s){s.g={};save();render()}}break;case'export':openExport();break;case'prevSt':step(-1);break;case'nextSt':step(1);break}});
 document.addEventListener('input',e=>{if(e.target.id==='note'){const s=S.subs.find(x=>x.id===S.cur);if(s){s.note=e.target.value;save()}}});
 document.addEventListener('change',e=>{if(e.target.id==='keepQ'){SET.keep=e.target.checked;setSave();if(SET.keep)save();else wipe();info()}});
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.key==='Escape'){const md=$('.modal');if(md){md.remove();return}if(S.view==='stu'){S.view='list';render()}else if(S.view==='pair'){S.view='sim';render()}return}
-  if(S.view==='stu'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}});
+  if(S.view==='stu'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}
+  if(S.view==='stu'&&!e.metaKey&&e.code==='Digit0'){const s=S.subs.find(x=>x.id===S.cur);if(s){s.g=Object.assign({},s.g,{zero:'manual'});save();render()}}});
 document.addEventListener('change',e=>{if(e.target.id==='bSel'){S.b=e.target.value;S.view='list';S.cur=null;runAll();save();render()}});
+$('#fMoodle').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)moodleFill(f)};
 $('#fIn').onchange=e=>{const f=[...e.target.files];e.target.value='';importFiles(f)};
 document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{if(!e.target.closest('#drop')){e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])}});
 try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('standalone')}catch(e){}
