@@ -5,10 +5,10 @@
 /* Check — same design system as Grade: control height 40, radius 8, sizes 24/15/12, Inter + IBM Plex Sans Arabic, Lucide 18 px icons.
    Two faces: Arabic (RTL) and English (LTR); the whole layout mirrors. */
 :root{--bg:#e8e8e6;--ink:#222224;--mute:#6b6b6e;--line:#d1d1ce;--card:#f1f1ef;--field:#f1f1ef;--p3:#dce6dc;--btn:#2c2c2e;--btnink:#f1f1ef;--ok:#2f8a4a;--warn:#b4691b;--bad:#c0392b;
-  --ai:rgba(214,58,46,.16);--aiu:#d63a2e;--hu:rgba(47,138,74,.16);--huu:#2f8a4a;--sim:rgba(31,91,216,.14);--simu:#1f5bd8;
+  --ai:rgba(214,58,46,.16);--aiu:#d63a2e;--hu:rgba(47,138,74,.16);--huu:#2f8a4a;--sim:rgba(31,91,216,.14);--simu:#1f5bd8;--disc:rgba(176,120,0,.14);--discu:#8a5f00;
   --h:40px;--r:8px;--f24:24px;--f16:15px;--f12:12px;--font:'Inter','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif}
 :root[data-theme="dark"]{--bg:#2d2d30;--ink:#ebebe9;--mute:#9d9da1;--line:#48484c;--card:#38383b;--field:#38383b;--p3:#34453a;--btn:#e3e3e1;--btnink:#2d2d30;--ok:#6cc58a;--warn:#e0a05a;--bad:#ef7b6f;
-  --ai:rgba(239,123,111,.24);--aiu:#ef7b6f;--hu:rgba(108,197,138,.22);--huu:#6cc58a;--sim:rgba(120,165,255,.22);--simu:#8fb4ff;color-scheme:dark}
+  --ai:rgba(239,123,111,.24);--aiu:#ef7b6f;--hu:rgba(108,197,138,.22);--huu:#6cc58a;--sim:rgba(120,165,255,.22);--simu:#8fb4ff;--disc:rgba(240,190,80,.18);--discu:#f0be50;color-scheme:dark}
 html{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%}html{background:var(--bg)}
@@ -91,7 +91,9 @@ td.num{white-space:nowrap}
 .para.short .pt{color:var(--mute)}
 .para .fn{font-size:var(--f12);color:var(--mute);font-weight:600;display:block}
 mark{background:transparent;color:inherit;border-radius:3px;cursor:pointer;padding:0 1px}
-mark.a{background:var(--ai);box-shadow:inset 0 -2px var(--aiu)}mark.h{background:var(--hu);box-shadow:inset 0 -2px var(--huu)}mark.s{background:var(--sim);box-shadow:inset 0 -2px var(--simu)}
+mark.a{background:var(--ai);box-shadow:inset 0 -2px var(--aiu)}mark.h{background:var(--hu);box-shadow:inset 0 -2px var(--huu)}mark.s{background:var(--sim);box-shadow:inset 0 -2px var(--simu)}mark.d{background:var(--disc);box-shadow:inset 0 -2px var(--discu)}
+.chip.disc{background:var(--disc);color:var(--discu);margin-inline-start:6px;font-weight:600}
+.dcard{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:var(--r);background:var(--disc);border:1px solid var(--discu)}.dcard b{color:var(--discu)}
 .hideA mark.a,.hideH mark.h{background:transparent;box-shadow:none}
 .legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .legend button{height:32px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:var(--f12);font-weight:600;position:relative}
@@ -271,6 +273,53 @@ const DEF_PHRASES=`تجدر الإشارة
 يمثل *2
 تمثل *2
 تناغم *2`;
+/* disclosure: the student says they used an AI tool («تم الاستعانة بالذكاء الاصطناعي في التدقيق اللغوي فقط»). A tool and a use verb in the same sentence */
+const DEF_DISC_T=`الذكاء الاصطناعي
+ذكاء اصطناعي
+الذكاء الصناعي
+ChatGPT
+Chat GPT
+GPT
+شات جي بي تي
+شات جيبيتي
+تشات جي بي تي
+Gemini
+جيميني
+جيمناي
+Claude
+كلود
+Copilot
+كوبايلوت
+DeepSeek
+ديب سيك
+Grammarly
+Quillbot
+Perplexity
+AI`;
+const DEF_DISC_V=`استعنت
+استعنا
+الاستعانة
+بالاستعانة
+استخدمت
+استخدمنا
+تم استخدام
+بمساعدة
+ساعدني
+اعتمدت على
+راجعت
+دققت
+صححت
+أعدت صياغة
+used
+with the help of`;
+const DISC_TYPES=[['proof',/تدقيق|تصحيح|املاء|لغوي|نحوي|grammar|proofread|spelling/i],['phr',/صياغ|اعاده كتابه|تنظيم|paraphras|rewrit|wording/i],['tr',/ترجم|translat/i],['idea',/افكار|فكره|عصف|اقتراح|ideas?\b|brainstorm/i],['info',/بحث|معلومات|مصادر|research/i]];
+function discMatchers(tools,verbs){const one=src=>String(src||'').split('\n').map(x=>normWord(x.trim()).toLowerCase()).filter(Boolean).map(w=>w.split(/\s+/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'));
+  const T=one(tools),V=one(verbs);if(!T.length||!V.length)return null;
+  return{t:new RegExp(`(?<![\\u0621-\\u064Aa-z])(?:[وفبلك]|بال|لل)?(?:${T.join('|')})(?![\\u0621-\\u064Aa-z])`,'i'),v:new RegExp(`(?<![\\u0621-\\u064Aa-z])(?:[وف])?(?:${V.join('|')})(?![\\u0621-\\u064Aa-z])`,'i')}}
+function findDisc(text,D){if(!D)return[];const N=normMap(text),n=N.n.toLowerCase(),out=[];
+  for(const m of n.matchAll(/[^.؟?!؛\n]+/g)){const se=m[0];if(D.t.test(se)&&D.v.test(se)){const types=DISC_TYPES.filter(([,re])=>re.test(se)).map(([k])=>k);
+    const s0=m.index+(se.length-se.trimStart().length),s=N.map[s0]??0,e=(N.map[m.index+se.trimEnd().length-1]??s)+1;out.push({s,e,types:types.length?types:['other'],t:text.slice(s,e)})}}
+  return out}
 /* style: a negation, then the affirmation it sets up («لم تعد … بل أصبحت»). Students use it too, so it counts per text: once = a little, repeated = more */
 const DEF_NEG=`لم يعد … بل
 لم تعد … بل
@@ -490,6 +539,10 @@ const HZ_PTS={hzmix:[6,24],hzkbd:[4,12],hzglyph:[15,25],hzeven:[10,10],hzclash:[
 function scoreSub(sub,ctx){
   const P=[];for(const f of sub.files)if(f.paras)for(const t of f.paras){const word=f.kind==='docx'||(f.kind==='html'&&f.tech&&f.tech.word)||(f.kind==='pdf'&&f.tech&&/word/i.test((f.tech.producer||'')+(f.tech.creator||'')));
       P.push(Object.assign(analyzePara(t,Object.assign({},ctx,{word})),{f:f.name}))}
+  /* disclosure sentences: shown apart; a paragraph that is mostly a disclosure is not scored */
+  const DS=[];for(const p of P){const d=findDisc(p.t,ctx.disc);if(!d.length)continue;let w=0;
+    for(const x of d){DS.push(x);p.hits.push({s:x.s,e:x.e,k:'disc',why:x.t});w+=(x.t.match(/[\u0621-\u064AA-Za-z0-9]+/g)||[]).length}
+    p.hits.sort((a,b)=>a.s-b.s);if(p.nW&&w/p.nW>=0.6){p.score=null;p.disc=true}}
   /* humanizer traces: when found, the "human" slips are probably added by the tool, so they no longer lower the score */
   const src=sub.files.every(f=>f.kind==='pdf')?'pdf':'';const HZ=humanizer(P,src);let hzPts=0;
   for(const h of HZ){const[w,cap]=(ctx.hz&&ctx.hz[h.k])||HZ_PTS[h.k];h.pts=Math.min(cap,w*(h.k==='hzglyph'?(h.n>=3?2:1):h.n));if(h.k==='hzglyph')h.pts=Math.min(cap,h.n>=3?25:15);hzPts+=h.pts}
@@ -497,8 +550,8 @@ function scoreSub(sub,ctx){
   const SP=P.filter(p=>p.score!=null),words=P.reduce((a,p)=>a+p.nW,0),use=SP.filter(p=>!p.short),U=use.length?use:SP;
   let textScore=null;if(U.length&&U.every(p=>p.score!=null)){const mx=Math.max(...U.map(p=>p.score)),tw=U.reduce((a,p)=>a+p.nW,0)||1,mean=U.reduce((a,p)=>a+p.score*p.nW,0)/tw;textScore=0.55*mx+0.45*mean}
   /* reasons from the text: total effect of each signal */
-  const R=[],agg={},ex={};for(const p of P)for(const k in p.contrib){agg[k]=(agg[k]||0)+p.contrib[k]*Math.max(.3,Math.min(1,p.nW/40));(ex[k]=ex[k]||[]);for(const h of p.hits)if(h.k===k&&ex[k].length<4&&!ex[k].includes(h.why))ex[k].push(h.why)}
-  for(const k in agg){if(k==='neg')continue;const n=P.reduce((a,p)=>a+(p.by[k]||0),0);R.push({k,pts:agg[k],n,ex:ex[k]||[],off:off&&(k==='err'||k==='typo'||k==='pun'||k==='run')})}
+  const R=[],agg={},ex={};for(const p of P)if(!p.disc)for(const k in p.contrib){agg[k]=(agg[k]||0)+p.contrib[k]*Math.max(.3,Math.min(1,p.nW/40));(ex[k]=ex[k]||[]);for(const h of p.hits)if(h.k===k&&ex[k].length<4&&!ex[k].includes(h.why))ex[k].push(h.why)}
+  for(const k in agg){if(k==='neg')continue;const n=P.reduce((a,p)=>a+(p.disc?0:(p.by[k]||0)),0);R.push({k,pts:agg[k],n,ex:ex[k]||[],off:off&&(k==='err'||k==='typo'||k==='pun'||k==='run')})}
   /* technical evidence */
   const T=ctx.tech,tech=[];let tsum=0;const tr=(k,pts,arg)=>{tech.push({k,pts,arg});tsum+=pts};
   for(const f of sub.files){const t=f.tech||{};
@@ -528,7 +581,7 @@ function scoreSub(sub,ctx){
   const bad=sub.files.filter(f=>(!f.paras||!f.paras.length)&&!(f.tech&&f.tech.img));for(const f of sub.files)if(f.tech&&f.tech.broken)tr('broken',0,f.tech.broken);
   let score=null;if(textScore==null&&tech.some(x=>x.k==='aiimg'||x.k==='aiimgPart'))score=Math.round(Math.max(0,Math.min(100,20+tsum)));else if(textScore!=null)score=Math.round(Math.max(0,Math.min(100,textScore+tsum)));
   const th=ctx.th,level=score==null?'none':score>=th.high?'high':score>=th.rev?'rev':'low';
-  return{en:SP.length>0&&SP.every(p=>p.lang==='en'),paras:P,words,score,textScore:textScore==null?null:Math.round(textScore),reasons:R,tech,level,bad,hz:off}}
+  return{disc:DS.length?{types:[...new Set(DS.flatMap(x=>x.types))].filter((k,i,a)=>k!=='other'||a.length===1),txt:DS.map(x=>x.t)}:null,en:SP.length>0&&SP.every(p=>p.lang==='en'),paras:P,words,score,textScore:textScore==null?null:Math.round(textScore),reasons:R,tech,level,bad,hz:off}}
 const GENERIC=/^(user|admin|administrator|owner|hp|dell|lenovo|asus|acer|pc|windows user|microsoft office user|office|student|mac|apple|ipad|iphone|المستخدم|مستخدم|\s*)$/i;
 function nameMatch(a,b){if(GENERIC.test(String(a).trim()))return true;const tk=s=>normWord(String(s)).replace(/[^\u0621-\u064Aa-z\s]/g,' ').split(/\s+/).filter(x=>x.length>=3);const A=tk(a),B=new Set(tk(b));if(!A.length||!B.size)return true;return A.some(x=>B.has(x))}
 
@@ -546,7 +599,7 @@ function sharedSpans(text,other){const N=normMap(text),toks=[];let m;const re=/[
   const on=new Array(toks.length).fill(false);for(let i=0;i+2<toks.length;i++)if(other.has(toks[i].w+' '+toks[i+1].w+' '+toks[i+2].w))on[i]=on[i+1]=on[i+2]=true;
   const out=[];for(let i=0;i<toks.length;i++)if(on[i]){let j=i;while(j+1<toks.length&&on[j+1])j++;out.push({s:toks[i].s,e:toks[j].e,k:'sim'});i=j}return out}
 
-if(typeof module!=='undefined'&&module.exports)module.exports={DEF_NEG,DEF_PHRASES_EN,analyzeEn,humanizer,HZ_PTS,analyzePara,scoreSub,phraseMatchers,wordSet,similarity,sharedSpans,normMap,DEF_PHRASES,DEF_HUMAN,DEF_W,DEF_TECH,DEF_TH,SIG_AI,SIG_HU};
+if(typeof module!=='undefined'&&module.exports)module.exports={DEF_DISC_T,DEF_DISC_V,findDisc,discMatchers,DEF_NEG,DEF_PHRASES_EN,analyzeEn,humanizer,HZ_PTS,analyzePara,scoreSub,phraseMatchers,wordSet,similarity,sharedSpans,normMap,DEF_PHRASES,DEF_HUMAN,DEF_W,DEF_TECH,DEF_TH,SIG_AI,SIG_HU};
 
 /* ---------- zip (no libraries) ---------- */
 async function zipEntries(file){
@@ -861,7 +914,7 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],form
 </script>
 <script>
 'use strict';
-const APP_VER='1.2.4';
+const APP_VER='1.2.5';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -880,6 +933,8 @@ const shortLink=u=>{try{const x=new URL(u),m=x.search.match(/utm_source=[^&]+/);
 /* ---------- words (two faces) ---------- */
 const TX={
 ar:{dir:'rtl',
+  fDisc:'إفصاح',DT:{proof:'تدقيق لغوي',phr:'صياغة',tr:'ترجمة',idea:'أفكار',info:'بحث ومعلومات',other:'غير محدد'},discNote:'الطالب نفسه كتب إنه استخدم أداة ذكاء اصطناعي. جملة الإفصاح ما بتدخل في المؤشر، والقرار إلك.',
+  setDiscT:'الإفصاح: أسماء الأدوات',setDiscV:'الإفصاح: أفعال الاستخدام (لازم أداة وفعل في نفس الجملة)',
   setNeg:'أساليب: نفي ثم إثبات (مرة في النص = 3 نقاط، التكرار = 8 لكل مرة حتى 24)',
   keyNote:'ملف Keynote: ما بينقرأ في المتصفح، اطلب تصديره pptx',formsAcc:(a,at)=>'من Google Forms · الحساب: '+a+(at?' · '+at:''),formsNoB:'افتح أولاً التكليف اللي فيه ملفات النموذج، وبعدين أضف ملف الإجابات',
   formsDone:(k,m)=>'ربطت '+k+' طالب بالاسم والرقم من ملف الإجابات'+(m?' · '+m+' بدون ربط (اسم الحساب مختلف)':''),
@@ -961,6 +1016,8 @@ ar:{dir:'rtl',
   TK:{neg:'نفي ثم إثبات (تكرار، لكل مرة)',neg1:'نفي ثم إثبات (مرة وحدة)',pptFast:'عرض سريع جداً',pptColon:'نمط «عنوان: شرح»',aiimg:'صورة مولّدة (علامة في الملف)',aiimgPart:'صورة فيها عناصر مولّدة',aisize:'مقاس أدوات التوليد',imgEarly:'صورة أقدم من التكليف',imgtwin:'نفس الجهاز ونفس الدقيقة',early:'ملف أقدم من التكليف',link:'رابط من أداة ذكاء اصطناعي',gpt:'آثار نسخ من صفحة دردشة',word:'آثار Word في نص المودل',invis:'رموز غير مرئية في HTML',speed:'سرعة كتابة عالية جداً',speed2:'سرعة كتابة عالية',slow:'وقت تحرير كافٍ',onesess:'جلسة كتابة واحدة',manysess:'جلسات كتابة كثيرة',lowrev:'مرات حفظ قليلة',creator:'صاحب الملف مختلف',paste:'تنسيق ملصوق',browser:'PDF من المتصفح',shared:'صياغة مشتركة مع الصف',pair:'تشابه مع طالب'},
   M:{app:'البرنامج',time:'دقائق التحرير',rev:'مرات الحفظ',sess:'جلسات الكتابة',top:'أكبر جلسة',creator:'المؤلف',lastBy:'آخر تعديل',created:'الإنشاء',modified:'التعديل',producer:'المنتِج',pcreator:'برنامج الإنشاء',pages:'الصفحات'}},
 en:{dir:'ltr',
+  fDisc:'Disclosure',DT:{proof:'proofreading',phr:'rewording',tr:'translation',idea:'ideas',info:'research',other:'not stated'},discNote:'The student wrote that they used an AI tool. The disclosure sentence is not scored; the decision is yours.',
+  setDiscT:'Disclosure: tool names',setDiscV:'Disclosure: use verbs (a tool and a verb in the same sentence)',
   setNeg:'Styles: negation then affirmation (once in a text = 3 points, repeated = 8 each up to 24)',
   keyNote:'Keynote file: cannot be read in the browser; ask for a pptx export',formsAcc:(a,at)=>'From Google Forms · account: '+a+(at?' · '+at:''),formsNoB:'Open the assignment with the form files first, then add the responses sheet',
   formsDone:(k,m)=>k+' student(s) matched to a name and ID from the responses sheet'+(m?' · '+m+' not matched (different account name)':''),
@@ -1045,7 +1102,7 @@ let L=TX.ar;const t=k=>L[k]!=null?L[k]:(TX.en[k]!=null?TX.en[k]:k);
 
 /* ---------- settings, ui, state ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
-const SET_DEF=()=>({v:2,lv:1,neg:DEF_NEG,phrEn:DEF_PHRASES_EN,phr:DEF_PHRASES,hum:DEF_HUMAN,w:clone(DEF_W),tech:clone(DEF_TECH),hz:clone(HZ_PTS),th:clone(DEF_TH),keep:true});
+const SET_DEF=()=>({v:2,lv:1,discT:DEF_DISC_T,discV:DEF_DISC_V,neg:DEF_NEG,phrEn:DEF_PHRASES_EN,phr:DEF_PHRASES,hum:DEF_HUMAN,w:clone(DEF_W),tech:clone(DEF_TECH),hz:clone(HZ_PTS),th:clone(DEF_TH),keep:true});
 let SET=SET_DEF();
 const UI={lang:'ar',theme:'light',sort:'score',dir:-1,filter:'all',q:'',showA:true,showH:true};
 /* every import is an assignment (تكليف) that belongs to a course (مساق), like exercises in Grade */
@@ -1070,7 +1127,7 @@ async function load(){if(!SET.keep)return;const j=await idb('readonly',s=>s.get(
 const wipe=()=>idb('readwrite',s=>s.delete('state'));
 
 /* ---------- analysis of the whole batch ---------- */
-function ctx(){const b=curB();return{released:b&&b.grade&&b.grade.released||'',phrEn:phraseMatchers(SET.phrEn||DEF_PHRASES_EN),phr:phraseMatchers(SET.phr),neg:phraseMatchers(SET.neg||DEF_NEG),hum:wordSet(SET.hum),w:SET.w,tech:SET.tech,hz:SET.hz,th:SET.th}}
+function ctx(){const b=curB();return{released:b&&b.grade&&b.grade.released||'',phrEn:phraseMatchers(SET.phrEn||DEF_PHRASES_EN),phr:phraseMatchers(SET.phr),neg:phraseMatchers(SET.neg||DEF_NEG),disc:discMatchers(SET.discT||DEF_DISC_T,SET.discV||DEF_DISC_V),hum:wordSet(SET.hum),w:SET.w,tech:SET.tech,hz:SET.hz,th:SET.th}}
 function imgTwins(){const m=new Map();for(const s of S.subs){s.imgTwin=[];for(const f of s.files){const x=f.tech;if(!x||!x.img||!x.model||!(x.dto||x.dt))continue;const k=(x.make||'')+'|'+x.model+'|'+(x.dto||x.dt).slice(0,16);if(!m.has(k))m.set(k,new Set());m.get(k).add(s)}}
   for(const set of m.values())if(set.size>1)for(const s of set)for(const o of set)if(o!==s&&!s.imgTwin.includes(o.name))s.imgTwin.push(o.name)}
 function runAll(){imgTwins();const c=ctx();SIM=similarity(S.subs.filter(s=>s.files.some(f=>f.paras&&f.paras.length)));R.clear();for(const s of S.subs)R.set(s.id,scoreSub(s,c))}
@@ -1192,17 +1249,17 @@ function vEmpty(){view.innerHTML=`<div class="empty"><div class="drop" id="drop"
 /* results table */
 function rows(){let L2=S.subs.map(s=>({s,r:res(s.id)}));const q=UI.q.trim().toLowerCase();
   if(q)L2=L2.filter(x=>x.s.name.toLowerCase().includes(q)||x.s.sid.includes(q));
-  const cnt={all:L2.length,high:0,rev:0,low:0,none:0};for(const x of L2)cnt[x.r.level]++;
-  if(UI.filter!=='all')L2=L2.filter(x=>x.r.level===UI.filter);
+  const cnt={all:L2.length,high:0,rev:0,low:0,none:0,disc:0};for(const x of L2){cnt[x.r.level]++;if(x.r.disc)cnt.disc++}
+  if(UI.filter==='disc')L2=L2.filter(x=>x.r.disc);else if(UI.filter!=='all')L2=L2.filter(x=>x.r.level===UI.filter);
   const k=UI.sort,d=UI.dir,cmp=new Intl.Collator(UI.lang,{numeric:true}).compare;
   L2.sort((a,b)=>{let v=0;if(k==='name')v=cmp(a.s.name,b.s.name);else if(k==='words')v=a.r.words-b.r.words;else if(k==='files')v=a.s.files.length-b.s.files.length;else if(k==='mark'){const ma=gradeOf(a.s,a.r).m,mb=gradeOf(b.s,b.r).m;v=(ma??-1)-(mb??-1)}else v=(a.r.score??-1)-(b.r.score??-1);return v*d||cmp(a.s.name,b.s.name)});
   return{L2,cnt}}
 function vList(){const{L2,cnt}=rows(),th=(k,n)=>`<th data-sort="${k}" class="${UI.sort===k?'on':''}">${esc(n)}<span class="ar">${UI.sort===k?(UI.dir<0?'↓':'↑'):''}</span></th>`;
   const B=curB(),zeros=S.subs.filter(s=>s.g&&s.g.zero).length,nCo=B&&!B.quiz&&hasReq(B)?S.subs.filter(s=>complianceOf(s).length).length:null,nHigh=S.subs.filter(s=>res(s.id).level==='high').length,nUn=S.subs.filter(s=>isUnread(res(s.id))).length;
   view.innerHTML=`<div class="list"><div class="lbar gbar"><span class="chip" style="background:var(--p3)">${esc(t('zerosN'))} ${zeros}/${S.subs.length}</span><button class="btn" data-act="gSet">${ic('sliders')}${esc(t('gSet'))}</button><button class="btn" data-act="zHigh"${T(t('zHigh'),t('zHighD'))}>${esc(t('zHigh'))} · ${nHigh}</button>${nCo!=null?`<button class="btn" data-act="zComply"${T(t('zComply'),t('zComplyD'))}>${esc(t('zComply'))} · ${nCo}</button>`:''}<button class="btn" data-act="zUn"${T(t('zUn'),t('zUnD'))}>${esc(t('zUn'))} · ${nUn}</button></div><div class="lbar"><input type="search" id="q" placeholder="${esc(t('search'))}" value="${esc(UI.q)}">
-   <div class="seg">${['all','high','rev','low','none'].filter(k=>k!=='none'||cnt.none).map(k=>`<button data-filter="${k}" class="${UI.filter===k?'on':''}">${esc(k==='all'?t('all'):t('lv')[k])}<i>${cnt[k]}</i></button>`).join('')}</div></div>
+   <div class="seg">${['all','high','rev','low','none','disc'].filter(k=>(k!=='none'&&k!=='disc')||cnt[k]||UI.filter===k).map(k=>`<button data-filter="${k}" class="${UI.filter===k?'on':''}">${esc(k==='all'?t('all'):k==='disc'?t('fDisc'):t('lv')[k])}<i>${cnt[k]}</i></button>`).join('')}</div></div>
    <div class="tbl"><table><thead><tr><th>${esc(t('cN'))}</th>${th('name',t('cName'))}${th('files',t('cFiles'))}${th('words',t('cWords'))}${th('score',t('cScore'))}${th('mark',t('cDec'))}<th>${esc(t('cWhy'))}</th><th></th></tr></thead><tbody>
-   ${L2.map(({s,r},i)=>`<tr class="r" data-stu="${s.id}"><td class="num small">${i+1}</td><td class="nm">${esc(s.name)}${s.sid?`<span class="small">${esc(s.sid)}</span>`:''}</td>
+   ${L2.map(({s,r},i)=>`<tr class="r" data-stu="${s.id}"><td class="num small">${i+1}</td><td class="nm">${esc(s.name)}${s.sid?`<span class="small">${esc(s.sid)}</span>`:''}${r.disc?`<span class="chip disc">${esc(t('fDisc'))} · ${esc(discTypes(r.disc))}</span>`:''}</td>
      <td class="num small">${esc([...new Set(s.files.map(f=>kindName(f.kind)))].join(' · '))}${r.bad.length?` <span class="bad">· ${s.quiz?esc(t('noAns')):r.bad.length+' '+esc(t('badFile'))}</span>`:''}</td><td class="num">${r.words}</td>
      <td><div class="score"><b>${r.score==null?'—':r.score}</b><div class="bar"><i style="width:${r.score||0}%;background:${lvColor(r.level)}"></i></div><span class="chip lv-${r.level}">${esc(t('lv')[r.level])}</span></div></td>
      <td class="num mk">${(g=>g.m==null?'<span class="small">—</span>':`<b>${g.m}</b>${g.zero?' <span class="small">'+esc(t('zeroTag')[g.zero])+'</span>':''}`)(gradeOf(s,r))}</td>
@@ -1213,13 +1270,15 @@ function vList(){const{L2,cnt}=rows(),th=(k,n)=>`<th data-sort="${k}" class="${U
 function marks(text,hits){/* nested-safe: split the text at every hit edge; each piece takes the strongest hit over it */
   if(!hits.length)return esc(text);const cuts=new Set([0,text.length]);for(const h of hits){cuts.add(clamp(h.s,0,text.length));cuts.add(clamp(h.e,0,text.length))}const P=[...cuts].sort((a,b)=>a-b);let out='';
   for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],seg=text.slice(a,b),over=hits.filter(h=>h.s<=a&&h.e>=b);if(!over.length){out+=esc(seg);continue}
-    const h=over.find(x=>x.k==='sim')||over.find(x=>SIG_AI.includes(x.k))||over[0],c=h.k==='sim'?'s':SIG_AI.includes(h.k)?'a':'h';out+=`<mark class="${c}" data-k="${h.k}" data-why="${esc(h.why||'')}">${esc(seg)}</mark>`}
+    const h=over.find(x=>x.k==='disc')||over.find(x=>x.k==='sim')||over.find(x=>SIG_AI.includes(x.k))||over[0],c=h.k==='disc'?'d':h.k==='sim'?'s':SIG_AI.includes(h.k)?'a':'h';out+=`<mark class="${c}" data-k="${h.k}" data-why="${esc(h.why||'')}">${esc(seg)}</mark>`}
   return out}
+const discTypes=d=>d.types.map(k=>t('DT')[k]||k).join('، ');
 function gradeCard(s,r){const g=gradeOf(s,r),B=curB(),miss=complianceOf(s),q=s.quiz;
   return`<div class="card gcard"><div class="big"><span class="lab">${esc(t('cDec'))}</span><b>${g.m==null?'—':'0'}</b></div>
    ${g.steps.length?`<div class="steps">${g.steps.map(x=>`<span dir="auto">${esc(x)}</span>`).join('')}</div>`:`<div class="small">${esc(t('decHint'))}</div>`}
    ${B&&!B.quiz&&hasReq(B)?`<div class="cks">${miss.length?miss.map(x=>`<span class="no">✗ ${esc(x)}</span>`).join(''):`<span class="ok">✓ ${esc(t('comply'))}</span>`}</div>`:''}
    ${q?`<div class="small" dir="auto">${esc(t('quizInfo')(q.dur||'—',q.state||'—'))}</div>`:''}
+   ${r.disc?`<div class="dcard"><b>${esc(t('fDisc'))} · ${esc(discTypes(r.disc))}</b>${r.disc.txt.map(x=>`<span dir="auto">«${esc(x.length>220?x.slice(0,217)+'…':x)}»</span>`).join('')}<span class="small">${esc(t('discNote'))}</span></div>`:''}
    ${s.forms?`<div class="small" dir="auto">${esc(t('formsAcc')(s.forms,s.formsAt||''))}</div>`:''}
    <div class="row"><button class="btn danger" data-act="gZero">${esc(t('zeroOne'))} (0)</button><button class="btn" data-act="gClear">${esc(t('gClear'))}</button></div></div>`}
 /* plain-language reading of a PowerPoint file */
@@ -1302,6 +1361,8 @@ function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
    <h3>${esc(t('setTh'))}</h3><div class="row"><label>${esc(t('thRev'))}<input type="number" id="thR" value="${SET.th.rev}" min="1" max="99" style="width:100px"></label><label>${esc(t('thHigh'))}<input type="number" id="thH" value="${SET.th.high}" min="1" max="100" style="width:100px"></label></div>
    <label>${esc(t('setPhr'))}<textarea id="sPhr" dir="rtl">${esc(SET.phr)}</textarea></label>
    <label>${esc(t('setNeg'))}<textarea id="sNeg" dir="rtl" style="min-height:120px">${esc(SET.neg||DEF_NEG)}</textarea></label>
+   <label>${esc(t('setDiscT'))}<textarea id="sDiscT" dir="auto" style="min-height:110px">${esc(SET.discT||DEF_DISC_T)}</textarea></label>
+   <label>${esc(t('setDiscV'))}<textarea id="sDiscV" dir="auto" style="min-height:110px">${esc(SET.discV||DEF_DISC_V)}</textarea></label>
    <label>${esc(t('setPhrEn'))}<textarea id="sPhrEn" dir="ltr" style="min-height:120px">${esc(SET.phrEn||DEF_PHRASES_EN)}</textarea></label>
    <label>${esc(t('setHum'))}<textarea id="sHum" dir="rtl" style="min-height:100px">${esc(SET.hum)}</textarea></label>
    <h3>${esc(t('setW'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${[...SIG_AI,...SIG_HU].filter(k=>DEF_W[k]).map(k=>`<span>${esc(S2[k])}</span><input type="number" data-w="${k}" data-i="0" value="${W[k][0]}"><input type="number" data-w="${k}" data-i="1" value="${W[k][1]}">`).join('')}</div>
@@ -1310,7 +1371,7 @@ function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
    <div class="row"><button class="btn" id="sReset">${esc(t('reset'))}</button><span class="sp"></span><button class="btn danger" id="sWipe">${ic('trash')}${esc(t('clearData'))}</button></div>
    <div class="small">${esc(t('ver'))} ${APP_VER}</div>`);
   const commit=()=>{const n=(v,d)=>{v=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632));return isNaN(v)?d:v};
-    SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.neg=$('#sNeg',m).value;SET.phrEn=$('#sPhrEn',m).value;SET.hum=$('#sHum',m).value;
+    SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.neg=$('#sNeg',m).value;SET.discT=$('#sDiscT',m).value;SET.discV=$('#sDiscV',m).value;SET.phrEn=$('#sPhrEn',m).value;SET.hum=$('#sHum',m).value;
     m.querySelectorAll('[data-w]').forEach(i=>{SET.w[i.dataset.w][+i.dataset.i]=n(i.value,DEF_W[i.dataset.w][+i.dataset.i])});m.querySelectorAll('[data-h]').forEach(i=>{SET.hz[i.dataset.h][+i.dataset.i]=n(i.value,HZ_PTS[i.dataset.h][+i.dataset.i])});m.querySelectorAll('[data-t]').forEach(i=>{SET.tech[i.dataset.t]=n(i.value,DEF_TECH[i.dataset.t])});
     if(cb){cb.course=$('#sCo',m).value.trim();cb.name=$('#sNm',m).value.trim()||cb.name;save()}const k=$('#sKeep',m).checked;if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave();runAll();render()};
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(e.target===m){commit();return}if(!b)return;
@@ -1332,8 +1393,8 @@ const fname=ext=>`Check-${((curB()&&curB().course?curB().course+'-':'')+(S.name|
 function exportZeros(){const H=UI.lang==='ar'?['الطالب','الرقم','القرار','السبب','المؤشر']:['Student','ID','Decision','Reason','Score'];const out=[H];
   for(const s of S.subs){const r=res(s.id),g=gradeOf(s,r);if(g.m===0)out.push([s.name,s.sid,0,g.steps.join(' | '),r.score??''])}
   if(out.length<2){toast(t('noneToZero'));return}saveFile(fname('zeros.csv').replace('.zeros.csv','-zeros.csv'),new Blob(['\ufeff'+out.map(r=>r.map(csvEsc).join(',')).join('\r\n')],{type:'text/csv'}))}
-function exportCsv(){const H=UI.lang==='ar'?['الترتيب','الطالب','الرقم','الملفات','الكلمات','المؤشر','المستوى','القرار','السبب','أبرز الأسباب','أعلى فقرة','ملاحظة المدرس']:['Rank','Student','ID','Files','Words','Score','Level','Decision','Reason','Main reasons','Highest paragraph','Teacher note'];
-  const{L2}=rows(),out=[H];L2.forEach(({s,r},i)=>out.push([i+1,s.name,s.sid,s.files.map(f=>f.name).join(' | '),r.words,r.score??'',t('lv')[r.level],...(g=>[g.m??'',g.steps.join(' | ')])(gradeOf(s,r)),topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join(' | '),r.paras.some(p=>p.score!=null)?Math.max(...r.paras.filter(p=>p.score!=null).map(p=>p.score)):'',s.note||'']));
+function exportCsv(){const H=UI.lang==='ar'?['الترتيب','الطالب','الرقم','الملفات','الكلمات','المؤشر','المستوى','القرار','السبب','إفصاح','أبرز الأسباب','أعلى فقرة','ملاحظة المدرس']:['Rank','Student','ID','Files','Words','Score','Level','Decision','Reason','Disclosure','Main reasons','Highest paragraph','Teacher note'];
+  const{L2}=rows(),out=[H];L2.forEach(({s,r},i)=>out.push([i+1,s.name,s.sid,s.files.map(f=>f.name).join(' | '),r.words,r.score??'',t('lv')[r.level],...(g=>[g.m??'',g.steps.join(' | ')])(gradeOf(s,r)),r.disc?discTypes(r.disc)+': '+r.disc.txt.join(' | '):'',topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join(' | '),r.paras.some(p=>p.score!=null)?Math.max(...r.paras.filter(p=>p.score!=null).map(p=>p.score)):'',s.note||'']));
   saveFile(fname('csv'),new Blob(['﻿'+out.map(r=>r.map(csvEsc).join(',')).join('\r\n')],{type:'text/csv'}))}
 function openExport(){if(!S.subs.length){toast(t('nothing'));return}
   const m=modal(`<div class="mh"><h2>${esc(t('expH'))}</h2><button class="ib" id="xX"${T(t('close'),'')}>${ic('close')}</button></div>
@@ -1395,7 +1456,7 @@ async function exportPdf(o){const b=busy(t('expPdf'));try{
   D.para(t('disc'),{size:20,c:'#555'});D.gap(10);D.rule();
   /* summary table */
   L2.forEach(({s,r},i)=>{D.need(84);const y=D.y+30;g().font='600 24px '+FF;D.at(`${i+1}.  ${s.name}`,y);g().font='600 26px '+FF;{const gm=gradeOf(s,r).m;D.at(`${gm===0?t('cDec')+' 0  ·  ':''}${r.score??'—'}  ${t('lv')[r.level]}`,y,{end:true,c:LVC[r.level]})}
-    g().font='400 18px '+FF;const why=topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join('  ·  ');D.y+=44;D.para(why.slice(0,220),{size:18,c:'#555',indent:40});D.gap(6)});
+    g().font='400 18px '+FF;const why=topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join('  ·  ');D.y+=44;D.para(why.slice(0,220),{size:18,c:'#555',indent:40});if(r.disc)D.para(t('fDisc')+' · '+discTypes(r.disc)+': «'+r.disc.txt[0].slice(0,180)+'»',{size:18,c:'#8a5f00',indent:40});D.gap(6)});
   /* a page per student */
   if(o.each)for(let k=0;k<L2.length;k++){const{s,r}=L2[k];b.set(t('expPdf'),s.name,k/L2.length);await tick();D.newPage();
     g().font='600 34px '+FF;D.at(s.name,D.y+34);g().font='600 34px '+FF;D.at(`${r.score??'—'}  ${t('lv')[r.level]}`,D.y+34,{end:true,c:LVC[r.level]});D.y+=56;
@@ -1405,7 +1466,7 @@ async function exportPdf(o){const b=busy(t('expPdf'));try{
     if(s.note){D.gap(6);D.para((UI.lang==='ar'?'ملاحظة: ':'Note: ')+s.note,{size:20,bold:true})}
     D.gap(8);D.rule();g().font='600 18px '+FF;D.at(`■ ${t('showAI')}    ■ ${t('showHU')}`,D.y+18,{c:'#666'});D.y+=34;
     r.paras.forEach((p,j)=>{D.need(70);g().font='600 18px '+FF;D.at(`${t('para')} ${j+1} · ${p.score??'—'}`,D.y+18,{c:p.score==null?'#999':LVC[p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low']});D.y+=28;
-      D.para(p.t,{size:22,spans:p.hits.map(h=>SIG_AI.includes(h.k)?{s:h.s,e:h.e,c:'rgba(214,58,46,.16)',u:'#d63a2e'}:{s:h.s,e:h.e,c:'rgba(47,138,74,.16)',u:'#2f8a4a'})});D.gap(12)})}
+      D.para(p.t,{size:22,spans:p.hits.map(h=>h.k==='disc'?{s:h.s,e:h.e,c:'rgba(176,120,0,.18)',u:'#b07800'}:SIG_AI.includes(h.k)?{s:h.s,e:h.e,c:'rgba(214,58,46,.16)',u:'#d63a2e'}:{s:h.s,e:h.e,c:'rgba(47,138,74,.16)',u:'#2f8a4a'})});D.gap(12)})}
   b.set(t('expPdf'),'',1);const pages=await D.blobs();b.close();await saveFile(fname('pdf'),makePdfPages(pages))}
   catch(e){b.close();toast('PDF: '+(e.message||e))}}
 
