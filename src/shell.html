@@ -18,16 +18,7 @@
 </head>
 <body>
 <div class="s-app" id="app">
-  <!-- workspace: one card the width of the screen: the open student's text, or similarity; the side cards float over it and never change it -->
-  <div class="s-stage" id="stage">
-    <div class="s-wcard" id="wcard">
-      <div class="s-top"><span class="s-title" id="wTitle"></span><span class="sp"></span>
-        <button class="s-btn" data-act="prevSt" data-ic="chevron-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="chevron-down" data-tk="nextSt"></button><button class="s-btn" data-s="hideui"></button></div>
-      <div class="s-wbody" id="wbody"></div>
-    </div>
-  </div>
-
-  <!-- Navigator (start side): course → assignments → students -->
+  <!-- Navigator (start side, full height): course → assignment → students -->
   <div class="s-float s-ts">
     <div class="s-card" id="cNav" data-fold="portrait">
       <div class="s-top"><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button><span class="s-title">Check</span><button class="s-btn" data-s="collapse" data-ic="chevron-up" data-tk="collapse"></button></div>
@@ -35,16 +26,19 @@
     </div>
   </div>
 
-  <!-- Properties (end side): the open student, the open pair, or the assignment -->
-  <div class="s-float s-te">
-    <div class="s-card" id="cProps">
-      <div class="s-top"><span class="s-title" id="pTitle"></span><button class="s-btn" data-s="collapse" data-ic="chevron-up" data-tk="collapse"></button></div>
-      <div id="panel" class="cbody"></div>
+  <!-- the big card: the open student's text (or similarity) + the Properties column; one top row across -->
+  <div class="s-stage" id="stage">
+    <div class="s-wcard" id="wcard">
+      <div class="s-top"><span class="s-title" id="wTitle"></span><span class="sp"></span>
+        <button class="s-btn w" id="bImp" data-act="import" data-tk="import"><span data-t="importW"></span></button>
+        <span class="s-vsep"></span>
+        <button class="s-btn" data-act="prevSt" data-ic="arrow-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="arrow-down" data-tk="nextSt"></button><button class="s-btn" data-s="hideui"></button></div>
+      <div class="wmain"><div class="s-wbody" id="wbody"></div><aside class="pcol" id="pcol"><div id="panel" class="cbody"></div></aside></div>
     </div>
   </div>
 
-  <div class="s-float s-bs"><div class="s-info" id="s-info"></div></div>
-  <div class="s-float s-be"><div class="s-info" id="s-ver"></div></div>
+  <div class="s-float s-bs s-keep"><div class="s-info" id="s-info"></div></div>
+  <div class="s-float s-be s-keep"><div class="s-info" id="s-ver"></div></div>
 
   <input type="file" id="fMoodle" accept=".csv,text/csv" hidden>
   <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pptx,.odp,.key,.pdf,.txt,.csv,.jpg,.jpeg,.png,.heic,.webp,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,text/html,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>

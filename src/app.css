@@ -3,13 +3,32 @@
 :root{--mute:var(--ink2);--bg:var(--btn);--field:var(--btn);--h:var(--c);--r:var(--rb);--f12:var(--fs);--f16:var(--f);--warn:#c98a12;--ok:var(--good);--btnink:var(--onink);
   --ai:rgba(214,58,46,.16);--aiu:#d63a2e;--hu:rgba(47,138,74,.16);--huu:#2f8a4a;--sim:rgba(31,91,216,.14);--simu:#1f5bd8;--disc:rgba(176,120,0,.14);--discu:#8a5f00}
 :root[data-theme=dark]{--ai:rgba(239,123,111,.24);--aiu:#ef7b6f;--hu:rgba(108,197,138,.22);--huu:#6cc58a;--sim:rgba(120,165,255,.22);--simu:#8fb4ff;--disc:rgba(240,190,80,.18);--discu:#f0be50;--warn:#e0a05a}
-/* ---- workspace card ---- */
-#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));bottom:calc(var(--sab) + var(--m) + 28px);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:top .3s cubic-bezier(.2,.8,.2,1),bottom .3s cubic-bezier(.2,.8,.2,1)}
-.s-min #wcard{top:calc(var(--sat) + var(--m));bottom:calc(var(--sab) + var(--m))}
+/* ---- layout (Check 2.2.0, user decision 2026-12-08 21:16): two cards side by side, nothing covers anything.
+   Navigator at the start, full height; one big card (text + Properties column) for the rest; both stop one line above the
+   screen edge, where the file info (under the Navigator) and the version (under the big card) sit on the background. */
+:root{--cbot:calc(var(--sab) + 32px)}
+#cNav{height:calc(100dvh - var(--sat) - var(--m) - var(--cbot));max-height:none;display:flex;flex-direction:column}
+#cNav.min{height:auto}
+#navBody{flex:1;min-height:0;overflow:hidden}
+#navBody>.s-sec[data-sec=n-st]{flex:1;min-height:0;display:flex;flex-direction:column}
+#navBody>.s-sec[data-sec=n-st].min{flex:none}
+.stl{flex:1;min-height:0;overflow:auto;scrollbar-width:none}.stl::-webkit-scrollbar{display:none}
+#wcard{top:calc(var(--sat) + var(--m));bottom:var(--cbot);inset-inline-start:calc(var(--m) + var(--sal) + var(--cw) + var(--m));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
+.s-min #wcard{inset-inline-start:calc(var(--m) + var(--sal))}
 #wcard>.s-top{gap:4px}
-/* the side cards float over the workspace and never change it (user rule 2026-12-08) */
-.wpad{padding:16px 16px 48px;min-height:100%}
-.wcol{max-width:600px;margin-inline:auto}
+#wcard #bImp{width:auto;padding-inline:10px 12px;gap:6px;font-weight:600}
+.wmain{flex:1;min-height:0;display:flex}
+.wmain>#wbody{flex:1;min-width:0}
+.pcol{width:var(--cw);flex:none;overflow:auto;border-inline-start:1px solid var(--line);scrollbar-width:none}.pcol::-webkit-scrollbar{display:none}
+/* portrait: no room for three columns — the Navigator folds to its title row above the big card and opens over it */
+@media (orientation:portrait){#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));inset-inline-start:calc(var(--m) + var(--sal))}#cNav:not(.min){box-shadow:0 12px 40px rgba(0,0,0,.25)}}
+/* file info and version: plain text on the background, under the cards */
+.s-bs,.s-be{bottom:calc(var(--sab) + 9px)}
+.s-bs .s-info,.s-be .s-info{background:none;padding:0 4px;flex-direction:row}
+.s-bs{max-width:var(--cw)}
+/* the text keeps its own width; nothing covers it */
+.wpad{padding:16px 24px 48px;min-height:100%}
+.wcol{max-width:680px;margin-inline:auto}
 .whead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .whead h2{margin:0;font-size:var(--fh);font-weight:600;unicode-bidi:plaintext;flex:1;min-width:0}
 .whead .small{flex:none}
@@ -44,7 +63,6 @@ mark.a{background:var(--ai);box-shadow:inset 0 -2px var(--aiu)}mark.h{background
 .two p{margin:0 0 12px;font-size:var(--f);line-height:1.9;unicode-bidi:plaintext}
 /* ---- Navigator ---- */
 #cNav,#cProps{width:var(--cw)}
-.stl{max-height:min(52vh,520px);overflow:auto;scrollbar-width:none}.stl::-webkit-scrollbar{display:none}
 .exl{max-height:min(26vh,220px);overflow:auto;scrollbar-width:none}.exl::-webkit-scrollbar{display:none}
 .s-li .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line2)}
 .s-li .sc{font-size:var(--fs);font-variant-numeric:tabular-nums;color:var(--ink3);min-width:22px;text-align:center}
@@ -149,3 +167,10 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 .bprog{height:6px;border-radius:99px;background:var(--btn);overflow:hidden}.bprog i{display:block;height:100%;background:var(--on);width:0}
 [hidden]{display:none!important}
 .cbody{display:flex;flex-direction:column}
+
+/* guidance behind an info icon (user rule 2026-12-08: no guidance paragraphs on screen) */
+.inf{width:24px;height:24px;border:0;background:none;padding:0;display:inline-grid;place-items:center;color:var(--ink3);position:relative;flex:none;vertical-align:middle}
+.inf::after{content:'';position:absolute;inset:-8px}
+.inf svg.i{width:16px;height:16px}
+.bub.txt{font-weight:400;max-width:min(320px,90vw)}
+.s-st .inf{margin-inline-start:-4px}

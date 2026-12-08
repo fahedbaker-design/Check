@@ -6,9 +6,10 @@ const G_REQ={docx:false,pptx:false,photos:0,noPdfOnly:false};
 const G_DEF=()=>({req:Object.assign({},G_REQ),released:''});
 /* fills what is missing in place (never replaces the object, so a dialog can keep a reference) */
 const gcfg=b=>{b=b||curB();if(!b)return G_DEF();const g=b.grade||(b.grade={});if(!g.req||typeof g.req!=='object')g.req={};for(const k in G_REQ)if(g.req[k]==null)g.req[k]=G_REQ[k];if(g.released==null)g.released='';return g};
-const hasReq=b=>{const q=gcfg(b).req;return !!(q.docx||q.pptx||+q.photos||q.noPdfOnly)};
+const hasReq=()=>false;
 /* what the assignment asked for and is missing in this submission */
-function complianceOf(s,b){const B=b||curB();if(B&&B.quiz)return[];const q=gcfg(B).req,miss=[],has=k=>s.files.some(f=>f.kind===k&&!f.err);
+/* 2.2.0: hand-in rules removed (Check reads Word and text PDFs alike); stored rules are kept but no longer used */
+function complianceOf(s,b){return[];const B=b||curB();if(B&&B.quiz)return[];const q=gcfg(B).req,miss=[],has=k=>s.files.some(f=>f.kind===k&&!f.err);
   if(q.docx&&!has('docx'))miss.push(t('needDocx'));if(q.pptx&&!has('pptx')&&!has('odp'))miss.push(t('needPptx'));
   const cam=s.files.filter(f=>f.tech&&f.tech.img&&(f.tech.make||f.tech.model)).length;if(+q.photos&&cam<+q.photos)miss.push(t('needPhotos')(cam,+q.photos));
   const txt=s.files.filter(f=>['html','docx','pptx','odp','txt','pdf','quiz'].includes(f.kind));if(q.noPdfOnly&&txt.length&&txt.every(f=>f.kind==='pdf'))miss.push(t('needNoPdf'));

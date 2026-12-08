@@ -2,7 +2,7 @@
 """Assemble Check 2.x index.html: Studio Core shell + unchanged engine (1.2.5) + reused 1.2.5 app blocks + new interface."""
 import re, sys, pathlib
 H = pathlib.Path(__file__).parent
-CORE = '1.9.0'
+CORE = '1.10.0'
 old = (H / 'base-1.2.5.html').read_text()
 sc = re.findall(r'<script[^>]*>([\s\S]*?)</script>', old)
 eng, app = sc[0], sc[1]
@@ -25,8 +25,10 @@ K1a = rep(K1a, "disc:'The score is an indicator to help you decide whom to revie
 K1a = rep(K1a, "zUnD:'صور فقط، أو بلا نص، أو PDF تالف، أو بالإنجليزية'", "zUnD:'بلا نص، أو PDF تالف، أو بالإنجليزية (الصور تُصحَّح في Grade)'")
 K1a = rep(K1a, "zUnD:'Images only, no text, broken PDF, or English'", "zUnD:'No text, broken PDF, or English (images are graded in Grade)'")
 K1a = rep(K1a, "zUnQ:n=>'إعطاء صفر لـ '+n+' تسليم غير مقروء (صور، بلا نص، PDF تالف، إنجليزي)؟'", "zUnQ:n=>'إعطاء صفر لـ '+n+' تسليم غير مقروء (بلا نص، PDF تالف، إنجليزي)؟'")
+K1a = rep(K1a, "released:b&&b.grade&&b.grade.released||''", "released:''")
 K1b = cut('const lvColor', '/* ---------- small ui helpers')
 BUB = cut('/* bubble', '/* ---------- import')
+BUB = rep(BUB, "closest('mark,#bub')", "closest('mark,#bub,.inf')")
 IMP = cut('/* ---------- import', '/* ---------- rendering')
 IMP = rep(IMP, "S.view='list';S.cur=null;render()", "S.view='text';S.cur=null;UI.newCo=null;render()")
 IMP = rep(IMP, "runAll();save();S.view='list';render()", "runAll();save();S.view='text';S.cur=null;render()")
