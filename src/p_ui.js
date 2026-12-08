@@ -81,7 +81,7 @@ function asgPanel(b){const{cnt}=rows(),all=S.subs.length,zeros=S.subs.filter(s=>
   return h}
 function stuPanel(s,r){const B0=curB(),G=gcfg(B0),g=gradeOf(s,r),F=gF(G),qv=qVals(G),gs=s.g||{},miss=complianceOf(s),q=s.quiz;
   const reasons=[...r.tech.map(x=>({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k,ex:''})),...r.reasons.map(x=>({pts:x.pts,off:x.off,txt:t('S')[x.k]+(x.n>1?' ×'+x.n:''),ex:x.ex.join('، ')}))].sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts));
-  let h=`<div class="s-sec"><div class="s-st"><span class="stn">${esc(fileKinds(s))}</span></div>${s.forms||q?`<div class="s-hint" dir="auto">${esc([s.forms?t('formsAcc')(s.forms,s.formsAt||''):'',q?t('quizInfo')(q.dur||'—',q.state||'—'):''].filter(Boolean).join(' · '))}</div>`:''}</div>`;
+  let h=s.forms||q?`<div class="s-sec"><div class="s-hint" dir="auto">${esc([s.forms?t('formsAcc')(s.forms,s.formsAt||''):'',q?t('quizInfo')(q.dur||'—',q.state||'—'):''].filter(Boolean).join(' · '))}</div></div>`:'';
   /* decision and mark */
   let gb='';
   if(g.img&&!gs.zero)gb+=`<div class="s-hint">${esc(g.steps[0])}</div>`;
@@ -104,7 +104,7 @@ function pairPanel(p){const nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
     <div class="s-list">${[p.a,p.b].map(id=>`<button class="s-li" data-stu="${id}"><span class="l" dir="auto">${esc(nm(id))}</span>${Studio.ic('chevron-'+(L.dir==='rtl'?'left':'right'))}</button>`).join('')}</div>`,'p-sum')}
 
 /* ---------- workspace card: the student's text, or similarity ---------- */
-function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#wTitle').innerHTML=!B0?'Check':S.view==='text'?(s0?`<span dir="auto">${esc(s0.name)}</span>${s0.sid?` <span class="sid">${esc(s0.sid)}</span>`:''}`:esc(tr('النص','Text'))):esc(tr('التشابه بين الطلاب','Similarity between students'));$('#pcol').hidden=false;
+function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#wTitle').innerHTML=!B0?'Check':S.view==='text'?(s0?`<span dir="auto">${esc(s0.name)}</span>`:esc(tr('النص','Text'))):esc(tr('التشابه بين الطلاب','Similarity between students'));$('#pcol').hidden=false;
   const isText=S.view==='text';$$('#wcard [data-act=prevSt],#wcard [data-act=nextSt]').forEach(b=>{b.hidden=!isText||!B0});
   if(!B0){w.innerHTML=emptyHtml();wireDrop();return}
   if(S.view==='sim'){w.innerHTML=`<div class="wpad"><div class="wcol">${simHtml()}</div></div>`;return}

@@ -34,7 +34,7 @@
 #wcard #bImp{width:auto;padding-inline:10px 12px;gap:6px;font-weight:600}
 .wmain{flex:1;min-height:0;display:flex}
 .wmain>#wbody{flex:1;min-width:0}
-.pcol{width:var(--cw);flex:none;overflow:auto;border-inline-start:1px solid var(--line);scrollbar-width:none}.pcol::-webkit-scrollbar{display:none}
+.pcol{width:var(--cw);flex:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;border-inline-start:1px solid var(--line);scrollbar-width:none}.pcol::-webkit-scrollbar{display:none}
 /* portrait: no room for three columns — the Navigator folds to its title row above the big card and opens over it */
 @media (orientation:portrait){#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));inset-inline-start:calc(var(--m) + var(--sal))}#cNav:not(.min){box-shadow:0 12px 40px rgba(0,0,0,.25)}}
 /* file info and version: plain text on the background, under the cards */
@@ -215,6 +215,11 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 .ivimg{flex:1;min-height:0;display:grid;place-items:center;padding:16px}
 .ivimg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:var(--sh)}
 .wmain{position:relative}
+
+/* 2.2.2: nothing in the Properties column may widen it (long file names) and no scroll bounce */
+.pcol *{min-width:0;overflow-wrap:anywhere}
+.pcol .rs li>span:last-child,.pcol .fil,.pcol .rd,.pcol .meta span{word-break:break-word}
+.s-wbody,.stl,#cNav,.pcol{overscroll-behavior:none}
 
 </style>
 </head>
@@ -987,7 +992,7 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],form
 'use strict';
 /* Check 2 — on Studio Core. The engine (analysis, readers) is unchanged from 1.2.5; the interface follows the Studio layout:
    Navigator (course → assignments → students), workspace card (text / similarity), Properties (student, pair, assignment), Toolbar. */
-const APP_VER='2.2.1';
+const APP_VER='2.2.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1292,7 +1297,7 @@ async function importFiles(files){if(!files.length)return;
     /* only the Google Forms responses sheet: give names and IDs to the current assignment */
     if(!subs.length&&subs.formsRows){if(!curB()){toast(t('formsNoB'));return}const inf=applyForms(S.subs,subs.formsRows);runAll();save();render();toast(t('formsDone')(inf.ok,inf.miss));return}
     if(dest.mode==='new'){const b={id:bid(),course:dest.course,name:dest.name,at:Date.now(),subs,quiz:!!subs.quiz};S.batches.push(b);S.b=b.id}
-    else{for(const s of subs){const o=S.subs.find(x=>(s.sid&&x.sid===s.sid)||x.name===s.name);if(o)o.files.push(...s.files);else S.subs.push(s)}}
+    else{for(const s of subs){const o=S.subs.find(x=>(s.sid&&x.sid===s.sid)||x.name===s.name);if(o){for(const f of s.files){const k=o.files.findIndex(x=>x.name===f.name);if(k>=0)o.files[k]=f;else o.files.push(f)}}else S.subs.push(s)}}
     b.set(t('analyzing'),'',1);await tick();runAll();save();S.view='text';S.cur=null;UI.newCo=null;render();toast(subs.formsInfo?t('formsDone')(subs.formsInfo.ok,subs.formsInfo.miss):t('done')(t('students')(S.subs.length)))}
   catch(e){toast(String(e&&e.message||e))}
   finally{b.close()}}
@@ -1416,11 +1421,11 @@ async function saveFile(filename,blob){
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shB'){try{await navigator.share({files:[file],title:filename})}catch(err){}}else if(b.id==='dlB')anchor();else if(b.id==='clB')m.remove()})}
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
 const fname=ext=>`Check-${((curB()&&curB().course?curB().course+'-':'')+(S.name||'results')).replace(/[\\/:*?"<>|]/g,'_').slice(0,40)}-${stamp()}.${ext}`;
-function exportZeros(){const H=UI.lang==='ar'?['الطالب','الرقم','القرار','السبب','المؤشر']:['Student','ID','Decision','Reason','Score'];const out=[H];
-  for(const s of S.subs){const r=res(s.id),g=gradeOf(s,r);if(g.zero)out.push([s.name,s.sid,0,g.steps.join(' | '),r.score??''])}
+function exportZeros(){const H=UI.lang==='ar'?['الطالب','القرار','السبب','المؤشر']:['Student','Decision','Reason','Score'];const out=[H];
+  for(const s of S.subs){const r=res(s.id),g=gradeOf(s,r);if(g.zero)out.push([s.name,0,g.steps.join(' | '),r.score??''])}
   if(out.length<2){toast(t('noneToZero'));return}saveFile(fname('zeros.csv').replace('.zeros.csv','-zeros.csv'),new Blob(['\ufeff'+out.map(r=>r.map(csvEsc).join(',')).join('\r\n')],{type:'text/csv'}))}
-function exportCsv(){const H=UI.lang==='ar'?['الترتيب','الطالب','الرقم','الملفات','الكلمات','المؤشر','المستوى','القرار','السبب','إفصاح','أبرز الأسباب','أعلى فقرة','ملاحظة المدرس']:['Rank','Student','ID','Files','Words','Score','Level','Decision','Reason','Disclosure','Main reasons','Highest paragraph','Teacher note'];
-  const{L2}=rows(),out=[H];L2.forEach(({s,r},i)=>out.push([i+1,s.name,s.sid,s.files.map(f=>f.name).join(' | '),r.words,r.score??'',t('lv')[r.level],...(g=>[g.m??'',g.steps.join(' | ')])(gradeOf(s,r)),r.disc?discTypes(r.disc)+': '+r.disc.txt.join(' | '):'',topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join(' | '),r.paras.some(p=>p.score!=null)?Math.max(...r.paras.filter(p=>p.score!=null).map(p=>p.score)):'',s.note||'']));
+function exportCsv(){const H=UI.lang==='ar'?['الترتيب','الطالب','الملفات','الكلمات','المؤشر','المستوى','القرار','السبب','إفصاح','أبرز الأسباب','أعلى فقرة','ملاحظة المدرس']:['Rank','Student','Files','Words','Score','Level','Decision','Reason','Disclosure','Main reasons','Highest paragraph','Teacher note'];
+  const{L2}=rows(),out=[H];L2.forEach(({s,r},i)=>out.push([i+1,s.name,s.files.map(f=>f.name).join(' | '),r.words,r.score??'',t('lv')[r.level],...(g=>[g.m??'',g.steps.join(' | ')])(gradeOf(s,r)),r.disc?discTypes(r.disc)+': '+r.disc.txt.join(' | '):'',topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join(' | '),r.paras.some(p=>p.score!=null)?Math.max(...r.paras.filter(p=>p.score!=null).map(p=>p.score)):'',s.note||'']));
   saveFile(fname('csv'),new Blob(['﻿'+out.map(r=>r.map(csvEsc).join(',')).join('\r\n')],{type:'text/csv'}))}
 function openExport(){if(!S.subs.length){toast(t('nothing'));return}
   const m=modal(`<div class="mh"><h2>${esc(t('expH'))}</h2><button class="ib" id="xX"${T(t('close'),'')}>${ic('close')}</button></div>
@@ -1486,7 +1491,7 @@ async function exportPdf(o){const b=busy(t('expPdf'));try{
   /* a page per student */
   if(o.each)for(let k=0;k<L2.length;k++){const{s,r}=L2[k];b.set(t('expPdf'),s.name,k/L2.length);await tick();D.newPage();
     g().font='600 34px '+FF;D.at(s.name,D.y+34);g().font='600 34px '+FF;D.at(`${r.score??'—'}  ${t('lv')[r.level]}`,D.y+34,{end:true,c:LVC[r.level]});D.y+=56;
-    g().font='400 20px '+FF;D.at(`${s.sid?s.sid+' · ':''}${r.words} ${t('words')} · ${s.files.map(f=>f.name).join(' · ')}`,D.y+20,{c:'#666'});D.y+=40;
+    g().font='400 20px '+FF;D.at(`${r.words} ${t('words')} · ${s.files.map(f=>f.name).join(' · ')}`,D.y+20,{c:'#666'});D.y+=40;
     const rs=[...r.tech.filter(x=>x.pts||['plain','norec','pdfsrc','broken','lang','hzoff'].includes(x.k)).map(x=>({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k})),...r.reasons.map(x=>({pts:x.pts,txt:t('S')[x.k]+(x.ex.length?': '+x.ex.slice(0,3).join('، '):'')}))].sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts)).slice(0,8);
     for(const x of rs)D.para(`${x.pts>0?'+':''}${Math.round(x.pts)}  ${x.txt}`,{size:20,c:x.pts>0?'#a3271c':x.pts<0?'#24703b':'#555'});
     if(s.note){D.gap(6);D.para((UI.lang==='ar'?'ملاحظة: ':'Note: ')+s.note,{size:20,bold:true})}
@@ -1583,7 +1588,7 @@ function asgPanel(b){const{cnt}=rows(),all=S.subs.length,zeros=S.subs.filter(s=>
   return h}
 function stuPanel(s,r){const B0=curB(),G=gcfg(B0),g=gradeOf(s,r),F=gF(G),qv=qVals(G),gs=s.g||{},miss=complianceOf(s),q=s.quiz;
   const reasons=[...r.tech.map(x=>({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k,ex:''})),...r.reasons.map(x=>({pts:x.pts,off:x.off,txt:t('S')[x.k]+(x.n>1?' ×'+x.n:''),ex:x.ex.join('، ')}))].sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts));
-  let h=`<div class="s-sec"><div class="s-st"><span class="stn">${esc(fileKinds(s))}</span></div>${s.forms||q?`<div class="s-hint" dir="auto">${esc([s.forms?t('formsAcc')(s.forms,s.formsAt||''):'',q?t('quizInfo')(q.dur||'—',q.state||'—'):''].filter(Boolean).join(' · '))}</div>`:''}</div>`;
+  let h=s.forms||q?`<div class="s-sec"><div class="s-hint" dir="auto">${esc([s.forms?t('formsAcc')(s.forms,s.formsAt||''):'',q?t('quizInfo')(q.dur||'—',q.state||'—'):''].filter(Boolean).join(' · '))}</div></div>`:'';
   /* decision and mark */
   let gb='';
   if(g.img&&!gs.zero)gb+=`<div class="s-hint">${esc(g.steps[0])}</div>`;
@@ -1606,7 +1611,7 @@ function pairPanel(p){const nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
     <div class="s-list">${[p.a,p.b].map(id=>`<button class="s-li" data-stu="${id}"><span class="l" dir="auto">${esc(nm(id))}</span>${Studio.ic('chevron-'+(L.dir==='rtl'?'left':'right'))}</button>`).join('')}</div>`,'p-sum')}
 
 /* ---------- workspace card: the student's text, or similarity ---------- */
-function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#wTitle').innerHTML=!B0?'Check':S.view==='text'?(s0?`<span dir="auto">${esc(s0.name)}</span>${s0.sid?` <span class="sid">${esc(s0.sid)}</span>`:''}`:esc(tr('النص','Text'))):esc(tr('التشابه بين الطلاب','Similarity between students'));$('#pcol').hidden=false;
+function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#wTitle').innerHTML=!B0?'Check':S.view==='text'?(s0?`<span dir="auto">${esc(s0.name)}</span>`:esc(tr('النص','Text'))):esc(tr('التشابه بين الطلاب','Similarity between students'));$('#pcol').hidden=false;
   const isText=S.view==='text';$$('#wcard [data-act=prevSt],#wcard [data-act=nextSt]').forEach(b=>{b.hidden=!isText||!B0});
   if(!B0){w.innerHTML=emptyHtml();wireDrop();return}
   if(S.view==='sim'){w.innerHTML=`<div class="wpad"><div class="wcol">${simHtml()}</div></div>`;return}

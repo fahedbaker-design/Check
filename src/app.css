@@ -19,7 +19,7 @@
 #wcard #bImp{width:auto;padding-inline:10px 12px;gap:6px;font-weight:600}
 .wmain{flex:1;min-height:0;display:flex}
 .wmain>#wbody{flex:1;min-width:0}
-.pcol{width:var(--cw);flex:none;overflow:auto;border-inline-start:1px solid var(--line);scrollbar-width:none}.pcol::-webkit-scrollbar{display:none}
+.pcol{width:var(--cw);flex:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;border-inline-start:1px solid var(--line);scrollbar-width:none}.pcol::-webkit-scrollbar{display:none}
 /* portrait: no room for three columns — the Navigator folds to its title row above the big card and opens over it */
 @media (orientation:portrait){#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));inset-inline-start:calc(var(--m) + var(--sal))}#cNav:not(.min){box-shadow:0 12px 40px rgba(0,0,0,.25)}}
 /* file info and version: plain text on the background, under the cards */
@@ -200,3 +200,8 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 .ivimg{flex:1;min-height:0;display:grid;place-items:center;padding:16px}
 .ivimg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:var(--sh)}
 .wmain{position:relative}
+
+/* 2.2.2: nothing in the Properties column may widen it (long file names) and no scroll bounce */
+.pcol *{min-width:0;overflow-wrap:anywhere}
+.pcol .rs li>span:last-child,.pcol .fil,.pcol .rd,.pcol .meta span{word-break:break-word}
+.s-wbody,.stl,#cNav,.pcol{overscroll-behavior:none}
