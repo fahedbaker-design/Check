@@ -4,12 +4,12 @@
   --ai:rgba(214,58,46,.16);--aiu:#d63a2e;--hu:rgba(47,138,74,.16);--huu:#2f8a4a;--sim:rgba(31,91,216,.14);--simu:#1f5bd8;--disc:rgba(176,120,0,.14);--discu:#8a5f00}
 :root[data-theme=dark]{--ai:rgba(239,123,111,.24);--aiu:#ef7b6f;--hu:rgba(108,197,138,.22);--huu:#6cc58a;--sim:rgba(120,165,255,.22);--simu:#8fb4ff;--disc:rgba(240,190,80,.18);--discu:#f0be50;--warn:#e0a05a}
 /* ---- workspace card ---- */
-#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));bottom:calc(var(--sab) + var(--m) + 48px + var(--m));inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:top .3s cubic-bezier(.2,.8,.2,1),bottom .3s cubic-bezier(.2,.8,.2,1)}
+#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));bottom:calc(var(--sab) + var(--m) + 28px);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:top .3s cubic-bezier(.2,.8,.2,1),bottom .3s cubic-bezier(.2,.8,.2,1)}
 .s-min #wcard{top:calc(var(--sat) + var(--m));bottom:calc(var(--sab) + var(--m))}
-#wcard>.s-top{gap:4px;padding-inline-start:max(6px,calc(var(--in-start,0px) - var(--m) - var(--sal,0px)));padding-inline-end:max(6px,calc(var(--in-end,0px) - var(--m) - var(--sar,0px)));transition:padding .25s cubic-bezier(.2,.8,.2,1)}
-/* content keeps clear of the side cards that float over the workspace */
-.wpad{padding-block:16px 96px;padding-inline-start:max(16px,calc(var(--in-start,0px) - var(--m) - var(--sal,0px) + 8px));padding-inline-end:max(16px,calc(var(--in-end,0px) - var(--m) - var(--sar,0px) + 8px));min-height:100%}
-.wcol{max-width:760px;margin-inline:auto}
+#wcard>.s-top{gap:4px}
+/* the side cards float over the workspace and never change it (user rule 2026-12-08) */
+.wpad{padding:16px 16px 48px;min-height:100%}
+.wcol{max-width:600px;margin-inline:auto}
 .whead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .whead h2{margin:0;font-size:var(--fh);font-weight:600;unicode-bidi:plaintext;flex:1;min-width:0}
 .whead .small{flex:none}
@@ -99,15 +99,15 @@ mark.a{background:var(--ai);box-shadow:inset 0 -2px var(--aiu)}mark.h{background
 .total.ok{background:color-mix(in srgb,var(--good) 16%,var(--card))}.total.zero{background:color-mix(in srgb,var(--bad) 14%,var(--card))}
 .total b{font-size:var(--fl);font-weight:700;white-space:nowrap;direction:ltr}.total .den{font-size:var(--f);font-weight:400;color:var(--ink2)}
 textarea.note{min-height:72px}
-/* toolbar: highlight switches with their colour */
+/* highlight switches (Properties, «المؤشر») */
 .s-btn .sw{width:12px;height:12px;border-radius:3px;flex:none}
-#cTools .s-btn.w{width:auto;padding-inline:10px;background:transparent;color:var(--ink)}
-#cTools .s-btn.w.off{color:var(--ink3)}#cTools .s-btn.w.off .sw{opacity:.3}
+.legs{display:flex;gap:8px}.legs .s-btn.w{flex:1;justify-content:center;gap:8px}
+.legs .s-btn.w.off{color:var(--ink3);background:transparent;box-shadow:inset 0 0 0 1px var(--line2)}.legs .s-btn.w.off .sw{opacity:.3}
+/* one row per level: [picker ▾] [+] (user rule 2026-12-08) */
+.prow{display:flex;gap:8px;align-items:center}.prow .s-sel{flex:1;min-width:0}
 /* bubble that explains a highlighted word */
 .bub{position:fixed;z-index:95;max-width:min(300px,90vw);background:var(--on);color:var(--onink);border-radius:var(--rb);padding:8px 12px;font-size:var(--fs);font-weight:600;line-height:1.5;box-shadow:var(--sh)}
 .bub b{display:block;font-size:var(--f);font-weight:400}
-/* narrow screens: the info lines and the version sit above the toolbar */
-@media (max-width:1000px){.s-bs,.s-be{bottom:calc(var(--sab) + 2 * var(--m) + 48px)}}
 @media (max-width:760px){.two{grid-template-columns:1fr}}
 /* ---- dialogs (older Check layout, drawn with the core look) ---- */
 .modal{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.28);display:grid;place-items:center;padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px)}

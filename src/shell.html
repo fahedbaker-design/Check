@@ -18,10 +18,10 @@
 </head>
 <body>
 <div class="s-app" id="app">
-  <!-- workspace: one card the width of the screen; tabs Text / Similarity -->
+  <!-- workspace: one card the width of the screen: the open student's text, or similarity; the side cards float over it and never change it -->
   <div class="s-stage" id="stage">
     <div class="s-wcard" id="wcard">
-      <div class="s-top"><div class="s-tabs" id="tabs"><button data-v="text" data-t="tText"></button><button data-v="sim" data-t="tSim"></button></div><span class="sp"></span>
+      <div class="s-top"><span class="s-title" id="wTitle"></span><span class="sp"></span>
         <button class="s-btn" data-act="prevSt" data-ic="chevron-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="chevron-down" data-tk="nextSt"></button><button class="s-btn" data-s="hideui"></button></div>
       <div class="s-wbody" id="wbody"></div>
     </div>
@@ -43,14 +43,6 @@
     </div>
   </div>
 
-  <!-- Toolbar (bottom): import, export, highlight switches -->
-  <div class="s-float s-bc" id="fTools"><div class="s-card h" id="cTools">
-    <button class="s-btn" data-act="import" data-ic="download" data-tk="import"></button>
-    <button class="s-btn" data-act="export" data-ic="upload" data-tk="export"></button>
-    <span class="s-vsep"></span>
-    <button class="s-btn w" id="legA" data-act="legA" data-tk="legA"><i class="sw" style="background:var(--aiu)"></i><span data-t="legAw"></span></button>
-    <button class="s-btn w" id="legH" data-act="legH" data-tk="legH"><i class="sw" style="background:var(--huu)"></i><span data-t="legHw"></span></button>
-  </div></div>
   <div class="s-float s-bs"><div class="s-info" id="s-info"></div></div>
   <div class="s-float s-be"><div class="s-info" id="s-ver"></div></div>
 

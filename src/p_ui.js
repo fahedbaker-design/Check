@@ -5,8 +5,10 @@ const STR={
   menu:['القائمة','Menu'],menuD:['الإعدادات، المظهر، اللغة، ملاحظات التعديل، الاختصارات','Settings, appearance, language, notes for changes, shortcuts'],
   tText:['النص','Text'],tSim:['التشابه','Similarity'],
   prevSt:['الطالب السابق','Previous student'],prevStD:['↑','↑'],nextSt:['الطالب التالي','Next student'],nextStD:['↓','↓'],
-  import:['استيراد','Import'],importD:['ملف ZIP من المودل (تنزيل جميع التسليمات) أو ملفات منفردة','A Moodle ZIP (Download all submissions) or single files'],
-  export:['تصدير','Export'],exportD:['ورقة تقييم المودل، قائمة الأصفار، CSV، تقرير PDF','Moodle worksheet, zeros list, CSV, PDF report'],
+  addCo:['مساق جديد','New course'],addCoD:['اسم المساق، ثم ملفات أول تكليف فيه','The course name, then the files of its first assignment'],
+  import:['تكليف جديد (استيراد)','New assignment (import)'],importD:['ملف ZIP من المودل (تنزيل جميع التسليمات) أو ملفات منفردة؛ تختار بعدها تكليفًا جديدًا أو الإضافة للحالي','A Moodle ZIP (Download all submissions) or single files; then a new assignment or add to the current one'],
+  asgPick:['التكليف','Assignment'],asgPickD:['اختر تكليفًا من هذا المساق','Choose an assignment of this course'],
+  export:['تصدير التكليف','Export the assignment'],exportD:['ورقة تقييم المودل، قائمة الأصفار، CSV، تقرير PDF','Moodle worksheet, zeros list, CSV, PDF report'],
   legA:['المؤشرات الآلية','Machine signs'],legAD:['إظهار أو إخفاء التلوين الأحمر في النص','Show or hide the red highlights in the text'],legAw:['آلي','Machine'],
   legH:['المؤشرات البشرية','Human signs'],legHD:['إظهار أو إخفاء التلوين الأخضر في النص','Show or hide the green highlights in the text'],legHw:['بشري','Human'],
   asgSet:['إعدادات التكليف','Assignment settings'],asgSetD:['الاسم والمساق، شروط التسليم، التصحيح والخصومات','Name and course, hand-in rules, marking and deductions'],
@@ -34,14 +36,16 @@ const curSt=()=>S.subs.find(x=>x.id===S.cur)||null;
 /* ---------- Navigator: course → assignments → students ---------- */
 const coOf=b=>b?(b.course||''):'';
 function stListHtml(L2){return L2.map(({s,r})=>{const g=gradeOf(s,r);return `<button class="s-li${s.id===S.cur&&S.view==='text'?' on':''}" data-stu="${s.id}"><i class="dot" style="background:${lvColor(r.level)}"></i><span class="l" dir="auto">${esc(s.name)}</span>${r.disc?`<i class="ds" title="${esc(t('fDisc'))}"></i>`:''}<span class="sc">${r.score??'—'}</span><span class="mk${g.zero?' z':g.m==null?' e':''}">${g.img?Studio.ic('image'):g.m==null?'—':fmt(g.m)}</span></button>`}).join('')||`<div class="s-hint" style="padding-inline:8px">${esc(tr('لا أحد في هذه القائمة','Nobody in this list'))}</div>`}
+const coRow=label=>`<div class="prow"><button class="s-sel" id="coBtn"${S.batches.length?'':' disabled'}><span class="v" dir="auto">${esc(label)}</span>${Studio.ic('chevron-down')}</button>${B('plus','addCo','addCo')}</div>`;
 function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?keep.scrollTop:0,focusQ=document.activeElement&&document.activeElement.id==='q';
-  if(!S.batches.length){nb.innerHTML=SEC(tr('المساق','Course'),'',`<button class="s-sel" id="coBtn"><span class="v">${esc(tr('لا مساقات بعد','No courses yet'))}</span>${Studio.ic('chevron-down')}</button><div class="s-hint">${esc(tr('استورد ملف ZIP من المودل من شريط الأدوات.','Import a Moodle ZIP from the toolbar.'))}</div>`);Studio.icons(nb);Studio.apply(nb);return}
-  const co=coOf(B0);
-  let h=SEC(tr('المساق','Course'),'',`<button class="s-sel" id="coBtn"><span class="v" dir="auto">${esc(co||t('noCourse'))}</span>${Studio.ic('chevron-down')}</button>`);
-  const bs=S.batches.filter(b=>coOf(b)===co),p=prog(),mk=B0&&B0.mk?`${B0.mk.cname||''} · ${B0.mk.colname||''}`:'',sent=B0&&B0.mkSent?new Date(B0.mkSent.at):null;
-  h+=SEC(tr('التكليفات','Assignments'),B('sliders-horizontal','asgSet','asgSet'),
-    `<div class="s-list exl">${bs.map(b=>`<button class="s-li${b.id===S.b?' on':''}" data-b="${b.id}"><span class="l" dir="auto">${esc(b.name)}</span><span class="n">${b.id===S.b?p.done+'/'+p.all:t('students')(b.subs.length)}</span></button>`).join('')}</div>
+  if(!S.batches.length){nb.innerHTML=SEC(tr('المساق','Course'),'',coRow(tr('لا مساقات بعد','No courses yet'))+`<div class="s-hint">${esc(tr('أضف مساقًا بزر +، أو استورد ملف ZIP من المودل من بطاقة العمل.','Add a course with +, or import a Moodle ZIP from the workspace card.'))}</div>`);Studio.icons(nb);Studio.apply(nb);return}
+  const co=coOf(B0),p=prog(),mk=B0&&B0.mk?`${B0.mk.cname||''} · ${B0.mk.colname||''}`:'',sent=B0&&B0.mkSent?new Date(B0.mkSent.at):null;
+  let h=SEC(tr('المساق','Course'),'',coRow(co||t('noCourse')));
+  /* one row per level: [assignment ▾] [+ = import]; its settings and export in the section title */
+  h+=SEC(tr('التكليف','Assignment'),B('sliders-horizontal','asgSet','asgSet')+B('upload','export','export'),
+    `<div class="prow"><button class="s-sel" id="asgBtn"><span class="v" dir="auto">${esc(B0?B0.name:'')}</span><span class="s-hint" style="margin:0">${p.done}/${p.all}</span>${Studio.ic('chevron-down')}</button>${B('plus','import','import')}</div>
      <div class="prog"><i style="width:${p.pc}%"></i></div>
+     <div class="s-list"><button class="s-li${S.view==='sim'||S.view==='pair'?' on':''}" data-act="simView"><span class="l">${esc(tr('التشابه بين الطلاب','Similarity between students'))}</span><span class="n">${SIM.pairs.length}</span></button></div>
      <div class="mkrow"><span class="s-hint">${esc(mk?'Marks: '+mk:tr('غير مرتبط بعمود في Marks','Not linked to a Marks column'))}${sent?esc(tr(' · أُرسل ',' · sent ')+sent.toLocaleDateString('en-GB')+(B0.mkSent.n?` (${B0.mkSent.n})`:'')):''}${B0&&B0.mkPend?esc(tr(' · بانتظار الإنترنت',' · waiting to go online')):''}</span>${B('send','toMarks','marks','',' id="bMarks"')}</div>`,'n-asg');
   const{L2,cnt}=rows();
   h+=SEC(tr('الطلاب','Students')+' · '+(L2.length!==S.subs.length?L2.length+'/':'')+S.subs.length,B('arrow-down-wide-narrow','sortBy','sort')+B('filter','filterBy','filter',UI.filter!=='all'?'on':''),
@@ -51,8 +55,8 @@ function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?
   nb.innerHTML=h;Studio.icons(nb);Studio.apply(nb);updMarksBtn();
   const st=$('.stl',nb);if(st){st.scrollTop=sy;const on=$('.s-li.on',st);if(on&&!keep)on.scrollIntoView({block:'nearest'})}
   if(focusQ){const q=$('#q');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}}
-function pickCourse(btn){const cs=[...new Set(S.batches.map(coOf))],items=cs.map(c=>({v:c,t:c||t('noCourse')}));items.push({v:'__new',t:'+ '+tr('مساق جديد','New course')});
-  Studio.select(btn,items,coOf(curB()),v=>{if(v==='__new'){newCourse();return}const b=S.batches.find(x=>coOf(x)===v);if(b)openBatch(b.id)})}
+function pickCourse(btn){const cs=[...new Set(S.batches.map(coOf))];Studio.select(btn,cs.map(c=>({v:c,t:c||t('noCourse')})),coOf(curB()),v=>{const b=S.batches.find(x=>coOf(x)===v);if(b)openBatch(b.id)})}
+function pickAsg(btn){const co=coOf(curB());Studio.select(btn,S.batches.filter(b=>coOf(b)===co).map(b=>({v:b.id,t:b.name+' · '+t('students')(b.subs.length)})),S.b,v=>openBatch(v))}
 function newCourse(){const m=modal(`<h2>${esc(tr('مساق جديد','New course'))}</h2><label>${esc(tr('اسم المساق','Course name'))}<input type="text" id="ncName" placeholder="EARC 2214"></label><div class="small">${esc(tr('ثم اختر ملفات أول تكليف فيه.','Then choose the files of its first assignment.'))}</div><div class="row"><button class="btn" id="ncNo">${esc(t('cancel'))}</button><span class="sp"></span><button class="btn dark" id="ncOk">${esc(t('cont'))}</button></div>`);
   setTimeout(()=>{const i=$('#ncName',m);if(i)i.focus()},60);
   m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ncNo')m.remove();
@@ -95,7 +99,8 @@ function stuPanel(s,r){const B0=curB(),G=gcfg(B0),g=gradeOf(s,r),F=gF(G),qv=qVal
   h+=SEC(tr('القرار والدرجة','Decision and mark'),'',gb,'c-grade');
   if(r.disc)h+=SEC(t('fDisc')+' · '+discTypes(r.disc),'',`<div class="dcard">${r.disc.txt.map(x=>`<span dir="auto">«${esc(x.length>220?x.slice(0,217)+'…':x)}»</span>`).join('')}<span class="small">${esc(t('discNote'))}</span></div>`,'c-disc');
   h+=SEC(t('cScore'),'',`<div class="big"><b>${r.score==null?'—':r.score}</b>${lvChip(r)}</div><div class="bar"><i style="width:${r.score||0}%;background:${lvColor(r.level)}"></i></div>
-    <div class="s-hint">${r.words} ${esc(t('words'))} · ${esc(t('textScore'))} ${r.textScore??'—'} · ${esc(t('techScore'))} ${(r.tech.reduce((a,x)=>a+x.pts,0)>0?'+':'')+r.tech.reduce((a,x)=>a+x.pts,0)}</div>`,'c-score');
+    <div class="s-hint">${r.words} ${esc(t('words'))} · ${esc(t('textScore'))} ${r.textScore??'—'} · ${esc(t('techScore'))} ${(r.tech.reduce((a,x)=>a+x.pts,0)>0?'+':'')+r.tech.reduce((a,x)=>a+x.pts,0)}</div>
+    <div class="legs"><button class="s-btn w${UI.showA?'':' off'}" id="legA" data-act="legA" data-tk="legA"><i class="sw" style="background:var(--aiu)"></i><span>${esc(Studio.t('legAw'))}</span></button><button class="s-btn w${UI.showH?'':' off'}" id="legH" data-act="legH" data-tk="legH"><i class="sw" style="background:var(--huu)"></i><span>${esc(Studio.t('legHw'))}</span></button></div>`,'c-score');
   h+=SEC(t('why'),'',reasons.length?`<ul class="rs">${reasons.map(x=>`<li><span class="pt ${x.pts>0?'p':x.pts<0?'m':'z'}">${x.pts>0?'+':''}${Math.round(x.pts)}</span><span dir="auto">${esc(x.txt)}${x.off?`<span class="ex">${esc(t('hzOffR'))}</span>`:''}${x.ex?`<span class="ex">${esc(x.ex)}</span>`:''}</span></li>`).join('')}</ul>`:`<div class="s-hint">—</div>`,'c-why');
   h+=SEC(t('filesH'),'',s.files.map(f=>{const pb=fileProblem(f);return`<div class="fil"><b dir="auto">${esc(f.name)}</b><span class="small">${kindName(f.kind)}${f.words?' · '+f.words+' '+esc(t('words')):''}</span>${pb?`<div class="bad">${esc(pb)}</div>`:''}${f.kind==='docx'||f.kind==='pdf'?readingOf(f,s):f.kind==='pptx'||f.kind==='odp'?pptReading(f,s):f.tech&&f.tech.img?imgReading(f,s):''}${f.brokenParas&&f.brokenParas.length?`<div class="small" dir="auto">${esc(f.brokenParas.join(' … ').slice(0,180))}…</div>`:''}${techRows(f)}</div>`}).join(''),'c-files');
   h+=SEC(t('noteH'),'',`<textarea class="s-text note" id="note" dir="auto" placeholder="${esc(t('notePh'))}">${esc(s.note||'')}</textarea><div class="s-hint">${esc(tr('تذهب إلى خانة التعليقات في ورقة تقييم المودل.','Goes into the feedback column of the Moodle worksheet.'))}</div>`,'c-note');
@@ -106,12 +111,11 @@ function pairPanel(p){const nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
     <div class="s-hint">${esc(t('simNote'))}</div>`,'p-sum')}
 
 /* ---------- workspace card: the student's text, or similarity ---------- */
-function renderWork(){const w=$('#wbody'),B0=curB();$$('#tabs>button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='sim')===(S.view==='sim'||S.view==='pair')));
-  $$('#tabs>button').forEach(b=>b.disabled=!B0);
+function renderWork(){const w=$('#wbody'),B0=curB();$('#wTitle').textContent=!B0?'':S.view==='text'?tr('النص','Text'):tr('التشابه','Similarity');
   const isText=S.view==='text';$$('#wcard [data-act=prevSt],#wcard [data-act=nextSt]').forEach(b=>{b.hidden=!isText||!B0});
   if(!B0){w.innerHTML=emptyHtml();wireDrop();return}
   if(S.view==='sim'){w.innerHTML=`<div class="wpad"><div class="wcol">${simHtml()}</div></div>`;return}
-  if(S.view==='pair'){w.innerHTML=`<div class="wpad">${pairHtml()}</div>`;return}
+  if(S.view==='pair'){w.innerHTML=`<div class="wpad"><div class="wcol">${pairHtml()}</div></div>`;return}
   const s=curSt();if(!s){w.innerHTML=`<div class="wpad wempty"><div class="s-hint">${esc(tr('اختر طالبًا من لوحة التنقل.','Choose a student in the Navigator.'))}</div></div>`;return}
   const r=res(s.id);let pi=0;
   w.innerHTML=`<div class="wpad"><div class="wcol"><div class="whead"><h2>${esc(s.name)}</h2><span class="small">${r.words} ${esc(t('words'))}</span></div>
@@ -125,17 +129,16 @@ function wireDrop(){const d=$('#drop');if(!d)return;['dragenter','dragover'].for
   d.addEventListener('drop',e=>importFiles([...(e.dataTransfer.files||[])]))}
 function simHtml(){const P=SIM.pairs,nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
   return `<div class="whead"><h2>${esc(t('simH'))}</h2><span class="small">${P.length}</span></div><div class="s-hint">${esc(t('simNote'))}</div><div class="pairs">${P.length?P.map((p,i)=>`<button class="pairr${S.pair===i?' on':''}" data-pair="${i}"><span class="nms"><span>${esc(nm(p.a))}</span><span>${esc(nm(p.b))}</span><span class="small">${esc(t('simShared')(p.k))}</span></span><span class="sc"><b>${Math.round(p.c*100)}%</b><span class="bar"><i style="width:${Math.round(p.c*100)}%;background:${p.c>=.35?'var(--bad)':p.c>=.15?'var(--warn)':'var(--line2)'}"></i></span></span></button>`).join(''):`<div class="s-hint">${esc(t('simNone'))}</div>`}</div>`}
-function pairHtml(){const p=SIM.pairs[S.pair];if(!p){S.view='sim';return `<div class="wcol">${simHtml()}</div>`}const A=S.subs.find(x=>x.id===p.a),Bb=S.subs.find(x=>x.id===p.b);if(!A||!Bb){S.view='sim';return `<div class="wcol">${simHtml()}</div>`}const shA=shingles(A),shB=shingles(Bb);
+function pairHtml(){const p=SIM.pairs[S.pair];if(!p){S.view='sim';return simHtml()}const A=S.subs.find(x=>x.id===p.a),Bb=S.subs.find(x=>x.id===p.b);if(!A||!Bb){S.view='sim';return simHtml()}const shA=shingles(A),shB=shingles(Bb);
   const side=(s,other)=>`<div><h3>${esc(s.name)}</h3>${s.files.flatMap(f=>f.paras||[]).map(x=>`<p dir="auto">${marks(x,sharedSpans(x,other))}</p>`).join('')}</div>`;
   return `<div class="whead"><button class="s-btn" data-act="simBack" data-ic="${L.dir==='rtl'?'chevron-right':'chevron-left'}"${T(t('back'),'')}>${Studio.ic(L.dir==='rtl'?'chevron-right':'chevron-left')}</button><h2>${Math.round(p.c*100)}% · ${esc(t('simShared')(p.k))}</h2></div><div class="two">${side(A,shB)}${side(Bb,shA)}</div>`}
 
 /* ---------- toolbar, info, everything ---------- */
-function renderBar(){const a=$('#legA'),h=$('#legH');a.classList.toggle('off',!UI.showA);h.classList.toggle('off',!UI.showH);const has=!!curB();$$('#cTools [data-act=export],#legA,#legH').forEach(b=>b.disabled=!has)}
 function updInfo(){const L2=[];if(S.subs.length){const z=S.subs.filter(s=>s.g&&s.g.zero).length,p=prog();L2.push(t('students')(S.subs.length));if(z)L2.push(tr(z+' صفرًا',z+' zeros').replace(/^1 صفرًا/,'صفر واحد'));L2.push(tr(`بقرار ${p.done}/${p.all}`,`decided ${p.done}/${p.all}`));L2.push(SET.keep?t('saved'):t('notSaved'))}Studio.info(L2.length?[L2.join(' · ')]:[])}
 function renderAll(){hideTip();const b=$('#bub');if(b)b.remove();if(!curB()&&S.batches[0]){S.b=S.batches[0].id;runAll()}
   if(!curB()){S.view='text';S.cur=null}
   if(S.view==='text'&&!curSt()&&S.subs.length){const{L2}=rows();if(L2[0])S.cur=L2[0].s.id}
-  renderNav();renderPanel();renderWork();renderBar();updInfo()}
+  renderNav();renderPanel();renderWork();updInfo()}
 const render=renderAll;
 function openStudent(id){S.cur=id;S.view='text';S.pair=null;renderAll();const w=$('#wbody');if(w)w.scrollTop=0}
 function step(d){const{L2}=rows(),i=L2.findIndex(x=>x.s.id===S.cur),n=L2[clamp(i+d,0,L2.length-1)];if(n&&n.s.id!==S.cur){openStudent(n.s.id);const on=$('#stl .s-li.on');if(on)on.scrollIntoView({block:'nearest'})}}
@@ -246,8 +249,9 @@ function showKeys(){const K=[['↑ ↓',tr('الطالب السابق / التا
 document.addEventListener('click',e=>{
   const m=e.target.closest('mark');if(m&&m.closest('#wbody')){showBub(m);return}
   if(e.target.closest('.modal,.s-pop,.s-veil'))return;
-  const el=e.target.closest('[data-act],[data-stu],[data-filter],[data-pair],[data-b],[data-q],#coBtn');if(!el||el.disabled)return;const d=el.dataset;
+  const el=e.target.closest('[data-act],[data-stu],[data-filter],[data-pair],[data-b],[data-q],#coBtn,#asgBtn');if(!el||el.disabled)return;const d=el.dataset;
   if(el.id==='coBtn'){pickCourse(el);return}
+  if(el.id==='asgBtn'){pickAsg(el);return}
   if(d.b){openBatch(d.b);return}
   if(d.stu){openStudent(d.stu);return}
   if(d.q!=null){setQuick(+d.q);return}
@@ -255,15 +259,16 @@ document.addEventListener('click',e=>{
   if(d.pair!=null){S.pair=+d.pair;S.view='pair';renderAll();const w=$('#wbody');if(w)w.scrollTop=0;return}
   switch(d.act){case'import':UI.newCo=null;$('#fIn').click();break;case'sample':sample();break;case'menu':openMenu(el);break;
     case'export':openExport();break;case'asgSet':openAsg();break;case'marks':sendMarks();break;case'sort':pickSort(el);break;case'filter':pickFilter(el);break;
-    case'legA':UI.showA=!UI.showA;uiSave();renderBar();{const x=$('#txt');if(x)x.classList.toggle('hideA',!UI.showA)}break;
-    case'legH':UI.showH=!UI.showH;uiSave();renderBar();{const x=$('#txt');if(x)x.classList.toggle('hideH',!UI.showH)}break;
+    case'legA':UI.showA=!UI.showA;uiSave();el.classList.toggle('off',!UI.showA);{const x=$('#txt');if(x)x.classList.toggle('hideA',!UI.showA)}break;
+    case'legH':UI.showH=!UI.showH;uiSave();el.classList.toggle('off',!UI.showH);{const x=$('#txt');if(x)x.classList.toggle('hideH',!UI.showH)}break;
+    case'addCo':newCourse();break;
+    case'simView':if(S.view==='sim'){S.view='text';S.pair=null}else{S.view='sim';S.pair=null}renderAll();{const w=$('#wbody');if(w)w.scrollTop=0}break;
     case'zHigh':massZero('ai');break;case'zUn':massZero('unread');break;case'zComply':massZero('comply');break;
     case'gZero':setZero(true);break;case'gClear':setZero(false);break;case'prevSt':step(-1);break;case'nextSt':step(1);break;case'simBack':S.view='sim';renderAll();break}});
 document.addEventListener('change',e=>{const x=e.target;
   if(x.id==='keepQ'){SET.keep=x.checked;setSave();if(SET.keep)save();else wipe();updInfo();return}
   if(x.dataset&&x.dataset.ck!=null&&x.closest('#panel')){toggleItem(+x.dataset.ck,x.checked);return}
-  if(x.id==='tabs'||x.closest&&x.closest('#tabs')){}});
-$('#tabs').addEventListener('change',e=>{const v=e.detail&&e.detail.value;if(!curB())return;S.view=v==='sim'?'sim':'text';if(S.view==='text')S.pair=null;renderAll();const w=$('#wbody');if(w)w.scrollTop=0});
+});
 document.addEventListener('input',e=>{if(e.target.id==='q'){UI.q=e.target.value;const{L2}=rows();const st=$('#stl');if(st)st.innerHTML=stListHtml(L2);const n=$('[data-sec=n-st] .s-st>.n');if(n)n.textContent=tr('الطلاب','Students')+' · '+(L2.length!==S.subs.length?L2.length+'/':'')+S.subs.length}});
 document.addEventListener('keydown',e=>{const tg=e.target;
   if(e.key==='Escape'){if($('.modal')){const md=[...$$('.modal')].pop();if(!md.dataset.busy){if(md.querySelector('#gX'))md.querySelector('#gX').click();else if(md.querySelector('#sX'))md.querySelector('#sX').click();else md.remove()}return}if(tg.id==='q'){tg.blur();return}if(S.view==='pair'){S.view='sim';renderAll()}return}
@@ -288,7 +293,6 @@ let started=false;
     onLang:l=>{UI.lang=l;L=TX[l]||TX.ar;if(started)renderAll()}});
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
-  Studio.watchInsets($('#wcard'));
 })();
 (async()=>{db=await idbOpen();await load();if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
   if(/[?&]sample\b/.test(location.search)&&!S.batches.length)sample();else renderAll();setTimeout(retryPending,4000)})();
