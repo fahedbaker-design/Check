@@ -40,8 +40,7 @@ function gradeOf(s,r){r=r||res(s.id);const g=s.g||{},G=gcfg();
   if(!num(g.q)||g.q<0||g.q>4)return{m:null,steps:[]};
   const F=gF(G),qv=qVals(G),steps=[`${t('QL')[g.q]} · ${fmt(qv[g.q])}`];let m=qv[g.q];
   const ln=lenOf(r,G);if(ln){m-=ln.p;steps.push(`− ${fmt(ln.p)} · ${t(ln.k)} (${r?r.words:0} ${t('words')})`)}
-  const miss=itemsOf(s,G).filter(x=>x.miss);if(miss.length){const p=miss.length*itemPen(G);m-=p;steps.push(`− ${fmt(p)} · ${t('gMiss')}: ${miss.map(x=>x.n).join('، ')}`)}
-  if(num(G.cap)&&r&&(r.level==='rev'||r.level==='high')&&m>G.cap){m=G.cap;steps.push(`${t('gCap')} ${fmt(G.cap)}`)}
+  /* 2.2.1: the «review» cap and the instruction items were removed (user, 2026-12-08); stored values are ignored */
   m=clamp(r05(m),0,F);return{m,q:g.q,steps}}
 const isUnread=r=>r.level==='none'||r.en;
 function massZero(kind){const L2=S.subs.filter(s=>{const r=res(s.id);return kind==='ai'?r.level==='high':kind==='comply'?complianceOf(s).length>0:isUnread(r)&&!imgOnly(s)});if(!L2.length){toast(t('noneToZero'));return}

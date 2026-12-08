@@ -21,7 +21,7 @@
 /* ---- layout (Check 2.2.0, user decision 2026-12-08 21:16): two cards side by side, nothing covers anything.
    Navigator at the start, full height; one big card (text + Properties column) for the rest; both stop one line above the
    screen edge, where the file info (under the Navigator) and the version (under the big card) sit on the background. */
-:root{--cbot:calc(var(--sab) + 32px)}
+:root{--cbot:calc(var(--sab) * .5 + 26px)}
 #cNav{height:calc(100dvh - var(--sat) - var(--m) - var(--cbot));max-height:none;display:flex;flex-direction:column}
 #cNav.min{height:auto}
 #navBody{flex:1;min-height:0;overflow:hidden}
@@ -38,7 +38,7 @@
 /* portrait: no room for three columns — the Navigator folds to its title row above the big card and opens over it */
 @media (orientation:portrait){#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));inset-inline-start:calc(var(--m) + var(--sal))}#cNav:not(.min){box-shadow:0 12px 40px rgba(0,0,0,.25)}}
 /* file info and version: plain text on the background, under the cards */
-.s-bs,.s-be{bottom:calc(var(--sab) + 9px)}
+.s-bs,.s-be{bottom:calc(var(--sab) * .5 + 6px)}
 .s-bs .s-info,.s-be .s-info{background:none;padding:0 4px;flex-direction:row}
 .s-bs{max-width:var(--cw)}
 /* the text keeps its own width; nothing covers it */
@@ -189,6 +189,32 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 .inf svg.i{width:16px;height:16px}
 .bub.txt{font-weight:400;max-width:min(320px,90vw)}
 .s-st .inf{margin-inline-start:-4px}
+
+/* card title: the student's name and Moodle id */
+#wTitle .sid{font-size:var(--fs);font-weight:400;color:var(--ink3);font-variant-numeric:tabular-nums}
+/* assignment settings (2.2.1): two columns, the label beside its field */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.box label.frow,.frow{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:400;color:var(--ink);font-size:var(--f)}
+.frow>span{flex:1;min-width:0}
+.frow>input{width:96px;flex:none;text-align:center!important}
+.g2>.frow:has(input[type=text]){grid-column:auto}.g2>.frow>input[type=text]{width:auto;flex:1.6;text-align:start!important}
+.wl{align-items:start}.wcol2{display:flex;flex-direction:column;gap:8px}.wsub{display:flex;flex-direction:column;gap:8px;padding-inline-start:26px}
+.wsub[hidden]{display:none}
+@media (max-width:640px){.g2{grid-template-columns:1fr}}
+/* images in the text view, and the full view inside the big card */
+.gal{margin-top:24px}
+.gal .whead{align-items:center}.gal .whead b{font-size:var(--f);font-weight:600}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding-top:12px}
+.gi{position:relative;border:0;padding:0;border-radius:var(--rb);background:var(--btn);aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center;color:var(--ink)}
+.gi img{width:100%;height:100%;object-fit:cover;display:block}
+.gi .gb{position:absolute;top:6px;inset-inline-start:6px;font-size:var(--fs);font-weight:600;padding:2px 8px;border-radius:99px;background:var(--on);color:var(--onink)}
+.gi .gb.ai{background:var(--bad);color:#fff}
+.gi .gn{position:absolute;inset-inline:0;bottom:0;padding:4px 8px;font-size:var(--fs);color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#iview{position:absolute;inset:0;z-index:5;background:color-mix(in srgb,var(--card) 96%,transparent);display:flex;flex-direction:column}
+.ivtop{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line)}
+.ivimg{flex:1;min-height:0;display:grid;place-items:center;padding:16px}
+.ivimg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:var(--sh)}
+.wmain{position:relative}
 
 </style>
 </head>
@@ -961,7 +987,7 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],form
 'use strict';
 /* Check 2 — on Studio Core. The engine (analysis, readers) is unchanged from 1.2.5; the interface follows the Studio layout:
    Navigator (course → assignments → students), workspace card (text / similarity), Properties (student, pair, assignment), Toolbar. */
-const APP_VER='2.2.0';
+const APP_VER='2.2.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1223,8 +1249,7 @@ function gradeOf(s,r){r=r||res(s.id);const g=s.g||{},G=gcfg();
   if(!num(g.q)||g.q<0||g.q>4)return{m:null,steps:[]};
   const F=gF(G),qv=qVals(G),steps=[`${t('QL')[g.q]} · ${fmt(qv[g.q])}`];let m=qv[g.q];
   const ln=lenOf(r,G);if(ln){m-=ln.p;steps.push(`− ${fmt(ln.p)} · ${t(ln.k)} (${r?r.words:0} ${t('words')})`)}
-  const miss=itemsOf(s,G).filter(x=>x.miss);if(miss.length){const p=miss.length*itemPen(G);m-=p;steps.push(`− ${fmt(p)} · ${t('gMiss')}: ${miss.map(x=>x.n).join('، ')}`)}
-  if(num(G.cap)&&r&&(r.level==='rev'||r.level==='high')&&m>G.cap){m=G.cap;steps.push(`${t('gCap')} ${fmt(G.cap)}`)}
+  /* 2.2.1: the «review» cap and the instruction items were removed (user, 2026-12-08); stored values are ignored */
   m=clamp(r05(m),0,F);return{m,q:g.q,steps}}
 const isUnread=r=>r.level==='none'||r.en;
 function massZero(kind){const L2=S.subs.filter(s=>{const r=res(s.id);return kind==='ai'?r.level==='high':kind==='comply'?complianceOf(s).length>0:isUnread(r)&&!imgOnly(s)});if(!L2.length){toast(t('noneToZero'));return}
@@ -1558,17 +1583,16 @@ function asgPanel(b){const{cnt}=rows(),all=S.subs.length,zeros=S.subs.filter(s=>
   return h}
 function stuPanel(s,r){const B0=curB(),G=gcfg(B0),g=gradeOf(s,r),F=gF(G),qv=qVals(G),gs=s.g||{},miss=complianceOf(s),q=s.quiz;
   const reasons=[...r.tech.map(x=>({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k,ex:''})),...r.reasons.map(x=>({pts:x.pts,off:x.off,txt:t('S')[x.k]+(x.n>1?' ×'+x.n:''),ex:x.ex.join('، ')}))].sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts));
-  let h=`<div class="s-sec"><div class="s-st"><span class="stn" dir="auto">${esc(s.name)}</span>${lvChip(r)}</div>${s.sid||s.forms||q?`<div class="s-hint" dir="auto">${esc([s.sid,s.forms?t('formsAcc')(s.forms,s.formsAt||''):'',q?t('quizInfo')(q.dur||'—',q.state||'—'):''].filter(Boolean).join(' · '))}</div>`:''}</div>`;
+  let h=`<div class="s-sec"><div class="s-st"><span class="stn">${esc(fileKinds(s))}</span></div>${s.forms||q?`<div class="s-hint" dir="auto">${esc([s.forms?t('formsAcc')(s.forms,s.formsAt||''):'',q?t('quizInfo')(q.dur||'—',q.state||'—'):''].filter(Boolean).join(' · '))}</div>`:''}</div>`;
   /* decision and mark */
   let gb='';
   if(g.img&&!gs.zero)gb+=`<div class="s-hint">${esc(g.steps[0])}</div>`;
-  else{const its=itemsOf(s,G);
+  else{
     gb+=`<div class="qg">${t('QL').map((n,i)=>`<button data-q="${i}" class="${gs.q===i&&!gs.zero?'on':''}"${T(n+' · '+fmt(qv[i]),String(i+1))}>${fmt(qv[i])}</button>`).join('')}</div>
-     ${num(gs.q)&&!gs.zero?`<div class="qline"><b>${esc(t('QL')[gs.q])}</b></div>`:''}`+
-     (its.length?`<div class="qi">${its.map(x=>`<label><input type="checkbox" data-ck="${x.i}" ${x.miss?'checked':''}><span dir="auto">${esc(x.n)}</span><span class="s-hint">${x.set?esc(t('ckSet')):x.auto?esc(tr('تلقائي','auto')):''} −${fmt(itemPen(G))}</span></label>`).join('')}</div>`:'')}
+`}
   gb+=`<div class="total${g.zero?' zero':g.m!=null?' ok':''}"><span class="steps">${g.steps.length?g.steps.map(x=>`<span dir="auto">${esc(x)}</span>`).join(''):`<span>${esc(tr('بلا قرار بعد','No decision yet'))}</span>`}</span><b>${g.m==null?'—':fmt(g.m)}<span class="den"> / ${fmt(F)}</span></b></div>
     <div class="s-row"><button class="s-btn w" data-act="gZero"${T(t('zeroOne'),'0')} style="color:var(--bad)">${esc(t('zeroOne'))} (0)</button><button class="s-btn w" data-act="gClear"${T(t('gClear'),'⌫')}>${esc(t('gClear'))}</button></div>`;
-  h+=SEC(tr('القرار والدرجة','Decision and mark'),INF(tr('اختر مستوى الجودة (أو الأرقام 1–5)؛ يُفتح الطالب التالي تلقائيًا. بنود التعليمات: المؤشَّر = ناقص، تُحدَّد تلقائيًا من الكلمات المفتاحية واضغط للتبديل.','Choose the quality level (or keys 1–5); the next student opens by itself. Instruction items: checked = missing, set from keywords; tap to switch.')),gb,'c-grade');
+  h+=SEC(tr('القرار والدرجة','Decision and mark'),INF(tr('اختر مستوى الجودة (أو الأرقام 1–5)؛ يُفتح الطالب التالي تلقائيًا. خصم الطول يُحسب من إعدادات التكليف.','Choose the quality level (or keys 1–5); the next student opens by itself. The length deduction comes from the assignment settings.')),gb,'c-grade');
   if(r.disc)h+=SEC(t('fDisc')+' · '+discTypes(r.disc),'',`<div class="dcard">${r.disc.txt.map(x=>`<span dir="auto">«${esc(x.length>220?x.slice(0,217)+'…':x)}»</span>`).join('')}<span class="small">${esc(t('discNote'))}</span></div>`,'c-disc');
   h+=SEC(t('cScore'),INF(t('disc')),`<div class="big"><b>${r.score==null?'—':r.score}</b>${lvChip(r)}</div><div class="bar"><i style="width:${r.score||0}%;background:${lvColor(r.level)}"></i></div>
     <div class="s-hint">${r.words} ${esc(t('words'))} · ${esc(t('textScore'))} ${r.textScore??'—'} · ${esc(t('techScore'))} ${(r.tech.reduce((a,x)=>a+x.pts,0)>0?'+':'')+r.tech.reduce((a,x)=>a+x.pts,0)}</div>
@@ -1582,7 +1606,7 @@ function pairPanel(p){const nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
     <div class="s-list">${[p.a,p.b].map(id=>`<button class="s-li" data-stu="${id}"><span class="l" dir="auto">${esc(nm(id))}</span>${Studio.ic('chevron-'+(L.dir==='rtl'?'left':'right'))}</button>`).join('')}</div>`,'p-sum')}
 
 /* ---------- workspace card: the student's text, or similarity ---------- */
-function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#wTitle').textContent=!B0?'Check':S.view==='text'?(s0?s0.name:tr('النص','Text')):tr('التشابه بين الطلاب','Similarity between students');$('#pcol').hidden=false;
+function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#wTitle').innerHTML=!B0?'Check':S.view==='text'?(s0?`<span dir="auto">${esc(s0.name)}</span>${s0.sid?` <span class="sid">${esc(s0.sid)}</span>`:''}`:esc(tr('النص','Text'))):esc(tr('التشابه بين الطلاب','Similarity between students'));$('#pcol').hidden=false;
   const isText=S.view==='text';$$('#wcard [data-act=prevSt],#wcard [data-act=nextSt]').forEach(b=>{b.hidden=!isText||!B0});
   if(!B0){w.innerHTML=emptyHtml();wireDrop();return}
   if(S.view==='sim'){w.innerHTML=`<div class="wpad"><div class="wcol">${simHtml()}</div></div>`;return}
@@ -1590,7 +1614,7 @@ function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#wTitle').text
   const s=curSt();if(!s){w.innerHTML=`<div class="wpad wempty"><div class="s-hint">${esc(tr('اختر طالبًا من لوحة التنقل.','Choose a student in the Navigator.'))}</div></div>`;return}
   const r=res(s.id);let pi=0;
   w.innerHTML=`<div class="wpad"><div class="wcol"><div class="whead"><span class="small">${r.words} ${esc(t('words'))}</span></div>
-    <div class="txt ${UI.showA?'':'hideA'} ${UI.showH?'':'hideH'}" id="txt">${r.paras.map(p=>{pi++;return`<div class="para ${p.short?'short':''}"><div class="ps"${T(t('paraScore'),'')}><b>${p.score??'—'}</b><div class="bar"><i style="width:${p.score||0}%;background:${lvColor(p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low')}"></i></div></div><div class="pt" dir="auto"><span class="fn">${esc(t('para'))} ${pi}${s.files.length>1||s.quiz?' · '+esc(p.f):''}${p.lang==='en'?' · English':p.short?' · '+esc(t('short')):''}${p.hzOff?' · '+esc(t('hzP')):''}</span>${marks(p.t,p.hits)}</div></div>`}).join('')||`<div class="s-hint" style="padding:24px 0">${esc(imgOnly(s)?tr('لا نص: الملفات صور أو PDF ممسوح. صحّحه في Grade.','No text: the files are images or a scanned PDF. Grade it in Grade.'):t('noText'))}</div>`}</div></div></div>`}
+    <div class="txt ${UI.showA?'':'hideA'} ${UI.showH?'':'hideH'}" id="txt">${r.paras.map(p=>{pi++;return`<div class="para ${p.short?'short':''}"><div class="ps"${T(t('paraScore'),'')}><b>${p.score??'—'}</b><div class="bar"><i style="width:${p.score||0}%;background:${lvColor(p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low')}"></i></div></div><div class="pt" dir="auto"><span class="fn">${esc(t('para'))} ${pi}${s.files.length>1||s.quiz?' · '+esc(p.f):''}${p.lang==='en'?' · English':p.short?' · '+esc(t('short')):''}${p.hzOff?' · '+esc(t('hzP')):''}</span>${marks(p.t,p.hits)}</div></div>`}).join('')||`<div class="s-hint" style="padding:24px 0">${esc(imgOnly(s)?tr('لا نص: الملفات صور أو PDF ممسوح. صحّحه في Grade.','No text: the files are images or a scanned PDF. Grade it in Grade.'):t('noText'))}</div>`}</div>${galHtml(s)}</div></div>`;fillThumbs(w)}
 function emptyHtml(){return `<div class="wpad wempty"><div class="drop" id="drop"><div class="row" style="gap:4px"><h2>${esc(t('emptyH'))}</h2>${INF(t('emptyD')+' — '+t('tDocx')+': '+t('tDocxD')+' · '+t('tHtml')+': '+t('tHtmlD')+' · '+t('tPdf')+': '+t('tPdfD')+' · '+t('tTxt')+': '+t('tTxtD')+'. '+t('tip'))}</div>
   <div class="row"><button class="btn dark" data-act="import">${Studio.ic('download')}${esc(t('choose'))}</button><button class="btn" data-act="sample">${Studio.ic('file')}${esc(t('sample'))}</button></div>
   <label class="chk"><input type="checkbox" id="keepQ" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label></div></div>`}
@@ -1609,7 +1633,7 @@ function renderAll(){hideTip();const b=$('#bub');if(b)b.remove();if(!curB()&&S.b
   if(S.view==='text'&&!curSt()&&S.subs.length){const{L2}=rows();if(L2[0])S.cur=L2[0].s.id}
   renderNav();renderPanel();renderWork();updInfo()}
 const render=renderAll;
-function openStudent(id){S.cur=id;S.view='text';S.pair=null;renderAll();const w=$('#wbody');if(w)w.scrollTop=0}
+function openStudent(id){const v=$('#iview');if(v)v.remove();S.cur=id;S.view='text';S.pair=null;renderAll();const w=$('#wbody');if(w)w.scrollTop=0}
 function step(d){const{L2}=rows(),i=L2.findIndex(x=>x.s.id===S.cur),n=L2[clamp(i+d,0,L2.length-1)];if(n&&n.s.id!==S.cur){openStudent(n.s.id);const on=$('#stl .s-li.on');if(on)on.scrollIntoView({block:'nearest'})}}
 
 /* ---------- marking ---------- */
@@ -1617,10 +1641,6 @@ function setQuick(i){const s=curSt(),B0=curB();if(!s||!B0||imgOnly(s))return;con
   if(g.q===i)delete g.q;else g.q=i;save();renderNav();renderPanel();updInfo();remindMarks();
   if(g.q===i&&gcfg(B0).qNext!==false){const{L2}=rows(),k=L2.findIndex(x=>x.s.id===s.id),nx=L2.slice(k+1).find(x=>!imgOnly(x.s));if(nx)setTimeout(()=>{if(curSt()===s)openStudent(nx.s.id)},260)}}
 function setZero(on){const s=curSt();if(!s)return;if(on)s.g=Object.assign({},s.g,{zero:'manual',why:''});else s.g={};save();renderNav();renderPanel();updInfo();remindMarks()}
-function toggleItem(i,miss){const s=curSt();if(!s)return;const g=s.g||(s.g={}),keep=g.ck||{},tmp=Object.assign({},keep);delete tmp[i];g.ck=tmp;const au=itemsOf(s,gcfg()).find(x=>x.i===i);
-  /* store the switch only when it differs from the automatic answer */
-  g.ck=Object.assign({},tmp);if(!au||au.miss!==miss)g.ck[i]=miss;if(!Object.keys(g.ck).length)delete g.ck;save();renderNav();renderPanel();updInfo();remindMarks()}
-
 /* ---------- Studio bus: marks to Marks (organize-inbox/marks-in.json; see handoff/STUDIO_BUS_v1.md) ---------- */
 const BUS_IN='marks-in.json',BUS_IDX='marks-index.json';
 const mkRows=()=>S.subs.filter(s=>!imgOnly(s)||(s.g&&s.g.zero)).map(s=>({s,g:gradeOf(s)})).filter(x=>x.g.m!=null).map(({s,g})=>({sid:s.sid||'',name:s.name,mark:g.m}));
@@ -1665,35 +1685,57 @@ function sendMarks(){const B0=curB();if(!B0){toast(tr('اختر تكليفًا �
       catch(err){B0.mkPend=batch;save();m.remove();renderNav();toast(tr('تعذّر الإرسال الآن؛ سيُعاد تلقائيًا عند توفر الإنترنت','Could not send now; it will retry when online'))}}})}
 
 /* ---------- assignment settings: name, course, hand-in rules, release date, marking ---------- */
-function openAsg(){const b=curB();if(!b)return;const G=gcfg(b),q=G.req,F=gF(G),qv=qVals(G),lp=lenP(G);let items=(G.items||[]).map(x=>({n:x.n||'',k:x.k||''}));
-  const itemsHtml=()=>items.map((x,i)=>`<div class="itrow"><input type="text" data-in="${i}" value="${esc(x.n)}" placeholder="${esc(t('gCkL'))}" dir="auto"><input type="text" data-ik="${i}" value="${esc(x.k)}" placeholder="${esc(t('gCkK'))}" dir="auto"><button class="ib" data-idel="${i}"${T(tr('حذف البند','Delete item'),'')}>${ic('trash')}</button></div>`).join('');
+function openAsg(){const b=curB();if(!b)return;const G=gcfg(b),F=gF(G),qv=qVals(G),lp=lenP(G),QL=t('QL');
+  const fr=(lab,inp)=>`<label class="frow"><span>${esc(lab)}</span>${inp}</label>`,ni=(id,v,ex)=>`<input type="number" step="0.5" min="0" ${id.startsWith('data')?id:`id="${id}"`} value="${v}"${ex||''}>`;
   const m=modal(`<div class="mh"><h2>${esc(t('gSet'))}</h2><button class="ib" id="gX"${T(t('saveClose'),'')}>${ic('close')}</button></div>
-   <div class="row" style="align-items:flex-end"><label style="flex:0 1 180px">${esc(tr('يتبع مساق','Belongs to course'))}<input type="text" id="sCo" value="${esc(b.course||'')}"></label><label style="flex:1 1 220px">${esc(t('asg'))}<input type="text" id="sNm" value="${esc(b.name)}" dir="auto"></label></div>
+   <div class="g2">${fr(t('course'),`<input type="text" id="sCo" value="${esc(b.course||'')}">`)}${fr(t('asg'),`<input type="text" id="sNm" value="${esc(b.name)}" dir="auto">`)}</div>
    <h3>${esc(tr('التصحيح','Marking'))}</h3>
-   <div class="g3"><label>${esc(t('gFull'))}<input type="number" id="gFull" min="1" step="0.5" value="${F}"></label><label>${esc(t('gMin'))}<input type="number" id="gMin" min="0" value="${+G.minW||''}" placeholder="—"></label><label>${esc(t('gMax'))}<input type="number" id="gMax" min="0" value="${+G.maxW||''}" placeholder="—"></label></div>
-   <div class="fld"><span class="lab">${esc(t('gQ'))}</span><div class="g5">${t('QL').map((n,i)=>`<label>${esc(n)}<input type="number" step="0.5" min="0" data-qv="${i}" value="${qv[i]}"></label>`).join('')}</div></div>
-   <div class="fld"><span class="lab">${esc(t('gLen'))} ${INF(tr('تُطبَّق عند تحديد أقل أو أكثر عدد كلمات.','Applied when a minimum or maximum word count is set.'))}</span><div class="g5" style="grid-template-columns:repeat(4,1fr)"><label>${esc(t('gLen1'))}<input type="number" step="0.5" min="0" data-lp="0" value="${lp[0]}"></label><label>${esc(t('gLen2'))}<input type="number" step="0.5" min="0" data-lp="1" value="${lp[1]}"></label><label>${esc(t('gLen3'))}<input type="number" step="0.5" min="0" data-lp="2" value="${lp[2]}"></label><label>${esc(t('gOver'))}<input type="number" step="0.5" min="0" id="gOverP" value="${overP(G)}"></label></div></div>
-   <label style="width:260px"><span>${esc(t('gCapL'))} ${INF(tr('اختياري: أعلى درجة لمن مؤشره «يستحق مراجعة» أو «مرتفع».','Optional: the highest mark for students whose score is “review” or “high”.'))}</span><input type="number" step="0.5" min="0" id="gCap" value="${num(G.cap)?G.cap:''}" placeholder="—"></label>
-   <div class="fld"><span class="lab">${esc(t('gChecks'))} ${INF(t('gChecksD'))}</span><div class="items" id="gItems">${itemsHtml()}</div><div class="row"><button class="btn" id="gAddI">${Studio.ic('plus')}${esc(t('gAdd'))}</button><span class="sp"></span><label style="flex-direction:row;align-items:center;gap:8px">${esc(t('gCkPts'))}<input type="number" step="0.5" min="0" id="gItemPen" value="${itemPen(G)}" style="width:80px"></label></div></div>
+   <div class="g2">${fr(t('gFull'),`<input type="number" id="gFull" min="1" step="0.5" value="${F}">`)}<span></span></div>
+   <div class="fld"><span class="lab">${esc(t('gQ'))}</span><div class="g2">${QL.map((n,i)=>fr(n,ni(`data-qv="${i}"`,qv[i]))).join('')}</div></div>
+   <div class="fld"><span class="lab">${esc(tr('حدود الكلمات','Word limits'))} ${INF(tr('اختياري. فعّل الحد ثم اكتب عدد الكلمات وخصم كل حالة.','Optional. Turn a limit on, then type the word count and each deduction.'))}</span>
+    <div class="g2 wl"><div class="wcol2"><label class="chk"><input type="checkbox" id="cMin" ${+G.minW?'checked':''}> ${esc(tr('حد أدنى','Minimum'))}</label><div class="wsub" id="wMin"${+G.minW?'':' hidden'}>${fr(tr('عدد الكلمات','Words'),`<input type="number" id="gMin" min="1" value="${+G.minW||''}">`)}${fr(t('gLen1'),ni('data-lp="0"',lp[0]))}${fr(t('gLen2'),ni('data-lp="1"',lp[1]))}${fr(t('gLen3'),ni('data-lp="2"',lp[2]))}</div></div>
+     <div class="wcol2"><label class="chk"><input type="checkbox" id="cMax" ${+G.maxW?'checked':''}> ${esc(tr('حد أعلى','Maximum'))}</label><div class="wsub" id="wMax"${+G.maxW?'':' hidden'}>${fr(tr('عدد الكلمات','Words'),`<input type="number" id="gMax" min="1" value="${+G.maxW||''}">`)}${fr(t('gOver'),ni('gOverP',overP(G)))}</div></div></div></div>
    <label class="chk"><input type="checkbox" id="gNext" ${G.qNext!==false?'checked':''}> ${esc(tr('بعد اختيار المستوى افتح الطالب التالي','After choosing a level, open the next student'))}</label>
    <div class="row"><span class="sp"></span><button class="btn danger" id="sDelB">${ic('trash')}${esc(t('delB'))}</button></div>`);
   m.dataset.keep='1';
-  const readItems=()=>{items=items.map((x,i)=>({n:($(`[data-in="${i}"]`,m)||{}).value||'',k:($(`[data-ik="${i}"]`,m)||{}).value||''}))};
+  const tog=(c,w)=>{$('#'+c,m).addEventListener('change',e=>{$('#'+w,m).hidden=!e.target.checked;if(e.target.checked){const i=$('#'+w+' input',m);if(i)i.focus()}})};tog('cMin','wMin');tog('cMax','wMax');
   const commit=()=>{b.course=$('#sCo',m).value.trim();b.name=$('#sNm',m).value.trim()||b.name;
-    const f=pnum($('#gFull',m).value,10);const oldF=gF(G);G.final=f>0?f:10;
+    const f=pnum($('#gFull',m).value,10),oldF=gF(G);G.final=f>0?f:10;
     const qn=$$('[data-qv]',m).map(i=>pnum(i.value,NaN));if(qn.every(num)&&(qn.join()!==qv.join()||G.final!==oldF&&Array.isArray(G.qv)))G.qv=qn.map(v=>clamp(v,0,G.final));if(G.final!==oldF&&qn.join()===qv.join())delete G.qv;
     const ln=$$('[data-lp]',m).map(i=>pnum(i.value,NaN));if(ln.every(num)&&ln.join()!==lp.join())G.lenP=ln;
     const ov=pnum($('#gOverP',m).value,NaN);if(num(ov)&&ov!==overP(G))G.overP=ov;
-    const ip=pnum($('#gItemPen',m).value,NaN);if(num(ip)&&ip!==itemPen(G))G.itemPen=ip;
-    G.minW=Math.max(0,parseInt(normNum($('#gMin',m).value))||0);G.maxW=Math.max(0,parseInt(normNum($('#gMax',m).value))||0);
-    const cp=pnum($('#gCap',m).value,NaN);if(num(cp))G.cap=cp;else delete G.cap;
-    readItems();G.items=items.filter(x=>x.n.trim()||x.k.trim()).map(x=>({n:x.n.trim()||x.k.trim(),k:x.k.trim()}));G.qNext=$('#gNext',m).checked;
-    save();runAll();renderAll();remindMarks()};
+    G.minW=$('#cMin',m).checked?Math.max(0,parseInt(normNum($('#gMin',m).value))||0):0;G.maxW=$('#cMax',m).checked?Math.max(0,parseInt(normNum($('#gMax',m).value))||0):0;
+    G.qNext=$('#gNext',m).checked;save();runAll();renderAll();remindMarks()};
   m.addEventListener('click',async e=>{const b2=e.target.closest('button');if(!b2)return;
     if(b2.id==='gX'){commit();m.remove();return}
-    if(b2.id==='gAddI'){readItems();items.push({n:'',k:''});$('#gItems',m).innerHTML=itemsHtml();Studio.icons(m);const i=$(`[data-in="${items.length-1}"]`,m);if(i)i.focus();return}
-    if(b2.dataset.idel!=null){readItems();items.splice(+b2.dataset.idel,1);$('#gItems',m).innerHTML=itemsHtml();Studio.icons(m);return}
     if(b2.id==='sDelB'){if(await ask(t('confirmDelB')+' «'+b.name+'»',[['y',t('delB'),'danger']])){S.batches=S.batches.filter(x=>x.id!==b.id);S.b=S.batches[0]?S.batches[0].id:null;S.cur=null;save();if(!S.batches.length)await wipe();runAll();m.remove();S.view='text';renderAll();toast(t('deleted'))}}})}
+
+/* ---------- what the student handed in, for the Properties header: «Word · PDF · 3 صور» ---------- */
+function fileKinds(s){const c=new Map();for(const f of s.files){const k=f.kind==='imgin'?'img':f.kind;c.set(k,(c.get(k)||0)+1)}
+  const nm={docx:'Word',pdf:'PDF',pptx:'PowerPoint',odp:'ODP',html:tr('نص المودل','Moodle text'),txt:'TXT',quiz:tr('اختبار المودل','Moodle quiz'),key:'Keynote'};
+  return [...c].map(([k,n])=>k==='img'?(n===1?tr('صورة','1 image'):tr(n+' صور',n+' images')):(nm[k]||kindName(k))+(n>1?' ×'+n:'')).join(' · ')||'—'}
+
+/* ---------- images: kept as small copies at import, shown in the text view (no checking needed to look at them) ---------- */
+const TH=new Map(),THU=new Map();
+async function makeThumb(blob){try{const bm=await createImageBitmap(blob),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
+  const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(!out)return null;const id='th:'+bid()+bid();TH.set(id,out);if(SET.keep)idb('readwrite',st=>st.put(out,id));return id}catch(e){return null}}
+const _readImage=readImage;readImage=async function(blob,name){const x=await _readImage(blob,name);const id=await makeThumb(blob);if(id)x.th=id;return x};
+/* PowerPoint / ODP pictures: same reading as 1.2.5, plus the small copy */
+deckMedia=async function(blob,ens,re){const out=[],media=ens.filter(e=>re.test(e.name)).slice(0,40);
+  for(const e of media){try{const x=await readImage(await zipRead(blob,e),e.name);out.push({n:e.name.split('/').pop(),ai:x.ai,by:x.c2paBy||x.ds||x.sdKey||'',cam:!!(x.make||x.model),shot:x.screenshot,aiSize:x.aiSize,w:x.w,h:x.h,th:x.th})}catch(err){}}
+  return out};
+async function thumbURL(id){if(THU.has(id))return THU.get(id);let b=TH.get(id);if(!b&&db)b=await idb('readonly',st=>st.get(id));if(!b)return null;const u=URL.createObjectURL(b);THU.set(id,u);return u}
+function imgsOf(s){const L2=[];for(const f of s.files){if(f.tech&&f.tech.img)L2.push({n:f.name,th:f.tech.th,ai:!!f.tech.ai,shot:!!f.tech.screenshot,cam:!!(f.tech.make||f.tech.model),w:f.tech.w,h:f.tech.h});
+    if(f.tech&&f.tech.media)for(const x of f.tech.media)L2.push({n:x.n+' · '+f.name,th:x.th,ai:!!x.ai,shot:!!x.shot,cam:!!x.cam,w:x.w,h:x.h})}return L2}
+function galHtml(s){const L2=imgsOf(s);if(!L2.length)return'';const miss=L2.some(x=>!x.th);
+  return `<div class="gal"><div class="whead"><b>${esc(tr('الصور','Images'))} · ${L2.length}</b>${miss?INF(tr('بعض الصور استُوردت بنسخة أقدم من Check فلا توجد نسخة منها للعرض. أعد استيرادها لتراها.','Some images were imported with an older Check, so there is no copy to show. Import them again to see them.')):''}</div>
+   <div class="gg">${L2.map((x,i)=>`<button class="gi" data-gi="${i}"${x.th?'':' disabled'}>${x.th?`<img alt="" data-th="${x.th}">`:`<span class="small">${esc(tr('لا نسخة','No copy'))}</span>`}${x.ai||x.shot?`<span class="gb${x.ai?' ai':''}">${esc(x.ai?tr('مولّدة؟','AI?'):tr('لقطة شاشة','Screenshot'))}</span>`:''}<span class="gn" dir="auto">${esc(x.n)}</span></button>`).join('')}</div></div>`}
+async function fillThumbs(root){for(const im of $$('img[data-th]',root)){const u=await thumbURL(im.dataset.th);if(u)im.src=u;else{const b=im.closest('.gi');if(b){b.disabled=true;im.replaceWith(Object.assign(document.createElement('span'),{className:'small',textContent:tr('لا نسخة','No copy')}))}}}}
+/* full view inside the big card: tap outside or ✕ to close, ← → between images */
+async function openImg(i){const s=curSt();if(!s)return;const L2=imgsOf(s).filter(x=>x.th);const all=imgsOf(s),x=all[i];if(!x||!x.th)return;const k=L2.indexOf(x);
+  let v=$('#iview');if(!v){v=document.createElement('div');v.id='iview';$('#wbody').parentElement.appendChild(v)}
+  const u=await thumbURL(x.th);v.innerHTML=`<div class="ivtop"><span class="small" dir="auto">${esc(x.n)}${x.w?` · ${x.w}×${x.h}`:''}${x.ai?' · '+esc(tr('مؤشرات توليد بالذكاء الاصطناعي','AI-generation markers')):x.shot?' · '+esc(tr('لقطة شاشة','Screenshot')):x.cam?' · '+esc(tr('صورة كاميرا','Camera photo')):''}</span><span class="sp"></span>${L2.length>1?`<button class="s-btn" data-iv="${k-1}" ${k>0?'':'disabled'}>${Studio.ic('chevron-'+(L.dir==='rtl'?'right':'left'))}</button><button class="s-btn" data-iv="${k+1}" ${k<L2.length-1?'':'disabled'}>${Studio.ic('chevron-'+(L.dir==='rtl'?'left':'right'))}</button>`:''}<button class="s-btn" data-iv="x">${Studio.ic('x')}</button></div><div class="ivimg"><img alt="" src="${u||''}"></div>`;
+  v.onclick=e=>{const b=e.target.closest('[data-iv]');if(b){if(b.dataset.iv==='x')v.remove();else{const n=L2[+b.dataset.iv];if(n)openImg(all.indexOf(n))}return}if(!e.target.closest('img,.ivtop'))v.remove()}}
 
 /* ---------- menu, shortcuts ---------- */
 function openMenu(btn){const dark=Studio.theme()==='dark',en=Studio.lang()==='en';
@@ -1710,6 +1752,7 @@ document.addEventListener('click',e=>{
   const m=e.target.closest('mark');if(m&&m.closest('#wbody')){showBub(m);return}
   if(e.target.closest('.modal,.s-pop,.s-veil'))return;
   const inf=e.target.closest('[data-info]');if(inf){infoBub(inf);return}
+  const gi=e.target.closest('[data-gi]');if(gi&&!gi.disabled){openImg(+gi.dataset.gi);return}
   const el=e.target.closest('[data-act],[data-stu],[data-filter],[data-pair],[data-b],[data-q],#coBtn,#asgBtn');if(!el||el.disabled)return;const d=el.dataset;
   if(el.id==='coBtn'){pickCourse(el);return}
   if(el.id==='asgBtn'){pickAsg(el);return}
@@ -1727,10 +1770,10 @@ document.addEventListener('click',e=>{
     case'gZero':setZero(true);break;case'gClear':setZero(false);break;case'prevSt':step(-1);break;case'nextSt':step(1);break;case'simBack':S.view='sim';renderAll();break}});
 document.addEventListener('change',e=>{const x=e.target;
   if(x.id==='keepQ'){SET.keep=x.checked;setSave();if(SET.keep)save();else wipe();updInfo();return}
-  if(x.dataset&&x.dataset.ck!=null&&x.closest('#panel')){toggleItem(+x.dataset.ck,x.checked);return}
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){UI.q=e.target.value;const{L2}=rows();const st=$('#stl');if(st)st.innerHTML=stListHtml(L2);const n=$('[data-sec=n-st] .s-st>.n');if(n)n.textContent=tr('الطلاب','Students')+' · '+(L2.length!==S.subs.length?L2.length+'/':'')+S.subs.length}});
 document.addEventListener('keydown',e=>{const tg=e.target;
+  if(e.key==='Escape'&&$('#iview')){$('#iview').remove();return}
   if(e.key==='Escape'){if($('.modal')){const md=[...$$('.modal')].pop();if(!md.dataset.busy){if(md.querySelector('#gX'))md.querySelector('#gX').click();else if(md.querySelector('#sX'))md.querySelector('#sX').click();else md.remove()}return}if(tg.id==='q'){tg.blur();return}if(S.view==='pair'){S.view='sim';renderAll()}return}
   if(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||$('.modal')||$('.s-veil'))return;
   if(e.metaKey||e.ctrlKey||e.altKey)return;
