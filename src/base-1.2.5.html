@@ -1,0 +1,1547 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Check"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#e8e8e6"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Check — same design system as Grade: control height 40, radius 8, sizes 24/15/12, Inter + IBM Plex Sans Arabic, Lucide 18 px icons.
+   Two faces: Arabic (RTL) and English (LTR); the whole layout mirrors. */
+:root{--bg:#e8e8e6;--ink:#222224;--mute:#6b6b6e;--line:#d1d1ce;--card:#f1f1ef;--field:#f1f1ef;--p3:#dce6dc;--btn:#2c2c2e;--btnink:#f1f1ef;--ok:#2f8a4a;--warn:#b4691b;--bad:#c0392b;
+  --ai:rgba(214,58,46,.16);--aiu:#d63a2e;--hu:rgba(47,138,74,.16);--huu:#2f8a4a;--sim:rgba(31,91,216,.14);--simu:#1f5bd8;--disc:rgba(176,120,0,.14);--discu:#8a5f00;
+  --h:40px;--r:8px;--f24:24px;--f16:15px;--f12:12px;--font:'Inter','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-theme="dark"]{--bg:#2d2d30;--ink:#ebebe9;--mute:#9d9da1;--line:#48484c;--card:#38383b;--field:#38383b;--p3:#34453a;--btn:#e3e3e1;--btnink:#2d2d30;--ok:#6cc58a;--warn:#e0a05a;--bad:#ef7b6f;
+  --ai:rgba(239,123,111,.24);--aiu:#ef7b6f;--hu:rgba(108,197,138,.22);--huu:#6cc58a;--sim:rgba(120,165,255,.22);--simu:#8fb4ff;--disc:rgba(240,190,80,.18);--discu:#f0be50;color-scheme:dark}
+html{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--f16)/1.5 var(--font);font-feature-settings:'tnum' 1;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button,[data-tip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.t24{font-size:var(--f24);font-weight:600;line-height:1.25}
+.small,.lab{font-size:var(--f12);font-weight:600;color:var(--mute)}
+#app{height:100%;display:flex;flex-direction:column;padding-top:4px;padding-bottom:12px}
+.top{display:flex;align-items:center;gap:8px;padding-bottom:8px;flex-wrap:wrap}
+.top .ttl{font-weight:600;display:flex;align-items:center;gap:8px;margin-inline-end:4px}
+.sep{width:1px;height:24px;background:var(--line);margin:0 2px;flex:none}
+.sp{flex:1}
+.btn{height:var(--h);padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;flex:none}
+.btn:active{background:var(--line)}.btn.dark{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#f1f1ef}
+.ib{width:var(--h);height:var(--h);border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;position:relative}
+.ib.on{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.ib[disabled]{opacity:.35;cursor:default}
+.ib.lang{font-weight:600;font-size:13px}
+@media (hover:hover){.btn:hover,.ib:hover{background:var(--card)}.btn.dark:hover{background:var(--btn);opacity:.88}.ib.on:hover{background:var(--btn)}}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type=text],input[type=search],input[type=number],select{height:var(--h);border-radius:var(--r);border:1px solid var(--line);background:var(--field);padding:0 12px;min-width:0;font-size:var(--f16)}
+textarea{border-radius:var(--r);border:1px solid var(--line);background:var(--field);padding:10px 12px;width:100%;resize:vertical;font-size:var(--f16)}
+.disc{display:flex;align-items:center;gap:8px;font-size:var(--f12);font-weight:600;color:var(--mute);padding:0 2px 8px}
+.disc svg{flex:none;width:16px;height:16px}
+#view{flex:1;min-height:0;position:relative;display:flex}
+.bot{display:flex;align-items:center;gap:8px;padding-top:8px;min-height:48px}
+#bSel{flex:0 1 420px;min-width:0;text-overflow:ellipsis;unicode-bidi:plaintext}
+#appver{font-size:var(--f12);font-weight:600;color:var(--mute);display:flex;gap:12px;flex-wrap:wrap}#appver .ai{font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:99px;font-size:var(--f12);font-weight:600;white-space:nowrap}
+.lv-high{background:var(--bad);color:#fff}.lv-rev{background:var(--warn);color:#fff}.lv-low{background:var(--ok);color:#fff}.lv-none{background:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .lv-high,:root[data-theme="dark"] .lv-rev,:root[data-theme="dark"] .lv-low{color:#1e1e20}
+/* empty / import */
+.empty{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.drop{max-width:620px;width:100%;padding:28px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;border:2px dashed var(--line);border-radius:12px;background:var(--card)}
+.drop.over{border-color:var(--ink)}
+.drop h2{margin:0;font-size:var(--f24);font-weight:600}
+.drop .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.types{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;text-align:start;font-size:var(--f12);color:var(--mute);font-weight:600}.types b{color:var(--ink)}
+/* results list */
+.list{flex:1;display:flex;flex-direction:column;min-width:0;gap:8px}
+.lbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lbar input[type=search]{flex:0 1 260px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;height:var(--h);flex:none}
+.seg button{border:0;background:transparent;padding:0 14px;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:var(--f16)}
+.seg button+button{border-inline-start:1px solid var(--line)}.seg button.on{background:var(--btn);color:var(--btnink)}
+.seg i{font-style:normal;font-size:var(--f12);font-weight:600;opacity:.7}
+.tbl{flex:1;overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;z-index:2;background:var(--card);text-align:start;font-size:var(--f12);font-weight:600;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer}
+th.on{color:var(--ink)}th .ar{display:inline-block;width:12px}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.r{cursor:pointer}tr.r:active td{background:var(--line)}
+@media (hover:hover){tr.r:hover td{background:var(--bg)}}
+td.nm{font-weight:600;unicode-bidi:plaintext}td.nm .small{display:block;font-weight:400}
+td.num{white-space:nowrap}
+.why{font-size:var(--f12);color:var(--mute);line-height:1.45;max-width:420px}
+.why span{display:block;overflow-wrap:anywhere}.why .p{color:var(--aiu)}.why .m{color:var(--huu)}
+.score{display:flex;align-items:center;gap:8px;min-width:120px}
+.score b{width:30px;text-align:end;font-weight:600}
+.bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden;min-width:50px}.bar i{display:block;height:100%}
+.noteic{color:var(--mute)}.noteic svg{width:16px;height:16px;vertical-align:middle}
+.save{font-size:var(--f12);font-weight:600;color:var(--warn)}
+/* student page */
+.stu{flex:1;display:flex;gap:12px;min-width:0;min-height:0}
+.txt{flex:1;min-width:0;overflow:auto;padding:4px 4px 40px}
+.side{width:340px;flex:none;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:24px}
+.side .card{padding:14px;display:flex;flex-direction:column;gap:10px}
+.big{display:flex;align-items:center;justify-content:space-between;gap:8px}.big b{font-size:40px;line-height:1;font-weight:600}
+.rs{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.rs li{display:flex;gap:8px;align-items:flex-start;overflow-wrap:anywhere}.rs .pt{flex:none;min-width:38px;text-align:center;font-size:var(--f12);font-weight:600;border-radius:6px;padding:1px 4px}
+.rs .pt.p{background:var(--ai);color:var(--aiu)}.rs .pt.m{background:var(--hu);color:var(--huu)}.rs .pt.z{background:var(--bg);color:var(--mute)}
+.rs .ex{display:block;font-size:var(--f12);color:var(--mute);unicode-bidi:plaintext}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:var(--f12)}.meta span:nth-child(odd){color:var(--mute);font-weight:600}.meta span:nth-child(even){unicode-bidi:plaintext;word-break:break-word}
+.para{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.para .ps{flex:none;width:48px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.para .ps b{font-weight:600}.para .ps .bar{width:36px;flex:none;min-width:0}
+.para .pt{flex:1;min-width:0;font-size:17px;line-height:1.9;unicode-bidi:plaintext;text-align:start;white-space:pre-wrap;word-wrap:break-word}
+.para.short .pt{color:var(--mute)}
+.para .fn{font-size:var(--f12);color:var(--mute);font-weight:600;display:block}
+mark{background:transparent;color:inherit;border-radius:3px;cursor:pointer;padding:0 1px}
+mark.a{background:var(--ai);box-shadow:inset 0 -2px var(--aiu)}mark.h{background:var(--hu);box-shadow:inset 0 -2px var(--huu)}mark.s{background:var(--sim);box-shadow:inset 0 -2px var(--simu)}mark.d{background:var(--disc);box-shadow:inset 0 -2px var(--discu)}
+.chip.disc{background:var(--disc);color:var(--discu);margin-inline-start:6px;font-weight:600}
+.dcard{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:var(--r);background:var(--disc);border:1px solid var(--discu)}.dcard b{color:var(--discu)}
+.hideA mark.a,.hideH mark.h{background:transparent;box-shadow:none}
+.legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.legend button{height:32px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:var(--f12);font-weight:600;position:relative}
+.legend button::after{content:'';position:absolute;inset:-4px}
+.legend button i{width:12px;height:12px;border-radius:3px}.legend button.off{opacity:.45}
+.shead{display:flex;align-items:center;gap:8px;padding-bottom:8px;flex-wrap:wrap}
+.shead h2{margin:0;font-size:var(--f24);font-weight:600;unicode-bidi:plaintext;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.col{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+textarea.note{min-height:90px}
+.bad{font-size:var(--f12);color:var(--warn);font-weight:600}
+/* grading */
+.gbar{padding-bottom:0}.gbar .btn{height:36px;padding:0 14px}
+.gcard .big b{font-size:40px}
+.qb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.qb button{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);min-height:56px;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.qb button b{font-size:20px;font-weight:600}.qb button span{font-size:11px;font-weight:600;color:var(--mute);line-height:1.2;text-align:center}
+.qb button.on{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.qb button.on span{color:var(--btnink)}
+.steps{display:flex;flex-direction:column;font-size:var(--f12);font-weight:600;color:var(--mute)}
+.cks{display:flex;flex-wrap:wrap;gap:6px}.cks button{height:32px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 12px;font-size:var(--f12);font-weight:600;cursor:pointer;position:relative}
+.cks button::after{content:'';position:absolute;inset:-4px}.cks .ok{color:var(--ok)}.cks .no{color:var(--bad);border-color:var(--bad)}
+.cks span{font-size:var(--f12);font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
+td.mk b{font-size:17px}
+.rd{display:flex;flex-direction:column;gap:4px;margin:8px 0;padding:10px;border-radius:var(--r);background:var(--bg);font-size:var(--f12);line-height:1.55}
+.rd b{font-weight:600;font-size:13px}.rd span{color:var(--ink)}.rd span.small{color:var(--mute)}
+/* similarity */
+.pairs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.pair{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.pair .nms{flex:1;min-width:0;display:flex;flex-direction:column}.pair .nms span{unicode-bidi:plaintext;font-weight:600}
+.two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+.two .txt{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 14px}
+/* bubble for a highlighted word */
+.bub{position:fixed;z-index:95;max-width:min(300px,90vw);background:var(--btn);color:var(--btnink);border-radius:var(--r);padding:8px 12px;font-size:var(--f12);font-weight:600;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.bub b{display:block;font-size:var(--f16);font-weight:400}
+.tip{position:fixed;z-index:95;max-width:min(280px,90vw);background:var(--btn);color:var(--btnink);border-radius:var(--r);padding:8px 12px;font-size:var(--f12);font-weight:600;line-height:1.5;pointer-events:none;unicode-bidi:plaintext;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.tip b{display:block;font-size:var(--f16);font-weight:400}
+/* dialogs */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:var(--card);border-radius:var(--r);max-width:680px;width:100%;max-height:88%;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.box h2{margin:0;font-size:var(--f24);font-weight:600;line-height:1.25}
+.box h3{margin:6px 0 0;font-size:var(--f16);font-weight:600}
+.box label,.fld>.lab{font-size:var(--f12);font-weight:600;color:var(--mute)}
+.fld,.box label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.box input,.box select,.box textarea{color:var(--ink);background:var(--bg)}
+.box textarea{min-height:160px}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-20px;z-index:3;background:var(--card);margin:-20px -20px -8px;padding:20px 20px 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chk{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;font-size:var(--f16)!important;font-weight:400!important;color:var(--ink)!important}
+.chk input{width:20px;height:20px;flex:none}
+.wgrid{display:grid;grid-template-columns:1fr 84px 84px;gap:6px 8px;align-items:center}
+.wgrid input{text-align:center;padding:0 6px}.wgrid .hd{font-size:var(--f12);color:var(--mute);font-weight:600;text-align:center}
+.prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--btn);width:0}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:10px 18px;border-radius:99px;z-index:90;max-width:90%}
+.updbar{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--btn);color:var(--btnink);padding:6px 6px 6px 18px;border-radius:99px;z-index:91;max-width:90%;font-size:var(--f16);box-shadow:0 4px 16px rgba(0,0,0,.2)}
+[dir=rtl] .updbar{padding:6px 18px 6px 6px}
+.updbar button{height:32px;padding:0 14px;border:0;border-radius:99px;background:var(--btnink);color:var(--btn);font:inherit;font-weight:600;cursor:pointer;position:relative}
+.updbar button::after{content:'';position:absolute;inset:-6px}
+.updbar .x{background:transparent;color:var(--btnink);padding:0 8px;font-weight:400}
+@media (max-width:900px){.side{width:290px}}
+@media (max-width:760px){.stu{flex-direction:column;overflow:auto}.side{width:auto}.txt{overflow:visible}.two{grid-template-columns:1fr}.why{max-width:240px}}
+@media (display-mode:standalone){html{padding-top:max(20px,env(safe-area-inset-top,0px))!important}}
+html.standalone{padding-top:max(20px,env(safe-area-inset-top,0px))!important}
+</style>
+</head><body><div id="app">
+  <header class="top">
+    <button class="ib" id="bImport" data-act="import"></button>
+    <span class="sep"></span>
+    <button class="ib" id="bList" data-act="list"></button>
+    <button class="ib" id="bSim" data-act="sim"></button>
+    <span class="sp"></span>
+    <button class="ib lang" id="bLang" data-act="lang"></button>
+    <button class="ib" id="bTheme" data-act="theme"></button>
+    <button class="ib" id="bSet" data-act="settings"></button>
+    <span class="sep"></span>
+    <button class="ib on" id="bExport" data-act="export"></button>
+  </header>
+  <div class="disc" id="disc"></div>
+  <main id="view"></main>
+  <footer class="bot"><select id="bSel" aria-label="Assignment" hidden></select><span class="sp"></span><div id="appver"></div></footer>
+  <input type="file" id="fMoodle" accept=".csv,text/csv" hidden>
+  <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pptx,.odp,.key,.pdf,.txt,.csv,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,text/html,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+</div>
+<script>
+/* ================= Check — analysis engine (pure; no DOM) =================
+   Every score is an indicator that helps the teacher decide whom to review; never proof. */
+const AR_L='\u0621-\u064A\u066E-\u06D3';                 // Arabic letters
+const DIA='\u064B-\u0652\u0670';                           // tanween, harakat, shadda, sukun, dagger alef
+const RE_TOK=new RegExp(`[${AR_L}${DIA}\\u0640A-Za-z0-9\\u0660-\\u0669]+`,'g');
+const RE_AR=new RegExp(`[${AR_L}]`);
+const stripD=w=>w.replace(new RegExp(`[${DIA}\\u0640]`,'g'),'');
+/* normalised copy for matching, with a map back to the original positions */
+function normMap(s){let n='',map=[];for(let i=0;i<s.length;i++){let c=s[i];
+    if(/[\u064B-\u0652\u0670\u0640\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/.test(c))continue;
+    if(/[أإآٱ]/.test(c))c='ا';else if(c==='ى')c='ي';else if(c==='ة')c='ه';else if(c==='ؤ')c='و';else if(c==='ئ')c='ي';
+    else if(/[\u00A0\u202F\s]/.test(c))c=' ';
+    n+=c.toLowerCase();map.push(i)}return{n,map}}
+const normWord=w=>normMap(w).n;
+
+/* ---------- default lists (editable in Settings) ---------- */
+const DEF_PHRASES=`تجدر الإشارة
+من الجدير بالذكر
+يلعب دوراً محورياً
+يلعب دوراً بارزاً
+يلعب دوراً هاماً
+يلعب دوراً حيوياً
+دوراً محورياً
+علاوة على ذلك
+فضلاً عن ذلك
+بالإضافة إلى ذلك
+في عالمنا المعاصر
+في الختام
+ختاماً
+خلاصة القول
+في نهاية المطاف
+لا يقتصر … بل
+ليست مجرد … بل
+ليس مجرد … بل
+لم يعد مجرد
+على سبيل المثال *2
+بشكل عام *2
+بكفاءة
+حوار مستمر
+يعكس
+يُعد *2
+تُعد *2
+من خلال *3
+تعزيز
+بشكل كبير
+بشكل ملحوظ
+بشكل فعال
+مما يساهم في
+مما يسهم في
+يكمن في
+في هذا السياق
+بمثابة
+على حد سواء
+لا شك أن
+لا يمكن إنكار
+يسلط الضوء
+حجر الزاوية
+ركيزة أساسية
+نقلة نوعية
+مزيج متناغم
+توازن دقيق
+بعداً جديداً
+في ظل
+في عصر يتسم
+في عالم يتسارع
+يتجلى ذلك في
+تتجلى
+من هذا المنطلق
+انطلاقاً من
+ومن هنا
+لا سيما
+تكمن أهمية
+الأمر الذي
+وهذا ما يجعل
+مما يجعله
+مما يجعلها
+يمكن القول إن
+وبذلك يتضح
+في المحصلة
+يجمع بين … و
+الجمع بين … و
+توازن بين … و
+حوار بين … و
+جسر بين
+يروي قصة
+لغة بصرية
+تجربة فريدة
+تجربة غنية
+قيمة مضافة
+رؤية شاملة
+نهج شامل
+بيئة متكاملة
+بشكل متزايد
+من المهم أن *3
+يمثل *2
+تمثل *2
+تناغم *2`;
+/* disclosure: the student says they used an AI tool («تم الاستعانة بالذكاء الاصطناعي في التدقيق اللغوي فقط»). A tool and a use verb in the same sentence */
+const DEF_DISC_T=`الذكاء الاصطناعي
+ذكاء اصطناعي
+الذكاء الصناعي
+ChatGPT
+Chat GPT
+GPT
+شات جي بي تي
+شات جيبيتي
+تشات جي بي تي
+Gemini
+جيميني
+جيمناي
+Claude
+كلود
+Copilot
+كوبايلوت
+DeepSeek
+ديب سيك
+Grammarly
+Quillbot
+Perplexity
+AI`;
+const DEF_DISC_V=`استعنت
+استعنا
+الاستعانة
+بالاستعانة
+استخدمت
+استخدمنا
+تم استخدام
+بمساعدة
+ساعدني
+اعتمدت على
+راجعت
+دققت
+صححت
+أعدت صياغة
+used
+with the help of`;
+const DISC_TYPES=[['proof',/تدقيق|تصحيح|املاء|لغوي|نحوي|grammar|proofread|spelling/i],['phr',/صياغ|اعاده كتابه|تنظيم|paraphras|rewrit|wording/i],['tr',/ترجم|translat/i],['idea',/افكار|فكره|عصف|اقتراح|ideas?\b|brainstorm/i],['info',/بحث|معلومات|مصادر|research/i]];
+function discMatchers(tools,verbs){const one=src=>String(src||'').split('\n').map(x=>normWord(x.trim()).toLowerCase()).filter(Boolean).map(w=>w.split(/\s+/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'));
+  const T=one(tools),V=one(verbs);if(!T.length||!V.length)return null;
+  return{t:new RegExp(`(?<![\\u0621-\\u064Aa-z])(?:[وفبلك]|بال|لل)?(?:${T.join('|')})(?![\\u0621-\\u064Aa-z])`,'i'),v:new RegExp(`(?<![\\u0621-\\u064Aa-z])(?:[وف])?(?:${V.join('|')})(?![\\u0621-\\u064Aa-z])`,'i')}}
+function findDisc(text,D){if(!D)return[];const N=normMap(text),n=N.n.toLowerCase(),out=[];
+  for(const m of n.matchAll(/[^.؟?!؛\n]+/g)){const se=m[0];if(D.t.test(se)&&D.v.test(se)){const types=DISC_TYPES.filter(([,re])=>re.test(se)).map(([k])=>k);
+    const s0=m.index+(se.length-se.trimStart().length),s=N.map[s0]??0,e=(N.map[m.index+se.trimEnd().length-1]??s)+1;out.push({s,e,types:types.length?types:['other'],t:text.slice(s,e)})}}
+  return out}
+/* style: a negation, then the affirmation it sets up («لم تعد … بل أصبحت»). Students use it too, so it counts per text: once = a little, repeated = more */
+const DEF_NEG=`لم يعد … بل
+لم تعد … بل
+لم يعد … وإنما
+لم تعد … وإنما
+لم يعد … أصبح
+لم تعد … أصبحت
+لم يعد … صار
+لم تعد … صارت
+لم يكن … بل
+لم تكن … بل
+لم يكن … وإنما
+لم تكن … وإنما
+ليس … بل
+ليست … بل
+ليسوا … بل
+ليس … وإنما
+ليست … وإنما
+ليس فقط … بل
+ليس هذا فحسب
+لا … فحسب … بل
+لا … فقط … بل
+لا يقتصر … بل
+لا تقتصر … بل
+لا يتعلق الأمر … بل
+لا … بقدر ما`;
+const DEF_HUMAN=`هيك
+هلأ
+كتير
+منيح
+بدي
+هاد
+هادا
+هاي
+عشان
+علشان
+ليش
+شو
+مش
+اللي
+زي
+برضو
+كمان
+يعني
+لحتى
+عنجد
+بس
+شوي
+شوية
+هسا
+إشي
+اشي
+ازا
+إزا
+بصراحة
+انارني
+لقيت
+شفت
+حسيت
+حبيت`;
+const PERSONAL=['رايي','برايي','بالنسبه لي','شعرت','اشعر','تعلمت','استفدت','لاحظت','احببت','اعجبني','لم يعجبني','كنت اظن','كنت اعتقد','في البدايه كنت','صراحه'];
+/* hamza-less / ى-ي / common slips that keyboards and people produce, but generators almost never do */
+const ERR_WORDS=new Set(`الانسان انسان اذا انا اكثر اول اي او ان انه انها انني الى الي اخر اخري اصبح اصبحت اعتقد ايضا اما الا اثناء اسلوب افكار اهمية اهميه ابداع اساس اساسي اساسية امام احيانا اكبر اقل اهم اجل ارى اري اريد اختلاف افضل اسباب اصلا الاول الاولى الاخر الاخرى الاسلوب الافكار الاساس ادي ادى اداء الاداء لان لانه لانها باقل لاول باكثر بان بانه فان وان وانا واذا واكثر اخيرا الامر امر اعمال الاعمال الابداع اساليب ابدا اكثرها اكثر اغلب اهداف الاهداف اماكن الاماكن اشكال الاشكال امثلة الامثلة اراء الاراء اعتبر اعتبرت انشاء الانشاء اسئلة الاسئلة اخذ اخذت ارض الارض حتي فى التى الذى هى علي_ لاكن لاكنه هاذا هاذه ذالك هاكذا انشالله حقيقتا عادتا شيئ شئ مسؤل يتغيير لم_يتغيير أنما`.split(/\s+/).filter(w=>!/_$/.test(w)).map(w=>w.replace(/_/g,' ')));
+const EH_EXCEPT=new Set('الله الاله الإله الاتجاه الانتباه المياه الوجه الشبه الفقه التوجه المشابه الكره الرفاه الشفاه الجباه الافواه الاشباه المكروه الوجوه التنزه المنتزه المتشابه السفه النزيه الفقيه الوجيه التافه النبيه'.split(' '));
+const PROC=/^(و|ف|ب|ل|ك|وب|ول|فب|فل|وال|بال|فال|كال|لل|ال)/;
+
+/* ---------- weights (editable): points per hit, cap per paragraph ---------- */
+const DEF_W={tan:[6,24],dia:[8,32],phr:[7,35],sym:[6,24],perf:[10,10],uni:[8,8],par:[4,12],quo:[4,12],md:[10,20],inv:[5,15],
+  err:[-10,-45],typo:[-8,-24],pun:[-6,-24],col:[-8,-32],per:[-4,-12],run:[-10,-10]};
+const DEF_TECH={neg:8,neg1:3,pptFast:10,pptColon:8,aiimg:45,aiimgPart:20,aisize:8,imgEarly:10,imgtwin:10,early:15,link:35,gpt:20,word:-8,invis:6,speed:25,speed2:15,slow:-10,onesess:12,manysess:-10,lowrev:5,creator:5,paste:6,browser:8,shared:5,pair:15};
+const DEF_TH={rev:40,high:65};
+const DEF_PHRASES_EN=`delve
+delves into
+tapestry
+multifaceted
+pivotal
+crucial
+realm
+landscape
+underscore
+underscores
+seamlessly
+foster
+fosters
+enhance
+enhances
+furthermore *2
+moreover *2
+additionally *2
+in conclusion
+in today's world
+in today’s world
+it is important to note
+it's important to note
+it’s important to note
+plays a vital role
+plays a crucial role
+plays a pivotal role
+a testament to
+not only … but also
+doesn't lie in … but in
+doesn’t lie in … but in
+not merely … but
+serves as a
+harmonious
+intricate
+profound
+nuanced
+holistic
+deeper understanding
+ever-evolving
+shed light on
+navigate the complexities`;
+const EN_ERR=new Set('becuase becasue beacuse thier recieve recieved seperate seperately definately alot untill wich wether occured begining beleive belive enviroment goverment arguement accomodate tommorow truely buisness concious existance freind garantee independant lenght neccessary noticable occassion persue publically realy refered relevent responsability succesful suprise tecnology teh thats dont doesnt cant wont isnt im ive didnt wasnt arent'.split(' '));
+const EN_COL=new Set('gonna wanna gotta kinda u ur pls plz thx tbh idk lol btw cuz coz ok okay yeah yep nope stuff'.split(' '));
+/* English paragraphs (a student may write in English): the same idea with English signals */
+function analyzeEn(text,ctx){const hits=[],add=(s,e,k,why)=>hits.push({s,e,k,why}),N=normMap(text),words=[];let m;const re=/[A-Za-z’']+/g;while((m=re.exec(text)))words.push({w:m[0],s:m.index,e:m.index+m[0].length});
+  for(const p of ctx.phrEn||[]){p.re.lastIndex=0;const found=[];let q;while((q=p.re.exec(N.n))){const s0=N.map[q.index]??0,e0=(N.map[q.index+q[0].length-1]??s0)+1;found.push([s0,e0])}if(found.length>=p.min)for(const[a,b]of found)if(!hits.some(h=>h.k==='phr'&&h.s<b&&a<h.e))add(a,b,'phr',p.label)}
+  for(const q of text.matchAll(/[A-Za-z]—[A-Za-z]|[«»]/g))add(q.index,q.index+q[0].length,'sym',q[0]);
+  for(const x of words){if(/[’']/.test(x.w))continue;const w=x.w.toLowerCase();if(EN_ERR.has(w)){add(x.s,x.e,'err',x.w);continue}if(EN_COL.has(w)){add(x.s,x.e,'col',x.w);continue}if(x.w==='i')add(x.s,x.e,'typo','i');else if(/(.)\1\1/.test(w))add(x.s,x.e,'typo',x.w)}
+  for(const q of text.matchAll(/\s+[,.;:?!](?=\s|$)/g))add(q.index,q.index+q[0].length,'pun','␣'+q[0].trim());
+  for(const q of text.matchAll(/[,.;?!](?=[A-Za-z])/g))if(!/\d/.test(text[q.index-1]||'')&&!/[A-Z]\.[A-Z]/.test(text.slice(q.index-1,q.index+2)))add(q.index,q.index+1,'pun',q[0]+'·');
+  const nW=words.length,sen=text.split(/[.?!;\n]+/).map(x=>(x.match(/[A-Za-z]+/g)||[]).length).filter(n=>n>0),errs=hits.filter(h=>h.k==='err'||h.k==='typo'||h.k==='pun').length,para=[];
+  if(nW>=40&&!errs)para.push(['perf']);
+  const longS=sen.filter(n=>n>=5);if(longS.length>=4){const mu=longS.reduce((a,b)=>a+b,0)/longS.length,sd=Math.sqrt(longS.reduce((a,b)=>a+(b-mu)**2,0)/longS.length);if(sd/mu<0.3)para.push(['uni'])}
+  if(sen.some(n=>n>=60))para.push(['run']);
+  const W=ctx.w,by={};for(const h of hits)by[h.k]=(by[h.k]||0)+1;for(const[k]of para)by[k]=(by[k]||0)+1;
+  const contrib={};let sc=20;for(const k in by){const[w,cap]=W[k]||[0,0];const v=w>=0?Math.min(cap,w*by[k]):Math.max(cap,w*by[k]);contrib[k]=v;sc+=v}
+  if(nW<12)sc=20+(sc-20)*nW/12;
+  return{t:text,nW,hits:hits.sort((a,b)=>a.s-b.s),para,by,contrib,score:Math.round(Math.max(0,Math.min(100,sc))),short:nW<12,lang:'en'}}
+const SIG_AI=['tan','dia','phr','neg','sym','perf','uni','par','quo','md','inv'],SIG_HU=['err','typo','pun','col','per','run'];
+
+/* phrase list → matchers on the normalised text; "…" = a few words in between, "*N" = counts only from N repeats in the paragraph */
+function phraseMatchers(src){const out=[];for(let line of String(src||'').split('\n')){line=line.trim();if(!line)continue;let min=1;const m=line.match(/\s\*(\d+)$/);if(m){min=+m[1];line=line.slice(0,m.index).trim()}
+  const parts=line.split(/\s*(?:…|\.\.\.)\s*/).map(p=>normWord(p).trim().split(/\s+/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s،,؛:]+')).filter(Boolean);if(!parts.length)continue;
+  const body=parts.join('(?:[\\s،,؛:]+[^\\s،,؛:]+){0,8}?[\\s،,؛:]+');
+  out.push({label:line,min,re:new RegExp(`(?<![\\u0621-\\u064Aa-z])(?:[وفبلك])?${body}(?![\\u0621-\\u064Aa-z])`,'g')})}return out}
+function wordSet(src){return new Set(String(src||'').split(/\s+/).map(normWord).filter(Boolean))}
+
+/* ---------- one paragraph ---------- */
+function sentences(t){return t.split(/[.؟?!؛\n]+/).map(s=>s.trim()).filter(Boolean)}
+function analyzePara(text,ctx){
+  const nAr=(text.match(/[\u0621-\u064A]/g)||[]).length,nLa=(text.match(/[A-Za-z]/g)||[]).length;
+  if(nLa>20&&nLa>nAr*2)return analyzeEn(text,ctx);
+  const hits=[],add=(s,e,k,why)=>hits.push({s,e,k,why}),N=normMap(text),words=[];let m;
+  RE_TOK.lastIndex=0;while((m=RE_TOK.exec(text)))words.push({w:m[0],s:m.index,e:m.index+m[0].length});
+  const nW=words.length,arW=words.filter(x=>RE_AR.test(x.w));
+  /* AI-leaning: tanween and diacritics inside words */
+  for(const x of arW){if(/[\u064B-\u064D]/.test(x.w))add(x.s,x.e,'tan',x.w);else if(/[\u064E-\u0652]/.test(x.w))add(x.s,x.e,'dia',x.w)}
+  /* ready-made phrases */
+  for(const p of ctx.phr){p.re.lastIndex=0;const found=[];let q;while((q=p.re.exec(N.n))){const s=N.map[q.index]??0,ee=N.map[q.index+q[0].length-1]??s;let e=ee+1;while(e<text.length&&/[\u064B-\u0652\u0670\u0640]/.test(text[e]))e++;found.push([s,e])}
+    if(found.length>=p.min)for(const[s,e]of found)if(!hits.some(h=>h.k==='phr'&&h.s<e&&s<h.e))add(s,e,'phr',p.label)}
+  /* style: negation → affirmation (scored per student in scoreSub; a phrase hit inside it is replaced) */
+  for(const p of ctx.neg||[]){p.re.lastIndex=0;let q;while((q=p.re.exec(N.n))){const s=N.map[q.index]??0,e=(N.map[q.index+q[0].length-1]??s)+1;if(hits.some(h=>h.k==='neg'&&h.s<e&&s<h.e))continue;
+    for(let i=hits.length-1;i>=0;i--)if(hits[i].k==='phr'&&hits[i].s<e&&s<hits[i].e)hits.splice(i,1);add(s,e,'neg',p.label)}}
+  /* symbols that are not on a student's keyboard (Word's autocorrect makes curly quotes and … itself, so those count only outside Word) */
+  const symRe=ctx.word?/[«»—]|[\u0621-\u064A]\u0640(?=[\s"'“”«»]|$)/g:/[«»—–…“”‘’]|[\u0621-\u064A]\u0640(?=[\s"'“”«»]|$)/g;
+  symRe.lastIndex=0;while((m=symRe.exec(text)))add(m.index,m.index+m[0].length,'sym',m[0]);
+  /* explanatory brackets and quoted names */
+  const pr=[...text.matchAll(/\(([^()]{1,80})\)/g)];for(const q of pr){const inner=q[1],lat=/[A-Za-z]{3,}/.test(inner);if(lat||pr.length>=2)add(q.index,q.index+q[0].length,'par',lat?'(Latin)':'( )')}
+  for(const q of text.matchAll(/["“«']([^"”»'\n]{2,40})["”»']/g)){if(q[1].trim().split(/\s+/).length<=4)add(q.index,q.index+q[0].length,'quo',q[1])}
+  for(const q of text.matchAll(/\*\*[^*\n]+\*\*|^#{1,4}\s|(?:^|\n)\s*\d+\.\s\*\*/g))add(q.index,q.index+q[0].length,'md',q[0].trim().slice(0,12));
+  for(const q of text.matchAll(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u202F]/g))add(Math.max(0,q.index-1),q.index+1,'inv','U+'+q[0].charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'));
+  /* human-leaning: spelling slips, typing slips, keyboard punctuation, colloquial or personal voice */
+  const inQ=x=>hits.some(h=>(h.k==='quo'||h.k==='par')&&h.s<=x.s&&x.e<=h.e);
+  for(const x of arW){if(inQ(x))continue;const b=stripD(x.w);if(ERR_WORDS.has(b)){add(x.s,x.e,'err',b);continue}
+    const core=b.replace(PROC,'');
+    if(/^[أإ].ت.ا.$/.test(core)||/^[أإ]ست..ا./.test(core)){add(x.s,x.e,'err',b);continue}           // hamza on افتعال/استفعال
+    if(/^(?:[وفبلك])?ال[\u0621-\u064A]{2,}ه$/.test(b)&&!EH_EXCEPT.has(b.replace(/^[وفبلك](?=ال)/,''))&&!/^(?:[وفبلك])?الت..يه$/.test(b)){add(x.s,x.e,'err',b);continue} // ه for ة
+    if(/[ةى][\u0621-\u064A]/.test(b)){add(x.s,x.e,'err',b);continue}                                  // missing space after ة / ى
+    if(/(.)\1\1/.test(b))add(x.s,x.e,'typo',b)}
+  for(let i=1;i<words.length;i++)if(words[i].w===words[i-1].w&&RE_AR.test(words[i].w)&&words[i].w.length>1)add(words[i-1].s,words[i].e,'typo',words[i].w+' '+words[i].w);
+  for(const q of text.matchAll(/\s+[،,.؛؟!:](?=\s|$)/g))add(q.index,q.index+q[0].length,'pun','␣'+q[0].trim());
+  for(const q of text.matchAll(/[،؛؟!,.](?=[\u0621-\u064A])/g))if(!/\d/.test(text[q.index-1]||''))add(q.index,q.index+1,'pun',q[0]+'·');
+  for(const q of text.matchAll(/[\u0621-\u064A]\s*[,?](?!\d)/g))add(q.index+q[0].length-1,q.index+q[0].length,'pun',q[0].slice(-1));
+  const hw=ctx.hum;for(const x of arW){const n=normWord(stripD(x.w)),c=n.replace(/^[وف](?=..)/,'');if(hw.has(n)||hw.has(c))add(x.s,x.e,'col',x.w)}
+  for(const p of PERSONAL){const re=new RegExp(`(?<![\\u0621-\\u064A])(?:[وف])?${p.replace(/\s/g,'\\s+')}(?![\\u0621-\\u064A])`,'g');for(const q of N.n.matchAll(re)){const s=N.map[q.index],e=N.map[q.index+q[0].length-1]+1;add(s,e,'per',text.slice(s,e))}}
+  /* paragraph-level */
+  const sen=sentences(text).map(s=>(s.match(RE_TOK)||[]).length),errs=hits.filter(h=>h.k==='err'||h.k==='typo'||h.k==='pun').length;
+  const para=[];
+  if(arW.length>=30&&!errs)para.push(['perf']);
+  const longS=sen.filter(n=>n>=5);if(longS.length>=4){const mu=longS.reduce((a,b)=>a+b,0)/longS.length,sd=Math.sqrt(longS.reduce((a,b)=>a+(b-mu)**2,0)/longS.length);if(sd/mu<0.3)para.push(['uni'])}
+  if(sen.some(n=>n>=60)||(nW>=40&&!/[.؟?!؛]/.test(text)))para.push(['run']);
+  /* score */
+  const W=ctx.w,by={};for(const h of hits)by[h.k]=(by[h.k]||0)+1;for(const[k]of para)by[k]=(by[k]||0)+1;
+  const contrib={};let sc=20;for(const k in by){const[w,cap]=W[k]||[0,0];const v=w>=0?Math.min(cap,w*by[k]):Math.max(cap,w*by[k]);contrib[k]=v;sc+=v}
+  /* short lines (titles, one-liners) say little */
+  if(nW<12)sc=20+(sc-20)*nW/12;
+  return{t:text,nW,hits:hits.sort((a,b)=>a.s-b.s),para,by,contrib,score:Math.round(Math.max(0,Math.min(100,sc))),short:nW<12}}
+
+/* ---------- traces of a "humanizer" tool: errors added by a machine look different from a person's ---------- */
+const KBR=[[...'ضصثقفغعهخحجد'],[...'شسيبلاتنمكط'],['ئ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ']],KBP={};KBR.forEach((r,y)=>r.forEach((c,x)=>{KBP[c]=[x+[0,.25,.75][y],y]}));KBP['ذ']=[-1,-1];
+const kbAdj=(a,b)=>{const p=KBP[a],q=KBP[b];return!!(p&&q&&Math.hypot(p[0]-q[0],p[1]-q[1])<=1.6)};
+const SPELL=c=>({'أ':'ا','إ':'ا','آ':'ا','ى':'ي'}[c]||c);
+function humanizer(P,src){const out=[],words=[],errAt=[];let wi=0;
+  for(const p of P){if(p.score==null||p.lang==='en')continue;let m;RE_TOK.lastIndex=0;const starts=[];while((m=RE_TOK.exec(p.t))){if(RE_AR.test(m[0]))words.push(stripD(m[0]));starts.push(m.index)}
+    for(const h of p.hits)if(h.k==='err'||h.k==='typo'||h.k==='pun'){let k=starts.findIndex(x=>x>h.s);errAt.push(wi+(k<0?starts.length:k))}wi+=starts.length}
+  /* 1. the same word written right in one place and wrong in another (hamza, ة/ه, ى/ي) */
+  const grp=new Map();for(const w of words){if(w.length<4)continue;const k=[...w].map(SPELL).join('');if(!grp.has(k))grp.set(k,new Map());const g=grp.get(k);g.set(w,(g.get(w)||0)+1)}
+  const mix=[];for(const g of grp.values())if(g.size>1){const v=[...g.keys()];if(v.some(x=>/[أإآى]/.test(x)))mix.push(v.slice(0,2).join(' / '))}
+  if(mix.length>=3)out.push({k:'hzmix',n:mix.length,ex:mix.slice(0,3)});
+  /* 2. one-letter slips between letters that are far apart on the Arabic keyboard */
+  const fr=new Map();for(const w of words)if(w.length>=5)fr.set(w,(fr.get(w)||0)+1);const far=[];
+  for(const[w,c]of fr){if(c!==1)continue;for(const[v,d]of fr){if(d<3||v.length!==w.length||v===w)continue;let diff=[];for(let i=0;i<w.length;i++)if(w[i]!==v[i])diff.push(i);
+      if(diff.length===1){const a=w[diff[0]],b=v[diff[0]];if(SPELL(a)!==SPELL(b)&&!kbAdj(a,b))far.push(v+' → '+w);break}}}
+  if(far.length>=2)out.push({k:'hzkbd',n:far.length,ex:far.slice(0,3)});
+  /* 3. look-alike letters from other alphabets (Persian ی ک, Latin/Cyrillic inside Arabic words, presentation forms) */
+  if(src!=='pdf'){let g=0;const ex=[];for(const p of P){if(p.score==null)continue;for(const m of p.t.matchAll(/\S*(?:[\u06CC\u06A9\u06C1\u06D5\uFB50-\uFDFF\uFE70-\uFEFC]|[\u0621-\u064A][A-Za-z\u0400-\u04FF]|[A-Za-z\u0400-\u04FF][\u0621-\u064A])\S*/g)){g++;if(ex.length<3)ex.push(m[0])}}if(g)out.push({k:'hzglyph',n:g,ex})}
+  /* 4. slips spread at even distances, like a rule "one error every N words" */
+  if(errAt.length>=6){const gaps=[];errAt.sort((a,b)=>a-b);for(let i=1;i<errAt.length;i++)gaps.push(errAt[i]-errAt[i-1]);const mu=gaps.reduce((a,b)=>a+b,0)/gaps.length,sd=Math.sqrt(gaps.reduce((a,b)=>a+(b-mu)**2,0)/gaps.length);if(mu>=4&&sd/mu<0.35)out.push({k:'hzeven',n:errAt.length,ex:[Math.round(mu)+'']})}
+  /* 5. stock phrases and many slips in the same paragraph */
+  const cl=P.filter(p=>p.score!=null&&(p.by.phr||0)>=2&&((p.by.err||0)+(p.by.typo||0))>=3).length;if(cl)out.push({k:'hzclash',n:cl,ex:[]});
+  return out}
+const HZ_PTS={hzmix:[6,24],hzkbd:[4,12],hzglyph:[15,25],hzeven:[10,10],hzclash:[8,16]};
+
+/* ---------- one submission: paragraphs + the technical evidence of its files ---------- */
+function scoreSub(sub,ctx){
+  const P=[];for(const f of sub.files)if(f.paras)for(const t of f.paras){const word=f.kind==='docx'||(f.kind==='html'&&f.tech&&f.tech.word)||(f.kind==='pdf'&&f.tech&&/word/i.test((f.tech.producer||'')+(f.tech.creator||'')));
+      P.push(Object.assign(analyzePara(t,Object.assign({},ctx,{word})),{f:f.name}))}
+  /* disclosure sentences: shown apart; a paragraph that is mostly a disclosure is not scored */
+  const DS=[];for(const p of P){const d=findDisc(p.t,ctx.disc);if(!d.length)continue;let w=0;
+    for(const x of d){DS.push(x);p.hits.push({s:x.s,e:x.e,k:'disc',why:x.t});w+=(x.t.match(/[\u0621-\u064AA-Za-z0-9]+/g)||[]).length}
+    p.hits.sort((a,b)=>a.s-b.s);if(p.nW&&w/p.nW>=0.6){p.score=null;p.disc=true}}
+  /* humanizer traces: when found, the "human" slips are probably added by the tool, so they no longer lower the score */
+  const src=sub.files.every(f=>f.kind==='pdf')?'pdf':'';const HZ=humanizer(P,src);let hzPts=0;
+  for(const h of HZ){const[w,cap]=(ctx.hz&&ctx.hz[h.k])||HZ_PTS[h.k];h.pts=Math.min(cap,w*(h.k==='hzglyph'?(h.n>=3?2:1):h.n));if(h.k==='hzglyph')h.pts=Math.min(cap,h.n>=3?25:15);hzPts+=h.pts}
+  const off=hzPts>=15;if(off)for(const p of P){if(p.score==null)continue;let sc=20;for(const k in p.contrib){if(k==='err'||k==='typo'||k==='pun'||k==='run'){p.contrib[k]=0;continue}sc+=p.contrib[k]}if(p.nW<12)sc=20+(sc-20)*p.nW/12;p.score=Math.round(Math.max(0,Math.min(100,sc)));p.hzOff=true}
+  const SP=P.filter(p=>p.score!=null),words=P.reduce((a,p)=>a+p.nW,0),use=SP.filter(p=>!p.short),U=use.length?use:SP;
+  let textScore=null;if(U.length&&U.every(p=>p.score!=null)){const mx=Math.max(...U.map(p=>p.score)),tw=U.reduce((a,p)=>a+p.nW,0)||1,mean=U.reduce((a,p)=>a+p.score*p.nW,0)/tw;textScore=0.55*mx+0.45*mean}
+  /* reasons from the text: total effect of each signal */
+  const R=[],agg={},ex={};for(const p of P)if(!p.disc)for(const k in p.contrib){agg[k]=(agg[k]||0)+p.contrib[k]*Math.max(.3,Math.min(1,p.nW/40));(ex[k]=ex[k]||[]);for(const h of p.hits)if(h.k===k&&ex[k].length<4&&!ex[k].includes(h.why))ex[k].push(h.why)}
+  for(const k in agg){if(k==='neg')continue;const n=P.reduce((a,p)=>a+(p.disc?0:(p.by[k]||0)),0);R.push({k,pts:agg[k],n,ex:ex[k]||[],off:off&&(k==='err'||k==='typo'||k==='pun'||k==='run')})}
+  /* technical evidence */
+  const T=ctx.tech,tech=[];let tsum=0;const tr=(k,pts,arg)=>{tech.push({k,pts,arg});tsum+=pts};
+  for(const f of sub.files){const t=f.tech||{};
+    if(t.links&&t.links.length)tr('link',T.link,t.links[0]);
+    if(f.kind==='html'){if(t.gpt&&t.gpt.length)tr('gpt',T.gpt,t.gpt.join(', '));if(t.word)tr('word',T.word);else if(t.plain)tr('plain',0);if(t.invis&&!t.word)tr('invis',T.invis,t.invis)}
+    if(f.kind==='docx'){const w=f.words||0;
+      if(t.noRecord)tr('norec',0,t.app||'');
+      else if(t.totalTime!=null&&w>=100){const wpm=w/Math.max(1,t.totalTime);if(t.totalTime<=1)tr('speed',T.speed,[w,t.totalTime]);else if(wpm>60)tr('speed',T.speed,[w,t.totalTime]);else if(wpm>40)tr('speed2',T.speed2,[w,t.totalTime]);else if(wpm<15)tr('slow',T.slow,[w,t.totalTime]);else tr('time',0,[w,t.totalTime])}
+      if(t.topShare!=null&&w>=150){if(t.topShare>=0.9)tr('onesess',T.onesess,Math.round(t.topShare*100));else if(t.sessions>=4&&t.topShare<0.6)tr('manysess',T.manysess,t.sessions)}
+      if(t.revision!=null&&t.revision<=2&&w>=200)tr('lowrev',T.lowrev,t.revision);
+      if(t.paste)tr('paste',T.paste,t.paste)}
+    if(f.kind==='pdf'){if(t.browser)tr('browser',T.browser,t.producer);else if(t.producer||t.creator)tr('pdfsrc',0,t.creator||t.producer)}
+    if(f.kind==='pptx'||f.kind==='odp'){const ai=(t.media||[]).filter(x=>x.ai);if(ai.length)tr('aiimg',T.aiimg,{n:ai.length+' / '+t.media.length+' ('+ai[0].n+')',by:ai[0].by});
+      if(!t.noRecord&&t.totalTime!=null&&t.slides>=5&&t.totalTime/t.slides<1)tr('pptFast',T.pptFast,[t.slides,t.totalTime]);if(t.colonLead)tr('pptColon',T.pptColon,t.colonLead);
+      if(t.gen)tr('pptGen',0,t.gen);if(t.credit)tr('pptCredit',0,t.credit)}
+    if(t.img){if(t.ai)tr(t.ai==='iptcPart'?'aiimgPart':'aiimg',t.ai==='iptcPart'?T.aiimgPart:T.aiimg,{n:f.name,ai:t.ai,by:t.c2paBy||t.ds||t.sdKey||''});else if(t.aiSize)tr('aisize',T.aisize,{n:f.name,s:t.w+'×'+t.h});
+      const d=t.dto||t.dt;if(ctx.released&&d&&new Date(d.replace(/^(\d{4}):(\d\d):(\d\d)/,'$1-$2-$3'))<new Date(ctx.released))tr('imgEarly',T.imgEarly,{n:f.name,d:d.slice(0,10).replace(/:/g,'-')})}
+    if(ctx.released&&(f.kind==='docx'||f.kind==='pptx'||f.kind==='odp')&&t.created&&new Date(t.created)<new Date(ctx.released))tr('early',T.early,String(t.created).slice(0,10));
+    const au=f.kind==='docx'||f.kind==='pptx'||f.kind==='odp'?t.creator:f.kind==='pdf'?t.author:'';if(au&&!nameMatch(au,sub.name))tr('creator',/[\u0600-\u06FF]/.test(au)===/[\u0600-\u06FF]/.test(sub.name)?T.creator:0,au)}
+  if(sub.imgTwin&&sub.imgTwin.length)tr('imgtwin',T.imgtwin,sub.imgTwin.join('، '));
+  if(sub.sim){if(sub.sim.top&&sub.sim.top.c>=0.35)tr('pair',T.pair,[sub.sim.top.name,Math.round(sub.sim.top.c*100)]);if(sub.sim.shared>=0.05&&sub.sim.sharedN>=5)tr('shared',T.shared,Math.round(sub.sim.shared*100))}
+  for(const h of HZ)tr(h.k,h.pts,{n:h.n,ex:h.ex});
+  {const H=P.filter(p=>p.lang!=='en').flatMap(p=>p.hits.filter(h=>h.k==='neg').map(h=>p.t.slice(h.s,h.e)));const n=H.length;
+   if(n){const per=T.neg??8,one=T.neg1??3;tr('neg',n===1?one:Math.min(per*3,per*n),{n,ex:H.slice(0,3).map(x=>x.length>60?x.slice(0,57)+'…':x)})}}if(off)tr('hzoff',0);
+  if(SP.length&&SP.every(p=>p.lang==='en'))tr('langEn',0);
+  /* uncheckable parts */
+  const bad=sub.files.filter(f=>(!f.paras||!f.paras.length)&&!(f.tech&&f.tech.img));for(const f of sub.files)if(f.tech&&f.tech.broken)tr('broken',0,f.tech.broken);
+  let score=null;if(textScore==null&&tech.some(x=>x.k==='aiimg'||x.k==='aiimgPart'))score=Math.round(Math.max(0,Math.min(100,20+tsum)));else if(textScore!=null)score=Math.round(Math.max(0,Math.min(100,textScore+tsum)));
+  const th=ctx.th,level=score==null?'none':score>=th.high?'high':score>=th.rev?'rev':'low';
+  return{disc:DS.length?{types:[...new Set(DS.flatMap(x=>x.types))].filter((k,i,a)=>k!=='other'||a.length===1),txt:DS.map(x=>x.t)}:null,en:SP.length>0&&SP.every(p=>p.lang==='en'),paras:P,words,score,textScore:textScore==null?null:Math.round(textScore),reasons:R,tech,level,bad,hz:off}}
+const GENERIC=/^(user|admin|administrator|owner|hp|dell|lenovo|asus|acer|pc|windows user|microsoft office user|office|student|mac|apple|ipad|iphone|المستخدم|مستخدم|\s*)$/i;
+function nameMatch(a,b){if(GENERIC.test(String(a).trim()))return true;const tk=s=>normWord(String(s)).replace(/[^\u0621-\u064Aa-z\s]/g,' ').split(/\s+/).filter(x=>x.length>=3);const A=tk(a),B=new Set(tk(b));if(!A.length||!B.size)return true;return A.some(x=>B.has(x))}
+
+/* ---------- similarity between students: shared 3-word sequences ---------- */
+function shingles(sub){const toks=[];for(const f of sub.files)for(const t of f.paras||[]){const n=normMap(t).n;for(const w of n.match(/[\u0621-\u064Aa-z0-9]+/g)||[])toks.push(w.replace(/^(و|ف|ب|ل)?ال/,''))}
+  const S=new Set();for(let i=0;i+2<toks.length;i++){if(toks[i].length+toks[i+1].length+toks[i+2].length<7)continue;S.add(toks[i]+' '+toks[i+1]+' '+toks[i+2])}return S}
+function similarity(subs){const sh=subs.map(shingles),cnt=new Map();for(const S of sh)for(const g of S)cnt.set(g,(cnt.get(g)||0)+1);
+  const pairs=[];for(let i=0;i<subs.length;i++)for(let j=i+1;j<subs.length;j++){const A=sh[i],B=sh[j];if(A.size<8||B.size<8)continue;let k=0;const[a,b]=A.size<B.size?[A,B]:[B,A];for(const g of a)if(b.has(g))k++;const c=k/Math.min(A.size,B.size);if(c>=0.08)pairs.push({a:subs[i].id,b:subs[j].id,c,k})}
+  pairs.sort((x,y)=>y.c-x.c);
+  subs.forEach((s,i)=>{const S=sh[i];let n=0;for(const g of S)if(cnt.get(g)>=3)n++;const best=pairs.find(p=>p.a===s.id||p.b===s.id);const o=best?subs.find(x=>x.id===(best.a===s.id?best.b:best.a)):null;
+    s.sim={shared:S.size?n/S.size:0,sharedN:n,top:best?{id:o.id,name:o.name,c:best.c}:null}});
+  return{pairs,sh}}
+/* which characters of a text belong to 3-word sequences found in another set */
+function sharedSpans(text,other){const N=normMap(text),toks=[];let m;const re=/[\u0621-\u064Aa-z0-9]+/g;while((m=re.exec(N.n)))toks.push({w:m[0].replace(/^(و|ف|ب|ل)?ال/,''),s:N.map[m.index],e:N.map[m.index+m[0].length-1]+1});
+  const on=new Array(toks.length).fill(false);for(let i=0;i+2<toks.length;i++)if(other.has(toks[i].w+' '+toks[i+1].w+' '+toks[i+2].w))on[i]=on[i+1]=on[i+2]=true;
+  const out=[];for(let i=0;i<toks.length;i++)if(on[i]){let j=i;while(j+1<toks.length&&on[j+1])j++;out.push({s:toks[i].s,e:toks[j].e,k:'sim'});i=j}return out}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={DEF_DISC_T,DEF_DISC_V,findDisc,discMatchers,DEF_NEG,DEF_PHRASES_EN,analyzeEn,humanizer,HZ_PTS,analyzePara,scoreSub,phraseMatchers,wordSet,similarity,sharedSpans,normMap,DEF_PHRASES,DEF_HUMAN,DEF_W,DEF_TECH,DEF_TH,SIG_AI,SIG_HU};
+
+/* ---------- zip (no libraries) ---------- */
+async function zipEntries(file){
+  const size=file.size,tail=await file.slice(Math.max(0,size-66000),size).arrayBuffer(),dv=new DataView(tail);let e=-1;
+  for(let i=tail.byteLength-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('The file is not a valid ZIP');
+  const n=dv.getUint16(e+10,true),cdSize=dv.getUint32(e+12,true),cdOff=dv.getUint32(e+16,true);
+  if(cdOff===0xFFFFFFFF)throw new Error('The ZIP file is too large (ZIP64). Split it into smaller parts');
+  const cd=await file.slice(cdOff,cdOff+cdSize).arrayBuffer(),v=new DataView(cd),u8=new Uint8Array(cd),out=[];let p=0;const td=new TextDecoder('utf-8');
+  for(let i=0;i<n;i++){if(v.getUint32(p,true)!==0x02014b50)break;
+    const method=v.getUint16(p+10,true),csize=v.getUint32(p+20,true),usize=v.getUint32(p+24,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);
+    out.push({name:td.decode(u8.subarray(p+46,p+46+nl)),method,csize,usize,off});p+=46+nl+xl+cl}
+  return out}
+
+/* pure-JS inflate, used when DecompressionStream is missing or fails (port of the tinf algorithm) */
+const inflateRaw=(()=>{
+  const T=()=>({t:new Uint16Array(16),s:new Uint16Array(288)}),lt0=T(),dt0=T(),lbits=new Uint8Array(30),lbase=new Uint16Array(30),dbits=new Uint8Array(30),dbase=new Uint16Array(30),offs=new Uint16Array(16),lens=new Uint8Array(320),ct=T();
+  const cl=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  function bb(bits,base,delta,first){let i,sum;for(i=0;i<delta;i++)bits[i]=0;for(i=0;i<30-delta;i++)bits[i+delta]=i/delta|0;for(sum=first,i=0;i<30;i++){base[i]=sum;sum+=1<<bits[i]}}
+  bb(lbits,lbase,4,3);bb(dbits,dbase,2,1);lbits[28]=0;lbase[28]=258;
+  (function(){let i;for(i=0;i<7;i++)lt0.t[i]=0;lt0.t[7]=24;lt0.t[8]=152;lt0.t[9]=112;for(i=0;i<24;i++)lt0.s[i]=256+i;for(i=0;i<144;i++)lt0.s[24+i]=i;for(i=0;i<8;i++)lt0.s[168+i]=280+i;for(i=0;i<112;i++)lt0.s[176+i]=144+i;for(i=0;i<5;i++)dt0.t[i]=0;dt0.t[5]=32;for(i=0;i<32;i++)dt0.s[i]=i})();
+  function build(t,l,o,n){let i,sum;for(i=0;i<16;i++)t.t[i]=0;for(i=0;i<n;i++)t.t[l[o+i]]++;t.t[0]=0;for(sum=0,i=0;i<16;i++){offs[i]=sum;sum+=t.t[i]}for(i=0;i<n;i++)if(l[o+i])t.s[offs[l[o+i]]++]=i}
+  return function(src,outLen){
+    const d={src,i:0,tag:0,bc:0,out:new Uint8Array(outLen),n:0},lt=T(),dt=T();
+    const bit=()=>{if(!d.bc--){d.tag=d.src[d.i++];d.bc=7}const b=d.tag&1;d.tag>>>=1;return b};
+    const rb=(num,base)=>{if(!num)return base;while(d.bc<24){d.tag|=d.src[d.i++]<<d.bc;d.bc+=8}const v=d.tag&(0xffff>>>(16-num));d.tag>>>=num;d.bc-=num;return v+base};
+    const sym=t=>{while(d.bc<24){d.tag|=d.src[d.i++]<<d.bc;d.bc+=8}let sum=0,cur=0,len=0,tag=d.tag;do{cur=2*cur+(tag&1);tag>>>=1;len++;sum+=t.t[len];cur-=t.t[len]}while(cur>=0);d.tag=tag;d.bc-=len;return t.s[sum+cur]};
+    const block=(a,b)=>{for(;;){let s=sym(a);if(s===256)return;if(s<256)d.out[d.n++]=s;else{s-=257;const len=rb(lbits[s],lbase[s]),ds=sym(b),from=d.n-rb(dbits[ds],dbase[ds]);for(let k=from;k<from+len;k++)d.out[d.n++]=d.out[k]}}};
+    let fin;do{fin=bit();const ty=rb(2,0);
+      if(ty===0){while(d.bc>8){d.i--;d.bc-=8}let len=d.src[d.i+1];len=256*len+d.src[d.i];d.i+=4;for(let k=len;k;k--)d.out[d.n++]=d.src[d.i++];d.bc=0}
+      else if(ty===1)block(lt0,dt0);
+      else if(ty===2){const hl=rb(5,257),hd=rb(5,1),hc=rb(4,4);let i,num,s;for(i=0;i<19;i++)lens[i]=0;for(i=0;i<hc;i++)lens[cl[i]]=rb(3,0);build(ct,lens,0,19);
+        for(num=0;num<hl+hd;){s=sym(ct);if(s===16){const p=lens[num-1];for(let k=rb(2,3);k;k--)lens[num++]=p}else if(s===17){for(let k=rb(3,3);k;k--)lens[num++]=0}else if(s===18){for(let k=rb(7,11);k;k--)lens[num++]=0}else lens[num++]=s}
+        build(lt,lens,0,hl);build(dt,lens,hl,hd);block(lt,dt)}
+      else throw new Error('Damaged ZIP data')}while(!fin);
+    return d.out}})();
+async function inflateBlob(raw,usize){return new Blob([inflateRaw(new Uint8Array(await raw.arrayBuffer()),usize)])}
+async function zipRead(file,en){
+  const h=new DataView(await file.slice(en.off,en.off+30).arrayBuffer()),s=en.off+30+h.getUint16(26,true)+h.getUint16(28,true),raw=file.slice(s,s+en.csize);
+  if(en.method===0)return raw;
+  if(en.method===8){
+    if(typeof DecompressionStream!=='undefined'&&!window.__noDS){try{return await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}catch(e){}}
+    return await inflateBlob(raw,en.usize)}
+  throw new Error('Unsupported compression method')}
+
+/* ================= Check — file readers (browser) =================
+   Moodle ZIP → students → files. Each file gives paragraphs (text) and "tech" (traces of where the text came from). */
+const KIND=n=>{const e=(/\./.test(n)?n.split('.').pop():'').toLowerCase();return e==='html'||e==='htm'?'html':e==='docx'?'docx':e==='pptx'?'pptx':e==='odp'?'odp':e==='key'?'key':e==='csv'?'csv':e==='pdf'?'pdf':e==='txt'?'txt':/^(jpe?g|png|heic|heif|webp|gif|bmp|tiff?)$/.test(e)?'img':e==='doc'?'doc':'other'};
+const JUNK=e=>!e.name.endsWith('/')&&!/(^|\/)(__MACOSX|\.DS_Store|Thumbs\.db)/i.test(e.name)&&!/(^|\/)\._/.test(e.name);
+function parseFolder(f){const m=f.match(/(?:^|_)(\d{4,})(?:_|$)/);const sid=m?m[1]:'';let n=f.replace(/assignsubmission_[a-z]*_?/gi,'');if(sid)n=n.replace(sid,'');n=n.replace(/_+/g,' ').trim();return{sid,name:n||f}}
+const STU_RE=/_assignsubmission_/i,SID_RE=/(?:^|_)\d{4,}(?:_|$)/;
+function studentFolder(p){for(let i=0;i<p.length;i++)if(STU_RE.test(p[i]))return p[i];for(let i=0;i<p.length;i++)if(SID_RE.test(p[i]))return p[i];return p.length?p[p.length-1]:''}
+const LINK_RE=/utm_source=(chatgpt|openai|perplexity|copilot|gemini|claude)|https?:\/\/(chatgpt\.com|chat\.openai\.com|www\.perplexity\.ai|gemini\.google\.com|claude\.ai|copilot\.microsoft\.com)/i;
+const cleanTxt=s=>s.replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').trim();
+const splitParas=t=>cleanTxt(t).split(/\n\s*\n|\n(?=\s*(?:\d+[.)-]|[-•●▪]|أولاً|ثانياً|ثالثاً|أولا|ثانيا|ثالثا)\s)/).map(x=>x.replace(/\n/g,' ').replace(/[ \t]{2,}/g,' ').trim()).filter(x=>x.length>1);
+
+/* ---------- Moodle online text (HTML) ---------- */
+function readHtml(src){
+  const doc=new DOMParser().parseFromString(src,'text/html'),body=doc.body||doc.documentElement,tech={};
+  /* where it came from */
+  tech.word=/class="?Mso|mso-|<!--\[if !supportLists\]-->|urn:schemas-microsoft-com:office/i.test(src);
+  const gpt=[];
+  if(/\sdata-(start|end|message-author-role|message-id|testid)=/.test(src))gpt.push('data-*');
+  if(/white-space:\s*pre-wrap/i.test(src))gpt.push('pre-wrap');
+  const nStrong=body.querySelectorAll('strong,b').length,nH=body.querySelectorAll('h1,h2,h3,h4').length,nLi=body.querySelectorAll('li').length;
+  if(!tech.word&&nH>=2&&nLi>=3)gpt.push('h2/h3 + ul/li');
+  if(!tech.word&&nStrong>=4&&(nLi>=3||nH>=1))gpt.push('<strong>');
+  const txt=body.textContent||'';
+  if(/\*\*[^*\n]{2,}\*\*|(^|\n)#{2,4}\s/.test(txt))gpt.push('Markdown');
+  tech.gpt=gpt;
+  tech.links=[...body.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(h=>LINK_RE.test(h));
+  if(LINK_RE.test(txt))tech.links.push((txt.match(/\S*(utm_source=\w+|chatgpt\.com)\S*/)||[''])[0]);
+  const inv=(src.match(/[​-‏⁠﻿ ]|&#8203;|&#x200b;|&zwnj;|&zwj;|&lrm;|&rlm;/gi)||[]).length;if(inv)tech.invis=inv;
+  tech.plain=!tech.word&&!gpt.length&&!body.querySelector('[style],[class],span,font');
+  /* paragraphs: the innermost block elements, <br> as line break */
+  body.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+  body.querySelectorAll('script,style,head,title,meta,xml').forEach(e=>e.remove());
+  const BL='p,li,h1,h2,h3,h4,h5,h6,blockquote,pre,div,td,dd,dt';const paras=[];
+  const leaves=[...body.querySelectorAll(BL)].filter(e=>!e.querySelector(BL));
+  if(leaves.length){for(const e of leaves){const t=(e.textContent||'').replace(/ /g,' ');for(const p of splitParas(t))paras.push(p)}
+    /* loose text directly in body */
+    const loose=[...body.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent).join('\n\n');if(loose.trim())paras.push(...splitParas(loose))}
+  else paras.push(...splitParas(body.textContent||''));
+  return{paras,tech}}
+
+/* ---------- Word (.docx): text, writing sessions (rsid), editing time, authors, links, pasted formatting ---------- */
+async function readDocx(blob){
+  const ens=(await zipEntries(blob)),get=async n=>{const e=ens.find(x=>x.name===n);if(!e)return null;return await (await zipRead(blob,e)).text()};
+  const X=s=>s?new DOMParser().parseFromString(s,'application/xml'):null,tag=(d,n)=>d?[...d.getElementsByTagName(n)]:[],one=(d,n)=>{const e=tag(d,n)[0];return e?e.textContent.trim():''};
+  const doc=X(await get('word/document.xml'));if(!doc)throw new Error('docx: word/document.xml missing');
+  const app=X(await get('docProps/app.xml')),core=X(await get('docProps/core.xml')),set=X(await get('word/settings.xml')),rels=await get('word/_rels/document.xml.rels');
+  const tech={};
+  if(app){tech.app=[one(app,'Application'),one(app,'AppVersion')].filter(Boolean).join(' ');const tt=one(app,'TotalTime');tech.totalTime=tt!==''?+tt:null;const w=one(app,'Words');if(w)tech.appWords=+w}
+  if(core){tech.creator=one(core,'dc:creator');tech.lastBy=one(core,'cp:lastModifiedBy');const r=one(core,'cp:revision');tech.revision=r!==''?+r:null;tech.created=one(core,'dcterms:created');tech.modified=one(core,'dcterms:modified')}
+  tech.noRecord=!app||tech.totalTime==null||/google|pages|libre|wps|onlyoffice/i.test(tech.app||'');
+  if(set)tech.rsids=tag(set,'w:rsid').length;
+  /* paragraphs + characters per writing session + formatting groups */
+  const paras=[],sess={},fmt={};let total=0,shd=0;
+  for(const p of tag(doc,'w:p')){if(p.closest&&p.parentNode&&p.parentNode.nodeName==='w:txbxContent')continue;let t='';const pr=p.getAttribute('w:rsidR')||p.getAttribute('w:rsidRDefault')||'?';
+    for(const r of tag(p,'w:r')){let rt='';for(const c of r.childNodes){if(c.nodeName==='w:t')rt+=c.textContent;else if(c.nodeName==='w:tab')rt+='\t';else if(c.nodeName==='w:br'||c.nodeName==='w:cr')rt+='\n'}
+      if(!rt)continue;t+=rt;const n=rt.replace(/\s/g,'').length;total+=n;const rs=r.getAttribute('w:rsidR')||pr;sess[rs]=(sess[rs]||0)+n;
+      const rp=tag(r,'w:rPr')[0];let f='',sz='';if(rp){const rf=tag(rp,'w:rFonts')[0];if(rf)f=rf.getAttribute('w:cs')||rf.getAttribute('w:ascii')||rf.getAttribute('w:hAnsi')||'';const z=tag(rp,'w:szCs')[0]||tag(rp,'w:sz')[0];if(z)sz=z.getAttribute('w:val');const sh=tag(rp,'w:shd')[0];if(sh&&!/^(auto|FFFFFF|ffffff)?$/.test(sh.getAttribute('w:fill')||''))shd+=n}
+      fmt[f+'|'+sz]=(fmt[f+'|'+sz]||0)+n}
+    for(const q of splitParas(t))paras.push(q)}
+  const shares=Object.values(sess).sort((a,b)=>b-a).map(v=>v/(total||1));
+  tech.sessions=shares.filter(v=>v>=0.02).length;tech.topShare=total?shares[0]:null;
+  const fg=Object.values(fmt).filter(v=>v/(total||1)>=0.05).length;if(shd/(total||1)>=0.05||fg>=4)tech.paste=shd?'shading':'fonts '+fg;
+  /* links */
+  const links=[];if(rels)for(const m of rels.matchAll(/Target="([^"]+)"/g))if(LINK_RE.test(m[1]))links.push(m[1].replace(/&amp;/g,'&'));
+  for(const it of tag(doc,'w:instrText'))if(LINK_RE.test(it.textContent))links.push(it.textContent.trim());
+  const all=paras.join('\n');if(LINK_RE.test(all))links.push((all.match(/\S*(utm_source=\w+|chatgpt\.com)\S*/)||[''])[0]);
+  tech.links=links;
+  return{paras,tech}}
+
+/* ---------- PDF: text layer + who produced it (no Word history survives in a PDF) ---------- */
+let pdfLib=null;
+async function pdfjs(){if(!pdfLib){const base=new URL('./',location.href).href,m=await import(base+'pdf.min.mjs');m.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';pdfLib={m,base}}return pdfLib}
+const pdfDate=s=>{const m=String(s||'').match(/D:(\d{4})(\d\d)?(\d\d)?(\d\d)?(\d\d)?/);return m?`${m[1]}-${m[2]||'01'}-${m[3]||'01'} ${m[4]||'00'}:${m[5]||'00'}`:''};
+/* some PDFs (e.g. printed from a browser) keep Arabic in visual order: «ةبرجت» instead of «تجربة». A line where words end in «لا» more than they start with «ال» is turned back. */
+const MIR={'(':')',')':'(','[':']',']':'[','{':'}','}':'{','«':'»','»':'«','<':'>','>':'<'};
+function fixRtl(s){const w=s.normalize('NFKC').match(/[\u0621-\u064A\u064B-\u0652]+/g)||[];if(w.length<2)return s;let a=0,b=0;for(const x of w){if(/^ال/.test(x))a++;if(/لا$/.test(x)&&x.length>3)b++}
+  if(b<=a)return s;let r=[...s].reverse().join('').replace(/[()[\]{}«»<>]/g,c=>MIR[c]);
+  return r.replace(/[A-Za-z0-9][A-Za-z0-9 .,:;\-_\/%'"]*[A-Za-z0-9]|[A-Za-z0-9]/g,m=>[...m].reverse().join(''))}
+/* one line of a PDF: right-to-left lines are put in reading order by position; Latin runs inside them keep left-to-right order */
+function lineText(items){const strong=x=>/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(x.s)?'r':/[A-Za-z0-9]/.test(x.s)?'l':'n';
+  const nr=items.filter(x=>strong(x)==='r').length,nl=items.filter(x=>strong(x)==='l').length;if(nr<=nl)return items.map(x=>x.s).join('');
+  /* a vowel mark arrives just before the letter it sits on (visual order): join it to that letter */
+  const mk=x=>{const n=x.s.normalize('NFKC').replace(/[\s\u0640]/g,'');return n&&/^[\u064B-\u065F\u0670]+$/.test(n)?n:null};const base=[];
+  for(let i=0;i<items.length;i++){const m=mk(items[i]);if(m){let j=i+1;while(j<items.length&&!items[j].s.trim())j++;if(j<items.length&&!mk(items[j])){items[j]=Object.assign({},items[j],{s:items[j].s.normalize('NFKC')+m})}continue}base.push(items[i])}
+  const R=base.filter(x=>x.s.length).sort((a,b)=>(b.x+b.w)-(a.x+a.w));
+  const out=[];
+  for(let i=0;i<R.length;){if(strong(R[i])==='l'){let j=i;while(j+1<R.length&&strong(R[j+1])!=='r')j++;while(j>i&&strong(R[j])==='n')j--;out.push(...R.slice(i,j+1).reverse());i=j+1}else{out.push(R[i]);i++}}
+  return out.map(x=>x.s).join('')}
+async function readPdf(blob){const{m,base}=await pdfjs(),data=new Uint8Array(await blob.arrayBuffer());
+  const task=m.getDocument({data,wasmUrl:base,isEvalSupported:false,enableXfa:false}),doc=await task.promise,tech={links:[]};const lines=[];
+  try{const md=await doc.getMetadata().catch(()=>null),i=(md&&md.info)||{};
+    tech.producer=i.Producer||'';tech.creator=i.Creator||'';tech.author=i.Author||'';tech.created=pdfDate(i.CreationDate);tech.modified=pdfDate(i.ModDate);tech.pages=doc.numPages;
+    const pc=(tech.producer+' '+tech.creator);tech.browser=/skia|chrom|mozilla|safari|webkit|quartz pdfcontext|firefox|edge/i.test(pc)&&!/google docs|word|libreoffice|pages/i.test(pc);
+    for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n);const tc=await pg.getTextContent();let cur=[],lastY=null,lh=0;
+      const flush=y=>{if(cur.length)lines.push({t:lineText(cur),y,h:lh,p:n});cur=[]};
+      for(const it of tc.items){if(!('str' in it))continue;const y=it.transform[5],h=Math.abs(it.transform[3])||it.height||10;
+        if(lastY!=null&&Math.abs(y-lastY)>h*0.5)flush(lastY);
+        cur.push({s:it.str,x:it.transform[4],w:it.width||0,d:it.dir});lh=h;lastY=y;if(it.hasEOL){flush(y);lastY=null}}
+      flush(lastY);
+      try{for(const a of await pg.getAnnotations())if(a.url&&LINK_RE.test(a.url))tech.links.push(a.url)}catch(e){}
+      pg.cleanup()}}
+  finally{task.destroy()}
+  /* lines → paragraphs: a bigger vertical gap or a new page starts a paragraph */
+  const L=lines.map(l=>({...l,t:fixRtl(l.t.replace(/\s+/g,' ').trim()).normalize('NFKC')}));const paras=[];let cur='',prev=null;
+  for(const l of L){if(!l.t||!/[\p{L}\p{N}]/u.test(l.t)){if(l.t)cur+=l.t;continue}
+    const gap=prev&&prev.p===l.p&&prev.y!=null&&l.y!=null?Math.abs(prev.y-l.y):0;
+    if(prev&&(prev.p!==l.p&&/[.؟?!:]$/.test(prev.t)||gap>Math.max(prev.h,l.h)*1.9)){if(cur)paras.push(cur);cur=''}
+    cur+=(cur?' ':'')+l.t;prev=l}
+  if(cur)paras.push(cur);
+  const all=paras.join('\n');if(LINK_RE.test(all))tech.links.push((all.match(/\S*(utm_source=\w+|chatgpt\.com)\S*/)||[''])[0]);
+  tech.noText=!all.replace(/\s/g,'').length;
+  return{paras:paras.filter(p=>p.length>1),tech}}
+
+async function readTxt(blob){const b=new Uint8Array(await blob.arrayBuffer());let t=new TextDecoder('utf-8').decode(b);if(/�/.test(t)){try{t=new TextDecoder('windows-1256').decode(b)}catch(e){}}
+  const tech={links:[]};if(LINK_RE.test(t))tech.links.push((t.match(/\S*(utm_source=\w+|chatgpt\.com)\S*/)||[''])[0]);return{paras:splitParas(t),tech}}
+
+/* a PDF whose font map is broken (e.g. Word 2010 + Simplified Arabic) gives wrong letters: «على» → «عمى», «الإسلامية» → «اإلسالمية».
+   Signs that never occur in real Arabic text: few common function words, lam-alef reversed at the start of words, tanween in the middle of a word. */
+const FW=new Set('في من على إلى الى أن ان التي الذي هذا هذه ما لا مع عن كان كانت هو هي أو او بين كل قد ثم بل لم لن حيث كما ذلك تلك عند بعد قبل لكن إن إذا اذا منذ حتى أي اي'.split(' '));
+function quality(ps){const w=ps.join(' ').match(/[\u0621-\u064A\u064B-\u0652]+/g)||[];if(w.length<60)return null;
+  let fw=0,lr=0,mt=0;for(const x0 of w){const x=x0.replace(/[\u064B-\u0652]/g,'');if(FW.has(x)||(x[0]==='و'&&FW.has(x.slice(1))))fw++;if(/^(و|ب|ف|ك|ل)?(اال|اإل|األ|اآل)/.test(x))lr++;if(/[\u064B-\u064D](?![اى]?[\u064B-\u0652]*$)[\u0621-\u064A]/.test(x0))mt++}
+  const a=fw/w.length,b=lr/w.length,c=mt/w.length;return(a<0.08||b>0.01||c>0.01)?{fw:Math.round(a*100),lr:Math.round(b*1000)/10,mt:Math.round(c*1000)/10}:null}
+/* long reports: stop at the references list */
+function cutRefs(ps){if(ps.length<12)return ps;for(let i=Math.floor(ps.length*0.6);i<ps.length;i++){if(/^\s*(قائمة\s+)?(المراجع|المصادر|المصادر\s+والمراجع|المراجع\s+والمصادر)\s*:?\s*$|^\s*(references|bibliography)\s*:?\s*$/i.test(ps[i]))return ps.slice(0,i)}return ps}
+/* ---------- images: EXIF (camera, dates, software), XMP / IPTC digital source type, C2PA, Stable-Diffusion text chunks, size ---------- */
+function exifParse(u8,start){const out={};try{const le=u8[start]===0x49,dv=new DataView(u8.buffer,u8.byteOffset+start,Math.min(u8.length-start,1<<20)),g16=o=>dv.getUint16(o,le),g32=o=>dv.getUint32(o,le);
+  const str=(o,n)=>{let t='';for(let i=0;i<n;i++){const c=dv.getUint8(o+i);if(!c)break;t+=String.fromCharCode(c)}return t.trim()};
+  const ifd=(off,map)=>{if(off<8||off>dv.byteLength-2)return;const n=g16(off);for(let i=0;i<n&&i<300;i++){const e=off+2+i*12,tag=g16(e),type=g16(e+2),cnt=g32(e+4),vo=cnt*({1:1,2:1,3:2,4:4,5:8,7:1}[type]||1)>4?g32(e+8):e+8;const k=map[tag];if(!k)continue;
+      if(type===2)out[k]=str(vo,cnt);else if(type===3)out[k]=g16(vo);else if(type===4)out[k]=g32(vo);else if(type===7){let t='';for(let j=8;j<cnt&&j<80;j++){const c=dv.getUint8(vo+j);if(c)t+=String.fromCharCode(c)}out[k]=t.trim()}else if(k==='exif')out[k]=g32(vo)}};
+  const M0={0x010F:'make',0x0110:'model',0x0131:'software',0x0132:'dt',0x010E:'desc',0x8769:'exif'},M1={0x9003:'dto',0xA434:'lens',0x9286:'comment',0xA002:'pw',0xA003:'ph'};
+  ifd(g32(4),M0);if(out.exif)ifd(out.exif,M1);delete out.exif}catch(e){}return out}
+const ascii=u8=>{let t='';const n=Math.min(u8.length,4e6);for(let i=0;i<n;i+=65536)t+=String.fromCharCode.apply(null,u8.subarray(i,Math.min(n,i+65536)));return t};
+const AI_SIZES=new Set(['1024x1024','1024x1536','1536x1024','1792x1024','1024x1792','1152x896','896x1152','1216x832','832x1216','1344x768','768x1344','512x512','768x768','2048x2048','1456x816','816x1456','1232x928','928x1232']);
+async function readImage(blob,name){const u8=new Uint8Array(await blob.arrayBuffer()),x={img:true};let ex={};
+  if(u8[0]===0xFF&&u8[1]===0xD8){x.fmt='JPEG';for(let i=2;i<u8.length-4;){if(u8[i]!==0xFF){i++;continue}const mk=u8[i+1],len=(u8[i+2]<<8)|u8[i+3];
+      if(mk===0xE1&&u8[i+4]===0x45&&u8[i+5]===0x78&&!Object.keys(ex).length)ex=exifParse(u8,i+10);
+      if(mk>=0xC0&&mk<=0xCF&&mk!==0xC4&&mk!==0xC8&&mk!==0xCC){x.h=(u8[i+5]<<8)|u8[i+6];x.w=(u8[i+7]<<8)|u8[i+8];break}
+      if(mk===0xDA)break;i+=2+len}}
+  else if(u8[0]===0x89&&u8[1]===0x50){x.fmt='PNG';const dv=new DataView(u8.buffer);x.w=dv.getUint32(16);x.h=dv.getUint32(20);const td=new TextDecoder();const txt={};
+    for(let i=8;i<u8.length-12;){const L=dv.getUint32(i),ty=String.fromCharCode(u8[i+4],u8[i+5],u8[i+6],u8[i+7]);if(ty==='tEXt'||ty==='iTXt'){const d=u8.subarray(i+8,i+8+L),z=d.indexOf(0),k=td.decode(d.subarray(0,z));let v=d.subarray(z+1);if(ty==='iTXt'){let c=0,j=0;while(j<v.length&&c<3){if(v[j]===0)c++;j++}v=v.subarray(j+2)}txt[k]=td.decode(v).slice(0,600)}
+      if(ty==='eXIf')ex=exifParse(u8,i+8);if(ty==='IEND'||L>u8.length)break;i+=12+L}
+    const k=Object.keys(txt).find(k=>/^(parameters|prompt|workflow|Dream|sd-metadata|invokeai_metadata|Comment|Description)$/i.test(k)&&/steps|sampler|seed|cfg|prompt|model|ksampler|negative/i.test(txt[k]));if(k){x.sd=txt[k].replace(/\s+/g,' ').slice(0,240);x.sdKey=k}
+    if(txt.Software)ex.software=ex.software||txt.Software}
+  else if(/^RIFF/.test(String.fromCharCode(...u8.subarray(0,4))))x.fmt='WEBP';else x.fmt=(name.split('.').pop()||'').toUpperCase();
+  Object.assign(x,ex);if(!x.w&&ex.pw){x.w=ex.pw;x.h=ex.ph}
+  const a=ascii(u8);
+  const ds=a.match(/digitalsourcetype[^a-z]{0,40}(?:[^"'<>\s]*\/)?(trainedAlgorithmicMedia|compositeSynthetic|algorithmicMedia|compositeWithTrainedAlgorithmicMedia)/i);if(ds)x.ds=ds[1];
+  if(/c2pa|jumbf|urn:uuid:[0-9a-f-]{36}.{0,40}c2pa/i.test(a)&&/jumb|c2pa\.(actions|hash|claim)|c2pa_manifest|contentauth/i.test(a)){x.c2pa=true;const who=a.match(/(OpenAI|ChatGPT|DALL[·.\-]?E|GPT-?4o|Adobe Firefly|Firefly|Microsoft Designer|Bing Image Creator|Google|Gemini|Imagen|Midjourney|Meta AI|Stability|Ideogram|Leonardo)/i);if(who)x.c2paBy=who[1];if(/trainedAlgorithmicMedia|c2pa\.created|created_by_ai|ai_generated/i.test(a))x.c2paAI=true}
+  const tool=a.match(/CreatorTool[^>]{0,10}>?\s*["']?([^"'<]{2,60})/i);if(tool&&!x.software)x.software=tool[1].trim();
+  if(!x.make&&!x.model&&!x.sd&&!x.ds&&!x.c2pa&&/midjourney|stable diffusion|dall-?e|firefly|leonardo\.ai|ideogram/i.test(a))x.aiWord=(a.match(/midjourney|stable diffusion|dall-?e|firefly|leonardo\.ai|ideogram/i)||[''])[0];
+  x.screenshot=/screenshot|لقطة شاشة/i.test(x.comment||'')||/screenshot|screen ?shot|لقطة/i.test(name);
+  x.edited=/photoshop|lightroom|snapseed|picsart|canva|gimp|pixlr|vsco|facetune|meitu|capcut|remini|instasize|polarr/i.test(x.software||'')?x.software:'';
+  x.aiSize=!!(x.w&&AI_SIZES.has(x.w+'x'+x.h))&&!x.make;
+  x.ai=x.sd?'sd':x.ds==='trainedAlgorithmicMedia'||x.ds==='algorithmicMedia'?'iptc':x.c2pa&&(x.c2paAI||/openai|chatgpt|dall|gpt|firefly|designer|bing|gemini|imagen|midjourney|meta ai|stability|ideogram|leonardo/i.test(x.c2paBy||''))?'c2pa':x.ds?'iptcPart':'';
+  return x}
+/* ---------- PowerPoint (.pptx): slide text + speaker notes, record, generator traces, embedded images ---------- */
+async function readPptx(blob){const ens=await zipEntries(blob),byName=n=>ens.find(x=>x.name===n),get=async n=>{const e=byName(n);return e?await (await zipRead(blob,e)).text():null};
+  const X=s=>s?new DOMParser().parseFromString(s,'application/xml'):null,tag=(d,n)=>d?[...d.getElementsByTagName(n)]:[],one=(d,n)=>{const e=tag(d,n)[0];return e?e.textContent.trim():''};
+  const num=n=>+((n.match(/(\d+)\.xml$/)||[0,0])[1]);
+  const slides=ens.filter(e=>/^ppt\/slides\/slide\d+\.xml$/.test(e.name)).sort((a,b)=>num(a.name)-num(b.name)),notes=ens.filter(e=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(e.name)).sort((a,b)=>num(a.name)-num(b.name));
+  const paras=[],names=[],lines=[];
+  for(const e of slides){const d=X(await (await zipRead(blob,e)).text());for(const nv of tag(d,'p:cNvPr'))names.push(nv.getAttribute('name')||'');
+    const L2=[];for(const p of tag(d,'a:p')){const tx=tag(p,'a:t').map(x=>x.textContent).join('').replace(/\s+/g,' ').trim();if(tx){L2.push(tx);lines.push(tx)}}if(L2.length)paras.push(L2.join('\n'))}
+  let nNotes=0;for(const e of notes){const d=X(await (await zipRead(blob,e)).text());const L2=[];for(const sp of tag(d,'p:sp')){if(tag(sp,'p:ph').some(ph=>/sldImg|sldNum|hdr|ftr|dt/.test(ph.getAttribute('type')||'')))continue;for(const p of tag(sp,'a:p')){const tx=tag(p,'a:t').map(x=>x.textContent).join('').replace(/\s+/g,' ').trim();if(tx&&!/^\d+$/.test(tx))L2.push(tx)}}if(L2.length){paras.push(L2.join('\n'));nNotes++}}
+  const app=X(await get('docProps/app.xml')),core=X(await get('docProps/core.xml')),tech={slides:slides.length,notes:nNotes};
+  if(app){tech.app=[one(app,'Application'),one(app,'AppVersion')].filter(Boolean).join(' ');const tt=one(app,'TotalTime');tech.totalTime=tt!==''?+tt:null}
+  if(core){tech.creator=one(core,'dc:creator');tech.lastBy=one(core,'cp:lastModifiedBy');const r=one(core,'cp:revision');tech.revision=r!==''?+r:null;tech.created=one(core,'dcterms:created');tech.modified=one(core,'dcterms:modified')}
+  tech.noRecord=!app||tech.totalTime==null||/google|canva|gamma|keynote|libre|wps|onlyoffice|pages/i.test(tech.app||'');
+  if(names.some(n=>/^Google Shape;/.test(n)))tech.gen='Google Slides';
+  deckTraces(tech,paras,lines);
+  tech.links=[];const relTxt=(await Promise.all(ens.filter(e=>/^ppt\/slides\/_rels\//.test(e.name)).slice(0,80).map(async e=>(await zipRead(blob,e)).text()))).join(' ');for(const m of relTxt.matchAll(/Target="([^"]+)"/g))if(LINK_RE.test(m[1]))tech.links.push(m[1].replace(/&amp;/g,'&'));
+  tech.media=await deckMedia(blob,ens,/^ppt\/media\/.+\.(png|jpe?g|webp|gif|bmp|tiff?|heic)$/i);
+  return{paras,tech}}
+/* shared by PowerPoint and ODP: template credits, «Title: explanation» lines, embedded images */
+function deckTraces(tech,paras,lines){const all=paras.join('\n');const cr=all.match(/slidesgo|slidescarnival|freepik|flaticon|canva\.com|gamma\.app|presentationgo|slidemodel|envato|this presentation template/i);if(cr)tech.credit=cr[0];
+  const colon=lines.filter(l=>/^[^:：]{2,40}[:：]\s+\S/.test(l)).length;if(lines.length>=8&&colon/lines.length>=0.5)tech.colonLead=Math.round(colon/lines.length*100)}
+async function deckMedia(blob,ens,re){const out=[],media=ens.filter(e=>re.test(e.name)).slice(0,40);
+  for(const e of media){try{const x=await readImage(await zipRead(blob,e),e.name);out.push({n:e.name.split('/').pop(),ai:x.ai,by:x.c2paBy||x.ds||x.sdKey||'',cam:!!(x.make||x.model),shot:x.screenshot,aiSize:x.aiSize,w:x.w,h:x.h})}catch(err){}}
+  return out}
+/* ---------- OpenDocument presentation (.odp: LibreOffice; also exported by Google Slides) ---------- */
+async function readOdp(blob){const ens=await zipEntries(blob),get=async n=>{const e=ens.find(x=>x.name===n);return e?await (await zipRead(blob,e)).text():null};
+  const X=s=>s?new DOMParser().parseFromString(s,'application/xml'):null,tag=(d,n)=>d?[...d.getElementsByTagName(n)]:[],one=(d,n)=>{const e=tag(d,n)[0];return e?e.textContent.trim():''};
+  const doc=X(await get('content.xml')),pages=tag(doc,'draw:page'),paras=[],lines=[];let nNotes=0;
+  const txt=el=>[...el.getElementsByTagName('*')].filter(x=>x.tagName==='text:p'||x.tagName==='text:h').map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+  for(const pg of pages){const notes=tag(pg,'presentation:notes')[0],L2=[];
+    for(const fr of [...pg.children].filter(c=>c!==notes))for(const l of txt(fr)){L2.push(l);lines.push(l)}if(L2.length)paras.push(L2.join('\n'));
+    if(notes){const N=txt(notes).filter(l=>!/^\d+$/.test(l));if(N.length){paras.push(N.join('\n'));nNotes++}}}
+  const meta=X(await get('meta.xml')),tech={slides:pages.length,notes:nNotes};
+  if(meta){tech.app=one(meta,'meta:generator');const d=one(meta,'meta:editing-duration'),m=d.match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?/);tech.totalTime=d&&m?Math.round((+(m[1]||0))*1440+(+(m[2]||0))*60+(+(m[3]||0))+(+(m[4]||0))/60):null;
+    const c=one(meta,'meta:editing-cycles');tech.revision=c!==''?+c:null;tech.creator=one(meta,'meta:initial-creator')||one(meta,'dc:creator');tech.lastBy=one(meta,'dc:creator');tech.created=one(meta,'meta:creation-date');tech.modified=one(meta,'dc:date')}
+  tech.noRecord=!meta||tech.totalTime==null||/google|canva|gamma|keynote|wps|onlyoffice/i.test(tech.app||'');if(/google/i.test(tech.app||''))tech.gen='Google Slides';
+  deckTraces(tech,paras,lines);tech.links=[];for(const m of ((await get('content.xml'))||'').matchAll(/xlink:href="([^"]+)"/g))if(LINK_RE.test(m[1]))tech.links.push(m[1].replace(/&amp;/g,'&'));
+  tech.media=await deckMedia(blob,ens,/^Pictures\/.+\.(png|jpe?g|webp|gif|bmp|tiff?|heic)$/i);
+  return{paras,tech}}
+/* ---------- Moodle quiz «Responses» report (CSV): one row per student, essay columns = long answers ---------- */
+function csvRows(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x!==''))}
+const blankAns=v=>!v||!v.trim()||/^[-–—]$/.test(v.trim());
+async function readQuizCsv(file){const rows=csvRows(await file.text());if(rows.length<2)return null;const H=rows[0].map(h=>h.trim()),fi=(...res)=>{for(const r of res){const i=H.findIndex(h=>r.test(h));if(i>=0)return i}return -1};
+  const resp=H.map((h,i)=>/^(الاستجابة|Response)\s*\d+/i.test(h)?i:-1).filter(i=>i>=0);if(!resp.length)return null;
+  const body=rows.slice(1).filter(r=>!/المعدل|average/i.test(r[0]||''));
+  /* an essay column: long answers whose pieces are the student's own. Choice / matching columns repeat the same option text across students */
+  const stat=resp.map(i=>{const v=body.map(r=>r[i]||'').filter(x=>!blankAns(x)),seg=v.map(x=>x.split(/\s*;\s*/).map(y=>y.replace(/\s+/g,' ').trim()).filter(Boolean)),cnt=new Map();
+    for(const g of seg)for(const y of new Set(g))cnt.set(y,(cnt.get(y)||0)+1);const all=seg.flat(),rep=all.length?all.filter(y=>cnt.get(y)>=3).length/all.length:1;
+    return{i,avg:v.length?v.reduce((a,x)=>a+x.length,0)/v.length:0,rep}});
+  const own=stat.filter(x=>x.rep<0.3);let essay=own.filter(x=>x.avg>=150).map(x=>x.i);if(!essay.length){const b=own.slice().sort((a,b)=>b.avg-a.avg)[0];if(b&&b.avg>=60)essay=[b.i]}
+  const nameC=fi(/^الاسم رباعيا$/,/^(full name|الاسم الكامل)$/i),fnC=fi(/^(first name|الاسم الأول)$/i),lnC=fi(/^(last name|surname|اسم العائلة)$/i),idC=fi(/اسم المستخدم|^username$/i,/id number|رقم الهوية/i,/email|البريد/i),
+    durC=fi(/الفترة|time taken|duration|المدة/i),stC=fi(/^(الحالة|state)$/i),enC=fi(/الاسم رباعيا \(E\)/);
+  const subs=[];for(const r of body){const name=(nameC>=0?r[nameC]:[r[fnC]||'',r[lnC]||''].join(' ')).trim()||(enC>=0?r[enC]:'');if(!name)continue;
+    const files=essay.map(i=>{const v=r[i]||'',ps=blankAns(v)?[]:splitParas(v.replace(/\s*;\s*(?=\S)/g,'\n'));return{name:H[i],kind:'quiz',paras:ps,words:wc(ps),tech:{quiz:true}}});
+    subs.push({id:Math.random().toString(36).slice(2,10),sid:idC>=0?(r[idC]||'').trim():'',name,folder:'',files,note:'',quiz:{dur:durC>=0?r[durC]:'',state:stC>=0?r[stC]:''}})}
+  return{subs,essay:essay.map(i=>H[i])}}
+const wc=ps=>ps.reduce((a,p)=>a+(p.match(/[ء-يA-Za-z0-9]+/g)||[]).length,0);
+async function readOne(name,blob,folder){let kind=KIND(name);
+  if(kind==='other'&&blob.size<3e6){try{const head=await blob.slice(0,600).text();if(/^\s*(<!doctype html|<html|<body|<p[\s>]|<div[\s>]|<span[\s>]|<h\d)/i.test(head)||(/onlinetext/i.test(folder||'')&&/<[a-z]/i.test(head)))kind='html'}catch(e){}}
+  if(kind==='img'&&/onlinetext/i.test(folder||''))kind='imgin';
+  const f={name,kind,size:blob.size};
+  try{let r=null;
+    if(kind==='html')r=readHtml(await blob.text());
+    else if(kind==='docx')r=await readDocx(blob);
+    else if(kind==='pdf')r=await readPdf(blob);
+    else if(kind==='txt')r=await readTxt(blob);
+    else if(kind==='pptx')r=await readPptx(blob);
+    else if(kind==='odp')r=await readOdp(blob);
+    else if(kind==='img'||kind==='imgin'){f.tech=await readImage(blob,name);return f}
+    if(r){f.paras=cutRefs(r.paras);f.tech=r.tech;f.words=wc(f.paras);const q=kind==='pptx'||kind==='odp'?null:quality(f.paras);if(q){f.tech.broken=q;f.brokenParas=f.paras.slice(0,3);f.paras=[]}}}
+  catch(e){f.err=String(e&&e.message||e).slice(0,160)}
+  return f}
+
+/* ---------- Google Forms «File upload»: Drive names each file «original - Respondent name.ext» ---------- */
+const FORMS_RE=/^(.*\S) - ([^\/]+?)(\.[A-Za-z0-9]{1,5})$/;
+const formsName=fn=>{const m=fn.match(FORMS_RE);return m?{who:m[2].trim(),fn:m[1]+m[3]}:null};
+const nrm=s=>String(s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/عبد\s+/g,'عبد').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
+function nameScore(a,b){const A=nrm(a),B=nrm(b);if(!A.length||!B.length)return 0;const common=A.filter(x=>B.includes(x)).length;return common/Math.min(A.length,B.length)+(common>=2?1:0)}
+/* the Forms responses sheet (CSV): Timestamp + the name / ID questions */
+function readFormsCsv(text){const rows=csvRows(text);if(rows.length<2)return null;const H=rows[0].map(h=>h.trim());
+  const tsC=H.findIndex(h=>/^(timestamp|طابع زمني|الطابع الزمني|الختم الزمني)$/i.test(h));if(tsC<0&&!rows.slice(1).some(r=>r.some(v=>/drive\.google\.com\/open\?id=/.test(v))))return null;
+  const nameC=H.findIndex(h=>/اسم|name/i.test(h)&&!/user|مستخدم|email|بريد/i.test(h)),idC=H.findIndex((h,i)=>i!==nameC&&/رقم|ID|number|student no/i.test(h)),emC=H.findIndex(h=>/email|البريد/i.test(h));
+  if(nameC<0)return null;
+  return rows.slice(1).map(r=>({name:(r[nameC]||'').trim(),sid:idC>=0?(r[idC]||'').trim():'',at:tsC>=0?r[tsC]:'',email:emC>=0?(r[emC]||'').trim():''})).filter(x=>x.name)}
+/* give Forms submissions (named by the Google account) the typed full name and ID from the responses sheet */
+function applyForms(subs,rows){const free=rows.slice();let ok=0;
+  for(const s of subs){if(!s.forms)continue;let best=null,bs=0;for(const r of free){const sc=Math.max(nameScore(s.forms,r.name),r.email&&s.forms&&nrm(r.email.split('@')[0]).join('')===nrm(s.forms).join('')?2:0);if(sc>bs){bs=sc;best=r}}
+    if(best&&bs>=1){s.name=best.name;s.sid=best.sid||s.sid;s.formsAt=best.at;free.splice(free.indexOf(best),1);ok++}}
+  return{ok,miss:subs.filter(s=>s.forms).length-ok,rows:free.length}}
+/* a Moodle ZIP (or several), or loose files → [{id,sid,name,folder,files:[…]}] */
+async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],forms=[];
+  for(const file of files){
+    if(/\.csv$/i.test(file.name)){const q=await readQuizCsv(file);if(q){quiz.push(...q.subs);continue}const fr=readFormsCsv(await file.text());if(fr){forms.push(...fr);continue}
+      throw new Error('CSV: '+file.name+' — not a Moodle quiz «Responses» report or a Google Forms responses sheet')}
+    if(/\.zip$/i.test(file.name)){const ens=(await zipEntries(file)).filter(JUNK);
+      /* a Google Forms / Drive download: no Moodle folders, most files named «… - Name.ext» */
+      if(!ens.some(e=>STU_RE.test(e.name))&&ens.filter(e=>formsName(e.name.split('/').pop())).length>=Math.max(1,ens.length*0.6)){
+        for(const e of ens){const fn=e.name.split('/').pop(),fm=formsName(fn);jobs.push({folder:fm?fm.who:fn.replace(/\.[^.]+$/,''),fn:fm?fm.fn:fn,get:()=>zipRead(file,e),forms:true})}continue}
+      for(const e of ens){const p=e.name.split('/');let fn=p.pop(),folder;
+        if(p.length)folder=studentFolder(p);else{const m=fn.match(/^(.*?_assignsubmission_[a-z]+_)(.+)$/i);if(m){folder=m[1];fn=m[2]}else folder=fn.replace(/\.[^.]+$/,'')}
+        jobs.push({folder,fn,get:()=>zipRead(file,e)})}}
+    else{const fm=formsName(file.name);jobs.push(fm?{folder:fm.who,fn:fm.fn,get:async()=>file,forms:true}:{folder:file.name.replace(/\.[^.]+$/,''),fn:file.name,get:async()=>file,loose:true})}}
+  let i=0;for(const j of jobs){onp&&onp(++i,jobs.length,j.fn);
+    const pf=j.loose||j.forms?{sid:'',name:j.folder}:parseFolder(j.folder),key=(j.forms?'f:':'')+(pf.sid||pf.name);
+    if(!groups.has(key))groups.set(key,Object.assign({id:Math.random().toString(36).slice(2,10),sid:pf.sid,name:pf.name,folder:j.folder,files:[],note:''},j.forms?{forms:pf.name}:{}));
+    let f;try{f=await readOne(j.fn,await j.get(),j.folder)}catch(e){f={name:j.fn,kind:KIND(j.fn),err:String(e&&e.message||e)}}
+    groups.get(key).files.push(f);await new Promise(r=>setTimeout(r,0))}
+  const out=[...groups.values(),...quiz];out.quiz=quiz.length>0;if(forms.length){out.formsRows=forms;out.formsInfo=applyForms(out,forms)}return out}
+
+</script>
+<script>
+'use strict';
+const APP_VER='1.2.5';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const IC={import:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',export:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+list:'<path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/>',compare:'<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/>',
+sliders:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+next:'<path d="m9 18 6-6-6-6"/>',prev:'<path d="m15 18-6-6 6-6"/>',close:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+note:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',sheet:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>',
+printer:'<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const nf=n=>String(n);
+const shortLink=u=>{try{const x=new URL(u),m=x.search.match(/utm_source=[^&]+/);return x.hostname+(m?' · '+m[0]:'')}catch(e){return String(u).slice(0,60)}};
+
+/* ---------- words (two faces) ---------- */
+const TX={
+ar:{dir:'rtl',
+  fDisc:'إفصاح',DT:{proof:'تدقيق لغوي',phr:'صياغة',tr:'ترجمة',idea:'أفكار',info:'بحث ومعلومات',other:'غير محدد'},discNote:'الطالب نفسه كتب إنه استخدم أداة ذكاء اصطناعي. جملة الإفصاح ما بتدخل في المؤشر، والقرار إلك.',
+  setDiscT:'الإفصاح: أسماء الأدوات',setDiscV:'الإفصاح: أفعال الاستخدام (لازم أداة وفعل في نفس الجملة)',
+  setNeg:'أساليب: نفي ثم إثبات (مرة في النص = 3 نقاط، التكرار = 8 لكل مرة حتى 24)',
+  keyNote:'ملف Keynote: ما بينقرأ في المتصفح، اطلب تصديره pptx',formsAcc:(a,at)=>'من Google Forms · الحساب: '+a+(at?' · '+at:''),formsNoB:'افتح أولاً التكليف اللي فيه ملفات النموذج، وبعدين أضف ملف الإجابات',
+  formsDone:(k,m)=>'ربطت '+k+' طالب بالاسم والرقم من ملف الإجابات'+(m?' · '+m+' بدون ربط (اسم الحساب مختلف)':''),
+  cDec:'القرار',zerosN:'أصفار',zComply:'صفر لغير الملتزمين',zComplyD:'يعطي صفر لكل من ينقصه ملف من شروط التسليم (من إعدادات التكليف)',zComplyQ:n=>'إعطاء صفر لـ '+n+' طالب لم يلتزم بشروط التسليم؟',
+  needDocx:'ملف Word (docx)',needPptx:'ملف عرض (pptx أو odp)',needPhotos:(h,n)=>'صور كاميرا '+h+' من '+n,needNoPdf:'سلّم PDF وحده',comply:'ملتزم بشروط التسليم',
+  reqH:'شروط التسليم',reqD:'من لا يلتزم يظهر في «صفر لغير الملتزمين».',reqDocx:'ملف Word (docx) مطلوب',reqPptx:'ملف عرض PowerPoint مطلوب (pptx أو odp)',reqNoPdf:'لا يُقبل PDF وحده',reqPhotos:'أقل عدد لصور الكاميرا (مراحل العمل)',quizNoReq:'اختبار: لا توجد شروط ملفات.',
+  decHint:'القرار: صفر مع السبب، أو فاضي. التقييم الحقيقي في Grade.',quizInfo:(d,st)=>'الاختبار: المدة '+d+' · الحالة '+st,quizK:'اختبار',noAns:'بدون إجابة',
+  expZeros:'قائمة الأصفار (CSV)',expZerosD:'أسماء المصفّرين وأرقامهم وسبب كل صفر — للاختبارات: أدخل الأصفار من «التصحيح اليدوي» حسب السؤال.',
+  PX:{slides:(n,k)=>n+' شريحة'+(k?' · ملاحظات متحدث في '+k:''),noRec:a=>'ما في سجل تحرير'+(a?' ('+a+')':'')+': الملف مصدّر من أداة أخرى، فما بنعرف وقت العمل.',fast:(m,n,p)=>m+' دقيقة تحرير لـ '+n+' شريحة = '+p+' دقيقة للشريحة: سريع جداً، على الأغلب انعمل بأداة توليد أو انلصق جاهز.',time:(m,n,p)=>m+' دقيقة تحرير لـ '+n+' شريحة = '+p+' دقيقة للشريحة.',
+    rev:n=>'انحفظ '+n+' مرة.',gen:g=>'بصمة '+g+' داخل الملف: صُمّم هناك وصُدّر.',credit:c=>'أثر قالب جاهز داخل الملف: «'+c+'».',colon:p=>p+'٪ من الأسطر بصيغة «عنوان: شرح»: بنية منتظمة نمطية في المحتوى المولّد.',
+    media:(n,c,a)=>n+' صورة داخل العرض · '+c+' صورة كاميرا'+(a?' · '+a+' فيها علامة توليد:':''),cr:c=>'المؤلف: «'+c+'».',last:l=>'آخر حفظ من «'+l+'».',early:(c,r)=>'أُنشئ '+c+' قبل نشر التكليف ('+r+'): ملف قديم أو منسوخ.',
+    sAI:'فيه صور مولّدة بالذكاء الاصطناعي',sTpl:'قالب جاهز',sAuto:'بنية نمطية آلية',sFast:'انعمل بسرعة غير طبيعية',sNone:'ما في سجل عمل',sMixed:'غير محسوم',caveat:'القوالب واقتراحات التصميم مسموحة عادة؛ هذه مؤشرات للمراجعة، والدليل الأقوى ملف Word.'},
+  IX:{sd:p=>'في الملف أوامر توليد صور (Stable Diffusion أو أداة مشابهة): «'+p+'»',iptc:'علامة IPTC «trainedAlgorithmicMedia»: الصورة مولّدة بالذكاء الاصطناعي (Google وMidjourney وMeta وغيرها بيحطوها).',iptcPart:'علامة IPTC: الصورة فيها عناصر مولّدة بالذكاء الاصطناعي.',
+    c2paAI:b=>'بيانات C2PA من «'+b+'»: الصورة مولّدة أو معدّلة بأداة ذكاء اصطناعي.',c2pa:b=>'فيها بيانات C2PA'+(b?' («'+b+'»)':'')+': سجل مصدر الصورة، ممكن من كاميرا أو برنامج تعديل.',aiWord:w=>'اسم أداة توليد مكتوب داخل الملف: '+w,
+    cam:(m,l)=>'صُوّرت بـ '+m.trim()+(l?' ('+l+')':'')+': صورة كاميرا حقيقية.',shot:'لقطة شاشة: ما فيها بيانات كاميرا.',noCam:'ما فيها نوع جهاز: صورة معدّلة أو محفوظة من تطبيق، أو لقطة شاشة، أو منزّلة من الإنترنت أو من واتساب.',
+    date:d=>'التُقطت '+d+'.',early:(d,r)=>'التُقطت '+d+' قبل نشر التكليف ('+r+'): صورة قديمة.',edit:a=>'انعدّلت ببرنامج «'+a+'».',soft:a=>'البرنامج: '+a,
+    size:(w,h,f)=>'المقاس '+w+'×'+h+' '+f+'.',aiSize:(w,h)=>'المقاس '+w+'×'+h+' بدون بيانات كاميرا: مقاس شائع في أدوات توليد الصور.',twin:n=>'نفس الجهاز ونفس الدقيقة مع: '+n+' (ممكن واحد صوّر للثاني).',
+    sAI:'مولّدة بالذكاء الاصطناعي (علامة داخل الملف)',sPart:'فيها عناصر مولّدة',sCam:'صورة كاميرا',sShot:'لقطة شاشة',sNone:'بدون بيانات كافية',
+    caveat:'غياب العلامات مش دليل: لقطة الشاشة وواتساب بيمسحوها. للفحص اليدوي لصور ChatGPT: openai.com/verify'},
+  ofAll:'من أصل',cMark:'الدرجة',graded:'مقيَّم',gSet:'إعدادات التكليف',zHigh:'صفر للمرتفعين',zHighD:'يعطي صفر لكل من مؤشره مرتفع، بعد التأكيد. تقدر ترجّع أي طالب من صفحته',zUn:'صفر لغير المقروءة',zUnD:'صور فقط، أو بلا نص، أو PDF تالف، أو بالإنجليزية',
+  zHighQ:n=>'إعطاء صفر لـ '+n+' طالب مؤشرهم مرتفع؟',zUnQ:n=>'إعطاء صفر لـ '+n+' تسليم غير مقروء (صور، بلا نص، PDF تالف، إنجليزي)؟',zeroAll:'أعطِ صفر',zDone:n=>'صفر لـ '+n+' طالب',noneToZero:'ما في طلاب بهالحالة',
+  zeroWhy:{ai:'صفر: مؤشر الذكاء الاصطناعي مرتفع',unread:'صفر: تسليم غير مقروء أو بدون إجابة',comply:'صفر: غير ملتزم بشروط التسليم',manual:'صفر يدوي'},zeroTag:{ai:'مؤشر',unread:'غير مقروء',comply:'شروط',manual:'يدوي'},
+  QL:['ممتاز','جيد جداً','جيد','مقبول','ضعيف'],gShort:'قصير',gLong:'أطول من المطلوب',gMiss:'ناقص',gCap:'سقف «يستحق مراجعة»:',gHint:'اختر مستوى الجودة؛ تنتقل تلقائياً للطالب التالي (أو الأرقام 1–5)',
+  zeroOne:'صفر',gClear:'مسح القرار',ckSet:'عدّلته أنت',ckAuto:'تحديد تلقائي من الكلمات المفتاحية؛ اضغط للتبديل',
+  gFull:'العلامة الكاملة',gMin:'أقل عدد كلمات',gMax:'أكثر عدد كلمات',gCapL:'سقف «يستحق مراجعة»',gQ:'قيمة أزرار الجودة',gLen:'خصم الطول',gLen1:'أقل قليلاً (73–99٪)',gLen2:'أقل بكثير (40–72٪)',gLen3:'أقل من 40٪',gOver:'أطول من الحد +25٪',
+  gChecks:'بنود التعليمات',gChecksD:'لكل بند كلمات مفتاحية مفصولة بفواصل؛ إذا ما وُجدت أي كلمة يُعتبر البند ناقصاً، وتقدر تبدّله يدوياً.',gAdd:'بند',gCkPts:'خصم كل بند ناقص',gCkL:'البند، مثلاً: قبل وبعد',gCkK:'كلمات مفتاحية: قبل، بعد',
+  gRel:'تاريخ نشر التكليف',gRelD:'اختياري: ملف Word أُنشئ قبل هذا التاريخ يعني ملفاً قديماً أو منسوخاً.',
+  expMoodle:'تعبئة ورقة تقييم المودل',expMoodleD:'اختر ورقة التقييم (CSV) اللي نزّلتها من المودل؛ التطبيق يعبّي الدرجات والملاحظات.',mBad:'الملف مش ورقة تقييم من المودل',mDone:(a,b)=>'انكتبت '+a+' درجة'+(b?' · '+b+' سطر ما إله طالب هنا':''),
+  setPhrEn:'عبارات إنجليزية جاهزة (نفس القواعد)',rdH:'القراءة',
+  EX:{noRec:a=>'ما في سجل كتابة'+(a?' ('+a+')':'')+': ملفات Google Docs وPages وغيرها ما بتحفظ الجلسات ولا وقت التحرير، فما بنقدر نحكم من البيانات.',
+    t0:(w,t2)=>w+' كلمة والملف كان مفتوحاً '+t2+' دقيقة أو أقل: على الأغلب النص انلصق جاهزاً.',tFast:(w,t2,v)=>w+' كلمة في '+t2+' دقيقة تحرير = '+v+' كلمة بالدقيقة، أسرع من الكتابة الطبيعية (15–30).',tSlow:(w,t2,v)=>w+' كلمة في '+t2+' دقيقة = '+v+' كلمة بالدقيقة: وقت كافٍ لكتابة طبيعية.',tOk:(w,t2,v)=>w+' كلمة في '+t2+' دقيقة = '+v+' كلمة بالدقيقة: ضمن الكتابة الطبيعية.',
+    revLow:n=>'انحفظ '+n+' مرة فقط لنص طويل: على الأغلب انكتب بمكان ثاني وانلصق.',revHigh:n=>'انحفظ '+n+' مرة: اشتغل عليه على مراحل (أو الحفظ التلقائي في OneDrive).',revOk:n=>'انحفظ '+n+' مرة.',
+    sess:(a,b)=>'الجلسات: '+a+' جلسة فيها جزء ملموس من النص (2٪ أو أكثر)، من أصل '+b+' جلسة مسجلة في تاريخ الملف.',sessOld:'العدد الكلي كبير مقارنة بالنص: الملف قديم أو قالب، أو انلصق فيه محتوى من ملفات Word أخرى (أو عمل جماعي).',
+    topOne:p=>p+'٪ من النص في جلسة واحدة: النص دخل دفعة واحدة (لصق أو قعدة واحدة؛ دقائق التحرير تفرّق).',topMany:p=>'أكبر جلسة '+p+'٪ فقط: النص انكتب على مراحل، وهذا نمط بشري.',topMid:p=>'أكبر جلسة '+p+'٪: بين الحالتين.',
+    crGen:c=>'المؤلف «'+c+'» اسم جهاز أو حساب عام: بدون دلالة.',crOther:c=>'المؤلف «'+c+'» مختلف عن الطالب: الملف أصله من شخص آخر (زميل، سنة سابقة، جهاز مشترك).',crSame:c=>'المؤلف «'+c+'» يطابق الطالب.',crScript:(c,n)=>'المؤلف «'+c+'» مكتوب بحروف غير حروف اسم الطالب «'+n+'»: قارنهم بعينك (ممكن يكون نفس الاسم بالإنجليزي).',
+    lastOther:(l,c)=>'آخر تعديل من «'+l+'» وليس «'+c+'»: الملف تنقّل بين شخصين.',early:(c,r)=>'أُنشئ الملف '+c+' قبل نشر التكليف ('+r+'): ملف قديم أو منسوخ — دلالة قوية.',gapShort:m=>'بين الإنشاء وآخر تعديل '+m+' دقيقة فقط: انعمل وتسلّم بسرعة.',gapLong:d=>'بين الإنشاء وآخر تعديل '+d+' يوم: اشتغل عليه على فترة.',
+    sumPaste:'لصق دفعة واحدة',sumNatural:'كتابة طبيعية على مراحل',sumMoved:'ملف منقول أو قديم',sumMixed:'غير محسوم',caveat:'«حفظ باسم» ينسخ البيانات من الملف القديم، ودقائق التحرير تحسب وقت الفتح لا الكتابة: مؤشرات للمراجعة، لا أحكام.',
+    pdfWord:'PDF مصدّر من Word: ما فيه سجل كتابة. اطلب ملف Word نفسه لتشوف الجلسات والوقت.',pdfGoogle:'PDF من Google Docs: ما فيه سجل كتابة.',pdfBrowser:'PDF مطبوع من متصفح: ممكن يكون صفحة ويب أو صفحة دردشة انطبعت كما هي.',pdfBroken:'نص الـ PDF تالف، والبيانات لحالها ما بتكفي للحكم.',pdfOther:'ما في سجل كتابة في ملفات PDF.'},
+  dest:'إلى أين تذهب الملفات؟',newAsg:'تكليف جديد',addTo:'إضافة للتكليف الحالي',addInfo:'تُضاف إلى',course:'المساق',asg:'التكليف',asgPh:'مثلاً: نظرية العمارة · التمرين الأول',cont:'متابعة',noCourse:'بلا مساق',
+  curAsg:'التكليف الحالي',delB:'حذف التكليف',confirmDelB:'حذف التكليف وكل نتائجه من الجهاز؟',setHz:'أوزان آثار أداة الأنسنة (نقاط لكل مرة · الحد)',
+  imgin:'صورة داخل النص: تُفحص بياناتها فقط، لا محتواها',brokenF:'نص الـ PDF تالف: الحروف مقروءة غلط بسبب ترميز الخط (غالباً Word 2010 مع خط Simplified Arabic). لم يُحسب له مؤشر — اطلب ملف Word.',hzP:'آثار أنسنة',hzOffR:'لم تُحتسب: على الأغلب أضافتها أداة أنسنة',
+  HZ:{hzmix:'نفس الكلمة صح ومرة غلط',hzkbd:'أخطاء بين حروف متباعدة على الكيبورد',hzglyph:'حروف شبيهة من أبجديات أخرى',hzeven:'أخطاء موزعة بانتظام',hzclash:'عبارات جاهزة مع أخطاء كثيرة'},
+  disc:'النتيجة مؤشر يساعدك تقرر مين تراجع، وليست دليلاً أو حكماً. القرار النهائي لك؛ والتقييم الحقيقي في Grade.',
+  import:'استيراد',importD:'ملف ZIP من المودل (عرض جميع التسليمات ← تنزيل جميع التسليمات) أو ملفات منفردة',list:'النتائج',listD:'ترتيب الطلاب حسب المؤشر',sim:'التشابه',simD:'التشابه بين نصوص الطلاب',
+  lang:'English',langD:'تبديل لغة الواجهة',theme:'المظهر',themeD:'فاتح أو داكن',settings:'الإعدادات',settingsD:'العبارات والأوزان والعتبات والحفظ',export:'تصدير',exportD:'CSV أو تقرير PDF',
+  emptyH:'افحص تسليمات الطلاب',emptyD:'اسحب ملف ZIP هنا أو اختره. كل المعالجة داخل هذا الجهاز، والملفات لا تخرج منه.',choose:'اختيار ملفات',sample:'جرّب عيّنة',
+  tHtml:'نص المودل',tHtmlD:'النص وآثار مصدر اللصق',tDocx:'Word',tDocxD:'النص وسجل الكتابة (الأقوى)',tPdf:'PDF',tPdfD:'النص وبيانات المنتِج فقط',tTxt:'نص',tTxtD:'النص فقط',
+  tip:'أنصح بطلب التسليم كملف Word مكتوب على Word، لأنه يحمل سجل الكتابة.',
+  search:'بحث بالاسم',all:'الكل',high:'مرتفع',rev:'يستحق مراجعة',low:'منخفض',none:'لم يُفحص',
+  cN:'#',cName:'الطالب',cFiles:'الملفات',cWords:'الكلمات',cScore:'المؤشر',cWhy:'أبرز الأسباب',
+  notSaved:'غير محفوظ على الجهاز',saved:'محفوظ على الجهاز',
+  students:n=>n===1?'طالب واحد':n===2?'طالبان':n<=10?n+' طلاب':n+' طالباً',words:'كلمة',
+  back:'رجوع',prevSt:'الطالب السابق (↑)',nextSt:'الطالب التالي (↓)',para:'فقرة',paraScore:'مؤشر الفقرة',short:'قصيرة',
+  why:'الأسباب',techH:'مصدر الملف',filesH:'الملفات',noteH:'ملاحظتك',notePh:'ملاحظة للطالب أو لك…',
+  showAI:'مؤشرات آلية',showHU:'مؤشرات بشرية',textScore:'من النص',techScore:'من الملفات',
+  noText:'لا يوجد نص قابل للفحص',badFile:'لم يُفحص',img:'صورة: تُفحص بياناتها فقط، لا محتواها',doc:'ملف doc قديم (احفظه كـ docx)',other:'نوع غير مدعوم',scanned:'PDF ممسوح بلا نص',
+  simH:'التشابه بين الطلاب',simNone:'لا يوجد تشابه لافت بين النصوص.',simShared:n=>n+' تسلسل مشترك',simNote:'نسبة الصياغة المشتركة من النص الأقصر. التشابه قد يعني نقلاً من بعض أو من نفس المصدر.',
+  setH:'الإعدادات',setLang:'اللغة',setKeep:'حفظ التسليمات على هذا الجهاز',setKeepD:'عند الإيقاف لا يُحفظ أي نص للطلاب، وتختفي النتائج عند إغلاق التطبيق. الإعدادات تُحفظ دائماً.',
+  setPhr:'العبارات الجاهزة (سطر لكل عبارة؛ … تعني كلمات بينهما؛ *3 تعني لا تُحسب إلا إذا تكررت 3 مرات في الفقرة)',setHum:'كلمات عامية تدل على كتابة بشرية',
+  setW:'أوزان المؤشرات اللغوية (نقاط لكل مرة · الحد الأقصى في الفقرة)',setT:'أوزان مؤشرات الملفات (نقاط)',setTh:'العتبات',thRev:'يستحق مراجعة من',thHigh:'مرتفع من',perHit:'لكل مرة',cap:'الحد',
+  reset:'استعادة الافتراضي',clearData:'حذف التسليمات المحفوظة',close:'إغلاق',saveClose:'حفظ وإغلاق',
+  expH:'تصدير',expCsv:'جدول النتائج (CSV)',expPdf:'تقرير PDF',expEach:'إضافة صفحة لكل طالب مع نصه الملوّن',expOnly:'فقط من يستحق المراجعة أو مرتفع',
+  reading:'قراءة الملفات',analyzing:'تحليل',done:n=>'تم فحص '+n,nothing:'لا توجد نتائج بعد',ready:'الملف جاهز',share:'حفظ في الملفات أو مشاركة',download:'تنزيل',
+  confirmNew:'استبدال النتائج الحالية بالملفات الجديدة؟',add:'إضافة إليها',replace:'استبدال',cancel:'إلغاء',
+  newVer:v=>'نسخة جديدة '+v,update:'تحديث',later:'لاحقاً',ver:'الإصدار',
+  rep:'تقرير Check',repDate:'التاريخ',batch:'الدفعة',pg:'صفحة',
+  confirmClear:'حذف كل التسليمات المحفوظة من هذا الجهاز؟',deleted:'تم الحذف',
+  lv:{high:'مرتفع',rev:'يستحق مراجعة',low:'منخفض',none:'لم يُفحص'},
+  S:{neg:'أسلوب نفي ثم إثبات',tan:'تنوين مكتوب',dia:'تشكيل داخل الكلمات',phr:'عبارات جاهزة',sym:'رموز غير موجودة على الكيبورد',perf:'إملاء بلا أي خطأ في فقرة طويلة',uni:'جمل متساوية الطول',par:'أقواس توضيحية',quo:'تنصيص حول الأسماء',md:'بقايا تنسيق Markdown',inv:'رموز غير مرئية',
+     err:'أخطاء إملائية بشرية',typo:'أخطاء طباعة',pun:'ترقيم بشري',col:'كلمات عامية',per:'صوت شخصي',run:'جملة طويلة بلا ترقيم',sim:'صياغة مشتركة'},
+  SD:{neg:'«لم تعد … بل أصبحت»، «ليست مجرد … بل»: الطلاب بيستخدموه أحياناً، بس تكراره في نفس النص نمط شائع عند الذكاء الاصطناعي',tan:'التنوين مثل «جذرياً» و«بدلاً» نادراً ما يكتبه الطالب على الكيبورد',dia:'الضمة والفتحة والكسرة والشدة داخل الكلمة، مثل «تُقاس»',phr:'عبارة متكررة في نصوص الذكاء الاصطناعي',sym:'رموز مثل « » — … أو المدّة بعد «لـ»',perf:'فقرة طويلة بلا أي خطأ إملائي أو ترقيمي',uni:'أطوال الجمل متقاربة جداً',par:'أقواس فيها شرح أو مصطلح إنجليزي',quo:'علامات تنصيص حول اسم أو مصطلح قصير',md:'رموز مثل ** و### من صفحة الدردشة',inv:'رموز لا تُرى تأتي مع النسخ',
+     err:'همزات ناقصة أو تاء مربوطة/ألف مقصورة خاطئة: دليل كتابة بشرية',typo:'حرف مكرر أو كلمة مكررة',pun:'مسافة قبل الفاصلة أو بلا مسافة بعدها، أو فاصلة إنجليزية',col:'كلمة عامية',per:'رأي أو تجربة بصيغة المتكلم',run:'جملة طويلة جداً بلا علامات ترقيم',sim:'تسلسل كلمات موجود عند الطالب الآخر'},
+  T:{link:a=>'رابط من أداة ذكاء اصطناعي: '+shortLink(a),gpt:a=>'آثار نسخ من صفحة دردشة ('+a+')',word:()=>'كُتب في Word ولُصق في المودل',plain:()=>'نص نظيف بلا تنسيق: كُتب في المودل أو لُصق كنص عادي',invis:a=>'رموز غير مرئية ('+a+')',
+     norec:a=>'لا يوجد سجل كتابة'+(a?' ('+a+')':''),speed:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',speed2:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',slow:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير (وقت كافٍ)',time:a=>a[0]+' كلمة في '+a[1]+' دقيقة تحرير',
+     onesess:a=>a+'٪ من النص في جلسة كتابة واحدة',manysess:a=>'النص موزع على '+a+' جلسات كتابة',lowrev:a=>'حُفظ الملف '+a+' مرة فقط',paste:a=>'تنسيق ملصوق داخل الملف ('+a+')',browser:a=>'PDF مطبوع من المتصفح ('+a+')',pdfsrc:a=>'منتِج الـ PDF: '+a,
+     creator:a=>'صاحب الملف «'+a+'» لا يطابق اسم الطالب (تحقق يدوياً)',
+     broken:a=>'نص الـ PDF تالف (كلمات شائعة '+a.fw+'٪، لام-ألف مقلوبة '+a.lr+'٪): لم يُحسب له مؤشر',lang:()=>'النص بالإنجليزية: المؤشرات العربية لا تنطبق عليه',langEn:()=>'النص بالإنجليزية: فُحص بالمؤشرات الإنجليزية',neg:a=>'أسلوب نفي ثم إثبات ×'+a.n+': '+a.ex.join(' · '),pptFast:a=>'عرض سريع جداً: '+a[0]+' شريحة في '+a[1]+' دقيقة تحرير',pptColon:a=>'أسطر العرض بصيغة «عنوان: شرح» ('+a+'٪)',pptGen:a=>'صُمّم في '+a+' وصُدّر',pptCredit:a=>'قالب جاهز: '+a,aiimg:a=>'صورة مولّدة بالذكاء الاصطناعي ('+a.n+(a.by?' · '+a.by:'')+')',aiimgPart:a=>'صورة فيها عناصر مولّدة ('+a.n+')',aisize:a=>'صورة بمقاس أدوات التوليد بدون بيانات كاميرا ('+a.n+' · '+a.s+')',imgEarly:a=>'صورة التُقطت قبل نشر التكليف ('+a.n+' · '+a.d+')',imgtwin:a=>'صورة من نفس الجهاز ونفس الدقيقة مع: '+a,early:a=>'ملف Word أُنشئ قبل نشر التكليف ('+a+')',hzoff:()=>'آثار أداة أنسنة: الأخطاء البشرية لم تُحتسب لأنها على الأغلب مضافة',
+     hzmix:a=>'نفس الكلمة مكتوبة صح ومرة غلط: '+a.ex.join('، '),hzkbd:a=>'أخطاء بين حروف متباعدة على الكيبورد: '+a.ex.join('، '),hzglyph:a=>'حروف شبيهة من أبجديات أخرى: '+a.ex.join('، '),hzeven:a=>'الأخطاء موزعة بانتظام، تقريباً كل '+a.ex[0]+' كلمات',hzclash:a=>'عبارات جاهزة مع أخطاء كثيرة في '+a.n+' فقرة',pair:a=>'تشابه '+a[1]+'٪ مع '+a[0],shared:a=>a+'٪ من الصياغة موجودة عند 3 طلاب أو أكثر'},
+  TK:{neg:'نفي ثم إثبات (تكرار، لكل مرة)',neg1:'نفي ثم إثبات (مرة وحدة)',pptFast:'عرض سريع جداً',pptColon:'نمط «عنوان: شرح»',aiimg:'صورة مولّدة (علامة في الملف)',aiimgPart:'صورة فيها عناصر مولّدة',aisize:'مقاس أدوات التوليد',imgEarly:'صورة أقدم من التكليف',imgtwin:'نفس الجهاز ونفس الدقيقة',early:'ملف أقدم من التكليف',link:'رابط من أداة ذكاء اصطناعي',gpt:'آثار نسخ من صفحة دردشة',word:'آثار Word في نص المودل',invis:'رموز غير مرئية في HTML',speed:'سرعة كتابة عالية جداً',speed2:'سرعة كتابة عالية',slow:'وقت تحرير كافٍ',onesess:'جلسة كتابة واحدة',manysess:'جلسات كتابة كثيرة',lowrev:'مرات حفظ قليلة',creator:'صاحب الملف مختلف',paste:'تنسيق ملصوق',browser:'PDF من المتصفح',shared:'صياغة مشتركة مع الصف',pair:'تشابه مع طالب'},
+  M:{app:'البرنامج',time:'دقائق التحرير',rev:'مرات الحفظ',sess:'جلسات الكتابة',top:'أكبر جلسة',creator:'المؤلف',lastBy:'آخر تعديل',created:'الإنشاء',modified:'التعديل',producer:'المنتِج',pcreator:'برنامج الإنشاء',pages:'الصفحات'}},
+en:{dir:'ltr',
+  fDisc:'Disclosure',DT:{proof:'proofreading',phr:'rewording',tr:'translation',idea:'ideas',info:'research',other:'not stated'},discNote:'The student wrote that they used an AI tool. The disclosure sentence is not scored; the decision is yours.',
+  setDiscT:'Disclosure: tool names',setDiscV:'Disclosure: use verbs (a tool and a verb in the same sentence)',
+  setNeg:'Styles: negation then affirmation (once in a text = 3 points, repeated = 8 each up to 24)',
+  keyNote:'Keynote file: cannot be read in the browser; ask for a pptx export',formsAcc:(a,at)=>'From Google Forms · account: '+a+(at?' · '+at:''),formsNoB:'Open the assignment with the form files first, then add the responses sheet',
+  formsDone:(k,m)=>k+' student(s) matched to a name and ID from the responses sheet'+(m?' · '+m+' not matched (different account name)':''),
+  cDec:'Decision',zerosN:'Zeros',zComply:'Zero for non-compliant',zComplyD:'Gives 0 to everyone missing a required file (Assignment settings)',zComplyQ:n=>'Give 0 to '+n+' student(s) who did not follow the submission rules?',
+  needDocx:'Word file (docx)',needPptx:'Slides file (pptx or odp)',needPhotos:(h,n)=>'camera photos '+h+' of '+n,needNoPdf:'PDF only',comply:'Follows the submission rules',
+  reqH:'Submission rules',reqD:'Anyone who does not follow them appears under «Zero for non-compliant».',reqDocx:'Word file (docx) required',reqPptx:'Slides file required (pptx or odp)',reqNoPdf:'PDF alone is not accepted',reqPhotos:'Minimum camera photos (work stages)',quizNoReq:'Quiz: no file rules.',
+  decHint:'Decision: 0 with the reason, or blank. Real marking happens in Grade.',quizInfo:(d,st)=>'Quiz: time '+d+' · state '+st,quizK:'Quiz',noAns:'No answer',
+  expZeros:'Zeros list (CSV)',expZerosD:'Names, IDs and the reason for each 0 — for quizzes, enter the zeros in «Manual grading» by question.',
+  PX:{slides:(n,k)=>n+' slides'+(k?' · speaker notes on '+k:''),noRec:a=>'No editing record'+(a?' ('+a+')':'')+': exported from another tool, so working time is unknown.',fast:(m,n,p)=>m+' editing min for '+n+' slides = '+p+' min per slide: very fast, most likely made with a generator or pasted.',time:(m,n,p)=>m+' editing min for '+n+' slides = '+p+' min per slide.',
+    rev:n=>'Saved '+n+' times.',gen:g=>g+' trace inside the file: designed there and exported.',credit:c=>'Ready-made template trace: «'+c+'».',colon:p=>p+'% of lines are «Title: explanation»: a regular pattern typical of generated content.',
+    media:(n,c,a)=>n+' images in the deck · '+c+' camera photos'+(a?' · '+a+' with a generator mark:':''),cr:c=>'Author: «'+c+'».',last:l=>'Last saved by «'+l+'».',early:(c,r)=>'Created '+c+', before the assignment was released ('+r+'): an old or copied file.',
+    sAI:'contains AI-generated images',sTpl:'ready-made template',sAuto:'regular generated pattern',sFast:'made unusually fast',sNone:'no working record',sMixed:'not clear',caveat:'Templates and design suggestions are usually allowed; these are signs for review, the strongest evidence is the Word file.'},
+  IX:{sd:p=>'Image-generation prompt inside the file (Stable Diffusion or similar): «'+p+'»',iptc:'IPTC mark «trainedAlgorithmicMedia»: the image is AI-generated (used by Google, Midjourney, Meta and others).',iptcPart:'IPTC mark: the image contains AI-generated parts.',
+    c2paAI:b=>'C2PA data from «'+b+'»: generated or edited with an AI tool.',c2pa:b=>'C2PA data'+(b?' («'+b+'»)':'')+': a provenance record, possibly from a camera or an editor.',aiWord:w=>'An image-generator name inside the file: '+w,
+    cam:(m,l)=>'Taken with '+m.trim()+(l?' ('+l+')':'')+': a real camera photo.',shot:'Screenshot: no camera data.',noCam:'No device: edited or saved from an app, a screenshot, or downloaded from the web or WhatsApp.',
+    date:d=>'Taken '+d+'.',early:(d,r)=>'Taken '+d+', before the assignment was released ('+r+'): an old photo.',edit:a=>'Edited with «'+a+'».',soft:a=>'Software: '+a,
+    size:(w,h,f)=>'Size '+w+'×'+h+' '+f+'.',aiSize:(w,h)=>'Size '+w+'×'+h+' with no camera data: a common image-generator size.',twin:n=>'Same phone and same minute as: '+n+' (one may have photographed the other\'s work).',
+    sAI:'AI-generated (mark inside the file)',sPart:'contains generated parts',sCam:'camera photo',sShot:'screenshot',sNone:'not enough data',
+    caveat:'No mark is not proof: screenshots and WhatsApp remove it. To check ChatGPT images by hand: openai.com/verify'},
+  ofAll:'of',cMark:'Mark',graded:'Graded',gSet:'Assignment settings',zHigh:'Zero for High',zHighD:'Gives 0 to every High student, after you confirm. You can restore anyone from their page',zUn:'Zero for unreadable',zUnD:'Images only, no text, broken PDF, or English',
+  zHighQ:n=>'Give 0 to '+n+' student(s) with a High score?',zUnQ:n=>'Give 0 to '+n+' unreadable submission(s) (images, no text, broken PDF, English)?',zeroAll:'Give 0',zDone:n=>'0 for '+n+' student(s)',noneToZero:'No students in this group',
+  zeroWhy:{ai:'0: High AI score',unread:'0: unreadable submission or no answer',comply:'0: did not follow the submission rules',manual:'0: set by you'},zeroTag:{ai:'score',unread:'unreadable',comply:'rules',manual:'manual'},
+  QL:['Excellent','Very good','Good','Fair','Weak'],gShort:'short',gLong:'longer than asked',gMiss:'missing',gCap:'Review cap:',gHint:'Pick the quality; the next student opens by itself (or keys 1–5)',
+  zeroOne:'Zero',gClear:'Clear decision',ckSet:'set by you',ckAuto:'automatic from the keywords; tap to switch',
+  gFull:'Full mark',gMin:'Min words',gMax:'Max words',gCapL:'Review cap',gQ:'Quality button values',gLen:'Length deduction',gLen1:'A bit short (73–99%)',gLen2:'Much shorter (40–72%)',gLen3:'Under 40%',gOver:'Over the max by 25%',
+  gChecks:'Instruction items',gChecksD:'Each item has keywords separated by commas; if none is found the item counts as missing. You can switch it by hand.',gAdd:'Item',gCkPts:'Deduction per missing item',gCkL:'Item, e.g. before and after',gCkK:'Keywords: before, after',
+  gRel:'Assignment release date',gRelD:'Optional: a Word file created before this date is an old or copied file.',
+  expMoodle:'Fill the Moodle grading worksheet',expMoodleD:'Choose the grading worksheet (CSV) downloaded from Moodle; marks and notes are filled in.',mBad:'This is not a Moodle grading worksheet',mDone:(a,b)=>a+' mark(s) written'+(b?' · '+b+' row(s) without a student here':''),
+  setPhrEn:'English stock phrases (same rules)',rdH:'Reading',
+  EX:{noRec:a=>'No writing record'+(a?' ('+a+')':'')+': Google Docs, Pages and others keep no sessions or editing time, so the record cannot be judged.',
+    t0:(w,t2)=>w+' words and the file was open '+t2+' minute(s) or less: the text was most likely pasted in.',tFast:(w,t2,v)=>w+' words in '+t2+' editing minutes = '+v+' words/min, faster than normal writing (15–30).',tSlow:(w,t2,v)=>w+' words in '+t2+' min = '+v+' words/min: ample time for normal writing.',tOk:(w,t2,v)=>w+' words in '+t2+' min = '+v+' words/min: within normal writing.',
+    revLow:n=>'Saved only '+n+' time(s) for a long text: most likely written elsewhere and pasted.',revHigh:n=>'Saved '+n+' times: worked on in stages (or OneDrive autosave).',revOk:n=>'Saved '+n+' times.',
+    sess:(a,b)=>'Sessions: '+a+' with a real part of the text (2% or more), out of '+b+' recorded in the file history.',sessOld:'The total is large for this text: an old file or template, content pasted from other Word files, or group work.',
+    topOne:p=>p+'% of the text in one session: it came in at once (pasted or one sitting; editing minutes tell which).',topMany:p=>'Largest session only '+p+'%: written in stages, a human pattern.',topMid:p=>'Largest session '+p+'%: in between.',
+    crGen:c=>'Author «'+c+'» is a device or generic account: no meaning.',crOther:c=>'Author «'+c+'» differs from the student: the file came from someone else (classmate, earlier year, shared computer).',crSame:c=>'Author «'+c+'» matches the student.',crScript:(c,n)=>'Author «'+c+'» is in a different script from the student «'+n+'»: compare by eye (it may be the same name).',
+    lastOther:(l,c)=>'Last saved by «'+l+'», not «'+c+'»: the file passed between two people.',early:(c,r)=>'Created '+c+', before the assignment was released ('+r+'): an old or copied file — a strong sign.',gapShort:m=>'Only '+m+' minute(s) between creation and last save: made and handed in quickly.',gapLong:d=>d+' day(s) between creation and last save: worked on over time.',
+    sumPaste:'pasted in at once',sumNatural:'natural writing in stages',sumMoved:'moved or old file',sumMixed:'not clear',caveat:'"Save As" copies the old file\'s data, and editing minutes count open time, not typing: signs for review, not verdicts.',
+    pdfWord:'PDF exported from Word: no writing record. Ask for the Word file itself to see sessions and time.',pdfGoogle:'PDF from Google Docs: no writing record.',pdfBrowser:'PDF printed from a browser: possibly a web or chat page printed as is.',pdfBroken:'The PDF text is broken; the data alone is not enough.',pdfOther:'PDF files carry no writing record.'},
+  dest:'Where do these files go?',newAsg:'New assignment',addTo:'Add to current assignment',addInfo:'Added to',course:'Course',asg:'Assignment',asgPh:'e.g. Architecture theory · Exercise 1',cont:'Continue',noCourse:'No course',
+  curAsg:'Current assignment',delB:'Delete assignment',confirmDelB:'Delete the assignment and all its results from this device?',setHz:'Humanizer trace weights (points per hit · max)',
+  imgin:'Image inside the text: only its data is checked, not its content',brokenF:'Broken PDF text: letters are read wrongly because of the font map (usually Word 2010 with Simplified Arabic). No score — ask for a Word file.',hzP:'humanizer traces',hzOffR:'Not counted: probably added by a humanizer tool',
+  HZ:{hzmix:'Same word right and wrong',hzkbd:'Slips between far-apart keys',hzglyph:'Look-alike letters from other alphabets',hzeven:'Evenly spaced errors',hzclash:'Stock phrases with many errors'},
+  disc:'The score is an indicator to help you decide whom to review — not proof or a verdict. The decision is yours; real marking happens in Grade.',
+  import:'Import',importD:'A Moodle ZIP (View all submissions → Download all submissions) or single files',list:'Results',listD:'Students ranked by score',sim:'Similarity',simD:'Similarity between students\' texts',
+  lang:'العربية',langD:'Switch the interface language',theme:'Theme',themeD:'Light or dark',settings:'Settings',settingsD:'Phrases, weights, thresholds and saving',export:'Export',exportD:'CSV or PDF report',
+  emptyH:'Check student submissions',emptyD:'Drop a ZIP here or choose it. Everything runs on this device; files never leave it.',choose:'Choose files',sample:'Try a sample',
+  tHtml:'Moodle text',tHtmlD:'text and traces of where it was pasted from',tDocx:'Word',tDocxD:'text and the writing record (strongest)',tPdf:'PDF',tPdfD:'text and producer only',tTxt:'Text',tTxtD:'text only',
+  tip:'Ask for a Word file written in Word: it carries the writing record.',
+  search:'Search by name',all:'All',high:'High',rev:'Review',low:'Low',none:'Not checked',
+  cN:'#',cName:'Student',cFiles:'Files',cWords:'Words',cScore:'Score',cWhy:'Main reasons',
+  notSaved:'Not saved on this device',saved:'Saved on this device',
+  students:n=>n+(n===1?' student':' students'),words:'words',
+  back:'Back',prevSt:'Previous student (↑)',nextSt:'Next student (↓)',para:'Paragraph',paraScore:'Paragraph score',short:'short',
+  why:'Reasons',techH:'File source',filesH:'Files',noteH:'Your note',notePh:'A note for the student or for you…',
+  showAI:'Machine-like signs',showHU:'Human signs',textScore:'from text',techScore:'from files',
+  noText:'No text to check',badFile:'Not checked',img:'Image: only its data is checked, not its content',doc:'Old .doc file (save as .docx)',other:'Unsupported type',scanned:'Scanned PDF with no text',
+  simH:'Similarity between students',simNone:'No notable similarity between texts.',simShared:n=>n+' shared sequences',simNote:'Share of wording found in the shorter text. Similarity can mean copying from each other or from the same source.',
+  setH:'Settings',setLang:'Language',setKeep:'Keep submissions on this device',setKeepD:'When off, no student text is stored and results disappear when the app closes. Settings are always kept.',
+  setPhr:'Stock phrases (one per line; … means words in between; *3 means it counts only from 3 repeats in a paragraph)',setHum:'Colloquial words that point to human writing',
+  setW:'Language signal weights (points per hit · paragraph maximum)',setT:'File signal weights (points)',setTh:'Thresholds',thRev:'Review from',thHigh:'High from',perHit:'per hit',cap:'max',
+  reset:'Restore defaults',clearData:'Delete saved submissions',close:'Close',saveClose:'Save and close',
+  expH:'Export',expCsv:'Results table (CSV)',expPdf:'PDF report',expEach:'Add a page per student with the highlighted text',expOnly:'Only Review and High',
+  reading:'Reading files',analyzing:'Analysing',done:n=>'Checked '+n,nothing:'No results yet',ready:'File ready',share:'Save to Files or share',download:'Download',
+  confirmNew:'Replace the current results with the new files?',add:'Add to them',replace:'Replace',cancel:'Cancel',
+  newVer:v=>'New version '+v,update:'Update',later:'Later',ver:'Version',
+  rep:'Check report',repDate:'Date',batch:'Batch',pg:'Page',
+  confirmClear:'Delete all saved submissions from this device?',deleted:'Deleted',
+  lv:{high:'High',rev:'Review',low:'Low',none:'Not checked'},
+  S:{neg:'Negation then affirmation',tan:'Typed tanween',dia:'Diacritics inside words',phr:'Stock phrases',sym:'Symbols not on a keyboard',perf:'Flawless spelling in a long paragraph',uni:'Sentences of even length',par:'Explanatory brackets',quo:'Quoted names',md:'Markdown leftovers',inv:'Invisible characters',
+     err:'Human spelling slips',typo:'Typing slips',pun:'Keyboard-style punctuation',col:'Colloquial words',per:'Personal voice',run:'Run-on sentence',sim:'Shared wording'},
+  SD:{neg:'«not X … but Y» framing: students use it too, but repeating it in one text is typical of AI',tan:'Tanween such as «جذرياً» is rarely typed by students',dia:'Short vowels or shadda inside a word, e.g. «تُقاس»',phr:'A phrase common in AI-written Arabic',sym:'Symbols like « » — … or a tatweel after «لـ»',perf:'A long paragraph with no spelling or punctuation slip',uni:'Sentences of very similar length',par:'Brackets with an explanation or an English term',quo:'Quotes around a short name or term',md:'Symbols like ** and ### from a chat page',inv:'Invisible characters that come with copying',
+     err:'Missing hamza, ه for ة, ي for ى: evidence of human typing',typo:'A tripled letter or repeated word',pun:'Space before a comma, none after it, or a Latin comma',col:'A colloquial word',per:'An opinion or experience in the first person',run:'A very long sentence with no punctuation',sim:'A word sequence also found in the other student\'s text'},
+  T:{link:a=>'Link from an AI tool: '+shortLink(a),gpt:a=>'Traces of copying from a chat page ('+a+')',word:()=>'Written in Word, pasted into Moodle',plain:()=>'Clean text with no formatting: typed in Moodle or pasted as plain text',invis:a=>'Invisible characters ('+a+')',
+     norec:a=>'No writing record'+(a?' ('+a+')':''),speed:a=>a[0]+' words in '+a[1]+' min of editing',speed2:a=>a[0]+' words in '+a[1]+' min of editing',slow:a=>a[0]+' words in '+a[1]+' min of editing (ample time)',time:a=>a[0]+' words in '+a[1]+' min of editing',
+     onesess:a=>a+'% of the text in one writing session',manysess:a=>'Text spread over '+a+' writing sessions',lowrev:a=>'Saved only '+a+' time(s)',paste:a=>'Pasted formatting inside the file ('+a+')',browser:a=>'PDF printed from a browser ('+a+')',pdfsrc:a=>'PDF producer: '+a,
+     creator:a=>'File author «'+a+'» does not match the student',
+     broken:a=>'Broken PDF text (common words '+a.fw+'%, reversed lam-alef '+a.lr+'%): not scored',lang:()=>'English text: the Arabic signals do not apply',langEn:()=>'English text: checked with the English signals',neg:a=>'Negation then affirmation ×'+a.n+': '+a.ex.join(' · '),pptFast:a=>'Very fast deck: '+a[0]+' slides in '+a[1]+' editing min',pptColon:a=>'Deck lines as «Title: explanation» ('+a+'%)',pptGen:a=>'Designed in '+a+' and exported',pptCredit:a=>'Ready-made template: '+a,aiimg:a=>'AI-generated image ('+a.n+(a.by?' · '+a.by:'')+')',aiimgPart:a=>'Image with generated parts ('+a.n+')',aisize:a=>'Image at a generator size with no camera data ('+a.n+' · '+a.s+')',imgEarly:a=>'Photo taken before the assignment was released ('+a.n+' · '+a.d+')',imgtwin:a=>'Photo from the same phone in the same minute as: '+a,early:a=>'Word file created before the assignment was released ('+a+')',hzoff:()=>'Humanizer traces: human slips not counted, probably added by the tool',
+     hzmix:a=>'Same word written right and wrong: '+a.ex.join(', '),hzkbd:a=>'Slips between far-apart keys: '+a.ex.join(', '),hzglyph:a=>'Look-alike letters: '+a.ex.join(', '),hzeven:a=>'Errors evenly spaced, about every '+a.ex[0]+' words',hzclash:a=>'Stock phrases with many errors in '+a.n+' paragraph(s)',pair:a=>a[1]+'% similar to '+a[0],shared:a=>a+'% of the wording also appears in 3+ students'},
+  TK:{neg:'Negation→affirmation (repeated, each)',neg1:'Negation→affirmation (once)',pptFast:'Very fast deck',pptColon:'«Title: explanation» pattern',aiimg:'AI image (mark in file)',aiimgPart:'Image with generated parts',aisize:'Generator size',imgEarly:'Photo older than the assignment',imgtwin:'Same phone, same minute',early:'File older than the assignment',link:'Link from an AI tool',gpt:'Traces of a chat page',word:'Word traces in Moodle text',invis:'Invisible characters in HTML',speed:'Very fast writing',speed2:'Fast writing',slow:'Ample editing time',onesess:'One writing session',manysess:'Many writing sessions',lowrev:'Few saves',creator:'Different file author',paste:'Pasted formatting',browser:'PDF from a browser',shared:'Wording shared with the class',pair:'Similar to a student'},
+  M:{app:'Application',time:'Editing minutes',rev:'Saves',sess:'Writing sessions',top:'Largest session',creator:'Author',lastBy:'Last modified by',created:'Created',modified:'Modified',producer:'Producer',pcreator:'Creator app',pages:'Pages'}}};
+let L=TX.ar;const t=k=>L[k]!=null?L[k]:(TX.en[k]!=null?TX.en[k]:k);
+
+/* ---------- settings, ui, state ---------- */
+const clone=o=>JSON.parse(JSON.stringify(o));
+const SET_DEF=()=>({v:2,lv:1,discT:DEF_DISC_T,discV:DEF_DISC_V,neg:DEF_NEG,phrEn:DEF_PHRASES_EN,phr:DEF_PHRASES,hum:DEF_HUMAN,w:clone(DEF_W),tech:clone(DEF_TECH),hz:clone(HZ_PTS),th:clone(DEF_TH),keep:true});
+let SET=SET_DEF();
+const UI={lang:'ar',theme:'light',sort:'score',dir:-1,filter:'all',q:'',showA:true,showH:true};
+/* every import is an assignment (تكليف) that belongs to a course (مساق), like exercises in Grade */
+const S={batches:[],b:null,view:'empty',cur:null,pair:null};
+const curB=()=>S.batches.find(x=>x.id===S.b)||null;
+Object.defineProperty(S,'subs',{get(){const b=curB();return b?b.subs:[]},set(v){const b=curB();if(b)b.subs=v}});
+Object.defineProperty(S,'name',{get(){const b=curB();return b?b.name:''}});
+const bid=()=>Math.random().toString(36).slice(2,10);
+const R=new Map();let SIM={pairs:[],sh:[]};
+function setLoad(){try{const o=JSON.parse(localStorage.getItem('check-set')||'null');if(o){SET=Object.assign(SET_DEF(),o);SET.w=Object.assign(clone(DEF_W),o.w||{});SET.tech=Object.assign(clone(DEF_TECH),o.tech||{});SET.hz=Object.assign(clone(HZ_PTS),o.hz||{});SET.th=Object.assign(clone(DEF_TH),o.th||{});if(!o.v||o.v<2){SET.keep=true;SET.v=2;setSave()}
+    /* lists v1 (1.2.4): add the new default phrases to the teacher's own list without removing their edits */
+    if((o.lv||0)<1){const have=new Set(String(SET.phr||'').split('\n').map(x=>x.trim()));const add=DEF_PHRASES.split('\n').filter(x=>x.trim()&&!have.has(x.trim()));if(add.length)SET.phr=String(SET.phr||'').replace(/\s*$/,'')+'\n'+add.join('\n');if(!o.neg)SET.neg=DEF_NEG;SET.lv=1;setSave()}}}catch(e){}
+  try{Object.assign(UI,JSON.parse(localStorage.getItem('check-ui')||'{}'))}catch(e){}}
+const setSave=()=>{try{localStorage.setItem('check-set',JSON.stringify(SET))}catch(e){}};
+const uiSave=()=>{try{const{q,...o}=UI;localStorage.setItem('check-ui',JSON.stringify(o))}catch(e){}};
+/* submissions are stored only when the teacher turns saving on */
+let db=null;
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('check-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}})}
+function idb(mode,fn){return new Promise(res=>{if(!db)return res(undefined);try{const tr=db.transaction('kv',mode),o=fn(tr.objectStore('kv'));tr.oncomplete=()=>res(o&&o.result);tr.onerror=tr.onabort=()=>res(undefined)}catch(e){res(undefined)}})}
+let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!SET.keep)return;idb('readwrite',s=>s.put(JSON.stringify({v:2,batches:S.batches,b:S.b}),'state'))},400)}
+async function load(){if(!SET.keep)return;const j=await idb('readonly',s=>s.get('state'));if(j)try{const o=JSON.parse(j);if(o.batches){S.batches=o.batches;S.b=o.b}else if(o.subs&&o.subs.length){const b={id:bid(),course:'',name:o.name||'—',at:o.at||Date.now(),subs:o.subs};S.batches=[b];S.b=b.id}if(!curB()&&S.batches[0])S.b=S.batches[0].id}catch(e){}}
+const wipe=()=>idb('readwrite',s=>s.delete('state'));
+
+/* ---------- analysis of the whole batch ---------- */
+function ctx(){const b=curB();return{released:b&&b.grade&&b.grade.released||'',phrEn:phraseMatchers(SET.phrEn||DEF_PHRASES_EN),phr:phraseMatchers(SET.phr),neg:phraseMatchers(SET.neg||DEF_NEG),disc:discMatchers(SET.discT||DEF_DISC_T,SET.discV||DEF_DISC_V),hum:wordSet(SET.hum),w:SET.w,tech:SET.tech,hz:SET.hz,th:SET.th}}
+function imgTwins(){const m=new Map();for(const s of S.subs){s.imgTwin=[];for(const f of s.files){const x=f.tech;if(!x||!x.img||!x.model||!(x.dto||x.dt))continue;const k=(x.make||'')+'|'+x.model+'|'+(x.dto||x.dt).slice(0,16);if(!m.has(k))m.set(k,new Set());m.get(k).add(s)}}
+  for(const set of m.values())if(set.size>1)for(const s of set)for(const o of set)if(o!==s&&!s.imgTwin.includes(o.name))s.imgTwin.push(o.name)}
+function runAll(){imgTwins();const c=ctx();SIM=similarity(S.subs.filter(s=>s.files.some(f=>f.paras&&f.paras.length)));R.clear();for(const s of S.subs)R.set(s.id,scoreSub(s,c))}
+const res=id=>R.get(id);
+/* ---------- decisions: Check only detects and gives 0 (with the reason); real marking happens in Grade ---------- */
+const G_DEF=()=>({req:{docx:false,pptx:false,photos:0,noPdfOnly:false},released:''});
+const gcfg=b=>{b=b||curB();if(!b)return G_DEF();const g=b.grade||{};b.grade={req:Object.assign(G_DEF().req,g.req||{}),released:g.released||''};return b.grade};
+const hasReq=b=>{const q=gcfg(b).req;return !!(q.docx||q.pptx||+q.photos||q.noPdfOnly)};
+/* what the assignment asked for and is missing in this submission */
+function complianceOf(s,b){const B=b||curB();if(B&&B.quiz)return[];const q=gcfg(B).req,miss=[],has=k=>s.files.some(f=>f.kind===k&&!f.err);
+  if(q.docx&&!has('docx'))miss.push(t('needDocx'));if(q.pptx&&!has('pptx')&&!has('odp'))miss.push(t('needPptx'));
+  const cam=s.files.filter(f=>f.tech&&f.tech.img&&(f.tech.make||f.tech.model)).length;if(+q.photos&&cam<+q.photos)miss.push(t('needPhotos')(cam,+q.photos));
+  const txt=s.files.filter(f=>['html','docx','pptx','odp','txt','pdf','quiz'].includes(f.kind));if(q.noPdfOnly&&txt.length&&txt.every(f=>f.kind==='pdf'))miss.push(t('needNoPdf'));
+  return miss}
+function gradeOf(s,r){const g=s.g||{};if(g.zero)return{m:0,zero:g.zero,steps:[t('zeroWhy')[g.zero]+(g.why?': '+g.why:'')]};return{m:null,steps:[]}}
+const isUnread=r=>r.level==='none'||r.en;
+function massZero(kind){const L2=S.subs.filter(s=>{const r=res(s.id);return kind==='ai'?r.level==='high':kind==='comply'?complianceOf(s).length>0:isUnread(r)});if(!L2.length){toast(t('noneToZero'));return}
+  ask((kind==='ai'?t('zHighQ'):kind==='comply'?t('zComplyQ'):t('zUnQ'))(L2.length)+'\n'+L2.slice(0,12).map(s=>s.name).join('، ')+(L2.length>12?'…':''),[['y',t('zeroAll'),'danger']]).then(a=>{if(!a)return;
+    for(const s of L2)s.g={zero:kind,why:kind==='comply'?complianceOf(s).join('، '):''};save();render();toast(t('zDone')(L2.length))})}
+function topReasons(r,n=3){const L2=[];for(const x of r.tech)if(x.pts)L2.push({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k});for(const x of r.reasons)if(Math.round(x.pts))L2.push({pts:x.pts,txt:t('S')[x.k]+(x.ex.length?': '+x.ex.slice(0,2).join('، '):'')});
+  L2.sort((a,b)=>r.level==='low'?a.pts-b.pts:b.pts-a.pts);return L2.slice(0,n)}
+const lvColor=l=>l==='high'?'var(--bad)':l==='rev'?'var(--warn)':l==='low'?'var(--ok)':'var(--line)';
+const kindName=k=>({quiz:t('quizK'),pptx:'PowerPoint',odp:'ODP',key:'Keynote',csv:'CSV',html:'HTML',docx:'Word',pdf:'PDF',txt:'TXT',img:'IMG',imgin:'IMG',doc:'DOC',other:'—'}[k]||k);
+
+/* ---------- small ui helpers ---------- */
+let toastT;function toast(m){let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3200)}
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.remove()});return m}
+function busy(msg){const m=modal(`<h2 id="bt">${esc(msg)}</h2><div class="prog"><i id="bb"></i></div><div class="small" id="bs"></div>`);return{set(a,b,f){$('#bt',m).textContent=a;$('#bs',m).textContent=b||'';if(f!=null)$('#bb',m).style.width=(f*100)+'%'},close(){m.remove()}}}
+const T=(n,d)=>` data-tip="${esc(n+'|'+(d||''))}" aria-label="${esc(n)}"`;
+const tick=()=>new Promise(r=>setTimeout(r,0));
+
+/* tooltips: hover (mouse) after 0.4 s or long press 0.5 s, like Grade */
+let tipT=0,tipFor=null,lp=null,suppress=false;
+function tipEl(){let x=$('#tip');if(!x){x=document.createElement('div');x.id='tip';x.className='tip';x.hidden=true;document.body.appendChild(x)}return x}
+function showTip(el){if(!el.isConnected)return;const s=el.dataset.tip||'',i=s.indexOf('|'),a=i<0?s:s.slice(0,i),b=i<0?'':s.slice(i+1),x=tipEl();x.innerHTML=`<b>${esc(a)}</b>${esc(b)}`;x.hidden=false;
+  const r=el.getBoundingClientRect();let X=clamp(r.left+r.width/2-x.offsetWidth/2,8,innerWidth-x.offsetWidth-8),Y=r.bottom+8;if(Y+x.offsetHeight>innerHeight-8)Y=r.top-x.offsetHeight-8;x.style.left=X+'px';x.style.top=Math.max(8,Y)+'px';tipFor=el}
+function hideTip(){clearTimeout(tipT);tipFor=null;const x=$('#tip');if(x)x.hidden=true}
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||lp)return;const el=e.target.closest&&e.target.closest('[data-tip]');if(!el||el===tipFor)return;clearTimeout(tipT);tipT=setTimeout(()=>showTip(el),400)});
+document.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const el=e.target.closest&&e.target.closest('[data-tip]');if(!el||(e.relatedTarget&&el.contains(e.relatedTarget)))return;hideTip()});
+document.addEventListener('pointerdown',e=>{suppress=false;hideTip();hideBub(e);if(lp){clearTimeout(lp.t);lp=null}const el=e.target.closest&&e.target.closest('[data-tip]');if(!el)return;
+  lp={el,id:e.pointerId,x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(!lp)return;lp=null;showTip(el);suppress=true;setTimeout(hideTip,3500)},500)}},true);
+document.addEventListener('pointermove',e=>{if(lp&&lp.id===e.pointerId&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}},true);
+const lpEnd=e=>{if(lp&&lp.id===e.pointerId){clearTimeout(lp.t);lp=null}};document.addEventListener('pointerup',lpEnd,true);document.addEventListener('pointercancel',lpEnd,true);
+document.addEventListener('click',e=>{if(suppress){suppress=false;e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-tip],mark'))e.preventDefault()});
+/* bubble that explains a highlighted word */
+function showBub(m){hideBub();const k=m.dataset.k,why=m.dataset.why||'',b=document.createElement('div');b.className='bub';b.id='bub';b.dir=L.dir;
+  b.innerHTML=`<b>${esc((t('S')[k]||k))}</b>${esc(t('SD')[k]||'')}${why&&k!=='sim'?`<br><span dir="auto">«${esc(why)}»</span>`:''}`;document.body.appendChild(b);
+  const r=m.getBoundingClientRect();b.style.left=clamp(r.left+r.width/2-b.offsetWidth/2,8,innerWidth-b.offsetWidth-8)+'px';let y=r.bottom+6;if(y+b.offsetHeight>innerHeight-8)y=r.top-b.offsetHeight-6;b.style.top=y+'px'}
+function hideBub(e){const b=$('#bub');if(b&&!(e&&e.target&&e.target.closest&&e.target.closest('mark,#bub')))b.remove()}
+addEventListener('scroll',()=>{hideTip();const b=$('#bub');if(b)b.remove()},true);
+
+/* ---------- import ---------- */
+async function importFiles(files){if(!files.length)return;
+  const dest=await askBatch(files);if(!dest)return;
+  const b=busy(t('reading'));
+  try{const subs=await readInputs(files,(i,n,fn)=>b.set(t('reading'),fn+'  ('+i+' / '+n+')',i/n));
+    /* only the Google Forms responses sheet: give names and IDs to the current assignment */
+    if(!subs.length&&subs.formsRows){if(!curB()){toast(t('formsNoB'));return}const inf=applyForms(S.subs,subs.formsRows);runAll();save();render();toast(t('formsDone')(inf.ok,inf.miss));return}
+    if(dest.mode==='new'){const b={id:bid(),course:dest.course,name:dest.name,at:Date.now(),subs,quiz:!!subs.quiz};S.batches.push(b);S.b=b.id}
+    else{for(const s of subs){const o=S.subs.find(x=>(s.sid&&x.sid===s.sid)||x.name===s.name);if(o)o.files.push(...s.files);else S.subs.push(s)}}
+    b.set(t('analyzing'),'',1);await tick();runAll();save();S.view='list';S.cur=null;render();toast(subs.formsInfo?t('formsDone')(subs.formsInfo.ok,subs.formsInfo.miss):t('done')(t('students')(S.subs.length)))}
+  catch(e){toast(String(e&&e.message||e))}
+  finally{b.close()}}
+/* which course and assignment the files belong to (Moodle ZIP names look like «EARC2214-3762-assignment-101-395976.zip») */
+function guessName(files){const n=(files[0]&&files[0].name||'').replace(/\.[^.]+$/,'');const m=n.match(/^([A-Za-z]{2,6}\s?\d{3,5})-\d+-(.+?)(?:-\d+-\d+)?$/);return m?{course:m[1].toUpperCase(),name:m[2].replace(/_/g,' ').trim()}:{course:'',name:files.length===1?n:''}}
+function askBatch(files){return new Promise(res=>{const g=guessName(files),courses=[...new Set(S.batches.map(b=>b.course).filter(Boolean))],cb=curB();
+  const m=modal(`<div class="mh"><h2>${esc(t('dest'))}</h2><button class="ib" id="aX"${T(t('cancel'),'')}>${ic('close')}</button></div>
+   ${cb?`<div class="seg" style="align-self:flex-start"><button id="mNew" class="on">${esc(t('newAsg'))}</button><button id="mAdd">${esc(t('addTo'))}</button></div><div class="small" id="addInfo" hidden>${esc(t('addInfo'))}: ${esc((cb.course?cb.course+' · ':'')+cb.name)}</div>`:''}
+   <div id="newF" class="fld" style="gap:12px"><label>${esc(t('course'))}<input type="text" id="aCo" list="coL" value="${esc(g.course||(cb&&cb.course)||'')}" placeholder="EARC2214"><datalist id="coL">${courses.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+   <label>${esc(t('asg'))}<input type="text" id="aNm" value="${esc(g.name)}" placeholder="${esc(t('asgPh'))}" dir="auto"></label></div>
+   <div class="row"><span class="sp"></span><button class="btn dark" id="aOk">${esc(t('cont'))}</button></div>`);
+  let mode='new';m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='mNew'||b.id==='mAdd'){mode=b.id==='mNew'?'new':'add';$('#mNew',m).classList.toggle('on',mode==='new');$('#mAdd',m).classList.toggle('on',mode==='add');$('#newF',m).hidden=mode==='add';$('#addInfo',m).hidden=mode==='new'}
+    if(b.id==='aX'){m.remove();res(null)}
+    if(b.id==='aOk'){const course=$('#aCo',m).value.trim(),name=$('#aNm',m).value.trim()||t('asg')+' '+(S.batches.length+1);m.remove();res({mode,course,name})}})})}
+function ask(q,opts){return new Promise(r=>{const m=modal(`<h2>${esc(q)}</h2><div class="row"><button class="btn" data-a="">${esc(t('cancel'))}</button><span class="sp"></span>${opts.map(([v,n,c])=>`<button class="btn ${c||''}" data-a="${v}">${esc(n)}</button>`).join('')}</div>`);
+  m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;m.remove();r(b.dataset.a||null)})})}
+
+/* a ready-made sample so the app can be tried at once: the three real cases from the handoff, retyped, plus a Word file */
+function sample(){const P=(...a)=>a;
+  const b={id:bid(),course:UI.lang==='ar'?'عيّنة':'Sample',name:UI.lang==='ar'?'تكليف تجريبي':'Sample assignment',at:Date.now(),subs:[]};S.batches.push(b);S.b=b.id;
+  S.subs=[
+   {id:'s1',sid:'90001',name:'طالب العيّنة ١',files:[{name:'onlinetext.html',kind:'html',words:150,tech:{plain:true,gpt:[],links:[]},paras:P(
+     'قبل دراستي لمادة نظرية العمارة كنت اعتقد ان العمارة هي مجرد مباني جميلة , وكان تفكيري بسيط جدا في هذا الموضوع ولم اكن افهم لماذا يهتم المعماريون بالنظريات والافكار قبل التصميم',
+     'أما بعد دراسة المادة فقد تغيرت نظرتي جذرياً، إذ أدركت أن العمارة ليست مجرد مبانٍ تُقاس بأبعادها، بل هي حوار مستمر بين العقل والمنفعة. فقد تعلمت كيف تُنظم الفراغات وفق مبادئ واضحة، وكيف شكّلت أفكار "لو كوربوزييه" و"ميس فان دير روه" ملامح العمارة الحديثة. كما أن مفهوم الشكل يتبع الوظيفة (Form Follows Function) يلعب دوراً محورياً في فهم العلاقة بين التصميم والاستخدام، بدلاً من النظر إلى المبنى كقطعة فنية فقط. لـ"العمارة" إذن بُعد فكري عميق.')}],note:''},
+   {id:'s2',sid:'90002',name:'طالب العيّنة ٢',files:[{name:'onlinetext.html',kind:'html',words:80,tech:{word:true,gpt:[],links:[]},paras:P(
+     'الرأي الشخصي في دراسة نظرية عمارة كان في البداية اني ما كنت فاهم شو اهمية المادة وكنت اشوف انها مادة نظرية مش الها علاقة بالتصميم الي بنعمله في الاستوديو لكن بعد الحاضرات صار عندي فهم اكثر لدور الانسان في العمارة وكيف المبني لازم يكون مريح للانسان باقل التكاليف وهذا شي ادي لاني افكر بطريقة مختلفة لاول مرة',
+     'التعفسي للمباني صار اسهل علي بعد ما فهمت المدارس المختلفة')}],note:''},
+   {id:'s3',sid:'90003',name:'طالب العيّنة ٣',files:[{name:'onlinetext.html',kind:'html',words:75,tech:{word:true,gpt:[],links:[]},paras:P(
+     'أولا: وجهة النظر قبل ما تم دراسته,كنت اشوف انه العمارة حقيقتا هي فقط شكل المبنى ولم يتغيير هذا الرأي الا بعد ما فهمت الفكرة.أعتبار المبنى كائن حي فكرة اعجبتني جدا ,أنما تحقيقة هذه الفكرة صعب.',
+     'ثانيا:بعد الدراسة فالعمارة صارت بالنسبة لي شي اعمق من الشكل وانارني المساق في اخر مقطع لما حكينا عن الاستدامة وبصراحة ما كنت متوقع انه هيك رح يكون')}],note:''},
+   {id:'s4',sid:'90004',name:'طالب العيّنة ٤',files:[{name:'essay.docx',kind:'docx',words:72,tech:{app:'Microsoft Office Word 16.0',totalTime:1,revision:1,creator:'Ahmad',lastBy:'Ahmad',created:'2026-11-28T21:02:00Z',modified:'2026-11-28T21:03:00Z',sessions:1,topShare:1,rsids:2,links:['https://www.archdaily.com/1000?utm_source=chatgpt.com']},paras:P(
+     'يعد التصميم الداخلي من أهم المجالات التي تجمع بين الفن والوظيفة، حيث يلعب دورا محوريا في تحسين جودة الحياة. ومن خلال توظيف الإضاءة والألوان والمواد بشكل مدروس، يمكن للمصمم خلق بيئة متكاملة تعكس هوية المستخدم. علاوة على ذلك، فإن التصميم المستدام أصبح ضرورة ملحة في عالمنا المعاصر، مما يساهم في تقليل استهلاك الطاقة. وفي الختام، يمكن القول إن التصميم الداخلي ليس مجرد تزيين للمساحات، بل هو عملية إبداعية متكاملة.')}],note:''}];
+  runAll();save();S.view='list';render()}
+
+/* ---------- rendering ---------- */
+const view=$('#view');
+function render(){hideTip();const b=$('#bub');if(b)b.remove();
+  document.documentElement.lang=UI.lang;document.documentElement.dir=L.dir;
+  $('#disc').innerHTML=ic('info')+'<span>'+esc(t('disc'))+'</span>';
+  if(!curB()&&S.batches[0])S.b=S.batches[0].id;const has=S.subs.length>0;$('#bList').classList.toggle('on',S.view==='list'||S.view==='stu');$('#bSim').classList.toggle('on',S.view==='sim'||S.view==='pair');
+  $('#bList').disabled=$('#bSim').disabled=!has;
+  if(!has)S.view='empty';
+  ({empty:vEmpty,list:vList,stu:vStu,sim:vSim,pair:vPair}[S.view]||vEmpty)();
+  info()}
+function batchSel(){const el=$('#bSel');if(!el)return;if(!S.batches.length){el.hidden=true;return}el.hidden=false;
+  const cs=[...new Set(S.batches.map(b=>b.course||''))];
+  el.innerHTML=cs.map(c=>{const xs=S.batches.filter(b=>(b.course||'')===c);return`<optgroup label="${esc(c||t('noCourse'))}">${xs.map(b=>`<option value="${b.id}" ${b.id===S.b?'selected':''}>${esc(b.name)} · ${b.subs.length}</option>`).join('')}</optgroup>`}).join('')}
+function info(){batchSel();const L2=[];if(S.subs.length){L2.push(t('students')(S.subs.length));L2.push(SET.keep?t('saved'):t('notSaved'))}
+  $('#appver').innerHTML=L2.map(x=>`<span class="ai">${esc(x)}</span>`).join('')+`<span>Check ${APP_VER}</span>`}
+function vEmpty(){view.innerHTML=`<div class="empty"><div class="drop" id="drop"><h2>${esc(t('emptyH'))}</h2><div class="small">${esc(t('emptyD'))}</div>
+  <div class="row"><button class="btn dark" data-act="import">${ic('import')}${esc(t('choose'))}</button><button class="btn" data-act="sample">${ic('file')}${esc(t('sample'))}</button></div>
+  <div class="types"><b>${esc(t('tDocx'))}</b><span>${esc(t('tDocxD'))}</span><b>${esc(t('tHtml'))}</b><span>${esc(t('tHtmlD'))}</span><b>${esc(t('tPdf'))}</b><span>${esc(t('tPdfD'))}</span><b>${esc(t('tTxt'))}</b><span>${esc(t('tTxtD'))}</span></div>
+  <div class="small">${esc(t('tip'))}</div>
+  <label class="chk"><input type="checkbox" id="keepQ" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label></div></div>`;
+  const d=$('#drop');['dragenter','dragover'].forEach(n=>d.addEventListener(n,e=>{e.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(n=>d.addEventListener(n,e=>{e.preventDefault();d.classList.remove('over')}));
+  d.addEventListener('drop',e=>importFiles([...(e.dataTransfer.files||[])]))}
+/* results table */
+function rows(){let L2=S.subs.map(s=>({s,r:res(s.id)}));const q=UI.q.trim().toLowerCase();
+  if(q)L2=L2.filter(x=>x.s.name.toLowerCase().includes(q)||x.s.sid.includes(q));
+  const cnt={all:L2.length,high:0,rev:0,low:0,none:0,disc:0};for(const x of L2){cnt[x.r.level]++;if(x.r.disc)cnt.disc++}
+  if(UI.filter==='disc')L2=L2.filter(x=>x.r.disc);else if(UI.filter!=='all')L2=L2.filter(x=>x.r.level===UI.filter);
+  const k=UI.sort,d=UI.dir,cmp=new Intl.Collator(UI.lang,{numeric:true}).compare;
+  L2.sort((a,b)=>{let v=0;if(k==='name')v=cmp(a.s.name,b.s.name);else if(k==='words')v=a.r.words-b.r.words;else if(k==='files')v=a.s.files.length-b.s.files.length;else if(k==='mark'){const ma=gradeOf(a.s,a.r).m,mb=gradeOf(b.s,b.r).m;v=(ma??-1)-(mb??-1)}else v=(a.r.score??-1)-(b.r.score??-1);return v*d||cmp(a.s.name,b.s.name)});
+  return{L2,cnt}}
+function vList(){const{L2,cnt}=rows(),th=(k,n)=>`<th data-sort="${k}" class="${UI.sort===k?'on':''}">${esc(n)}<span class="ar">${UI.sort===k?(UI.dir<0?'↓':'↑'):''}</span></th>`;
+  const B=curB(),zeros=S.subs.filter(s=>s.g&&s.g.zero).length,nCo=B&&!B.quiz&&hasReq(B)?S.subs.filter(s=>complianceOf(s).length).length:null,nHigh=S.subs.filter(s=>res(s.id).level==='high').length,nUn=S.subs.filter(s=>isUnread(res(s.id))).length;
+  view.innerHTML=`<div class="list"><div class="lbar gbar"><span class="chip" style="background:var(--p3)">${esc(t('zerosN'))} ${zeros}/${S.subs.length}</span><button class="btn" data-act="gSet">${ic('sliders')}${esc(t('gSet'))}</button><button class="btn" data-act="zHigh"${T(t('zHigh'),t('zHighD'))}>${esc(t('zHigh'))} · ${nHigh}</button>${nCo!=null?`<button class="btn" data-act="zComply"${T(t('zComply'),t('zComplyD'))}>${esc(t('zComply'))} · ${nCo}</button>`:''}<button class="btn" data-act="zUn"${T(t('zUn'),t('zUnD'))}>${esc(t('zUn'))} · ${nUn}</button></div><div class="lbar"><input type="search" id="q" placeholder="${esc(t('search'))}" value="${esc(UI.q)}">
+   <div class="seg">${['all','high','rev','low','none','disc'].filter(k=>(k!=='none'&&k!=='disc')||cnt[k]||UI.filter===k).map(k=>`<button data-filter="${k}" class="${UI.filter===k?'on':''}">${esc(k==='all'?t('all'):k==='disc'?t('fDisc'):t('lv')[k])}<i>${cnt[k]}</i></button>`).join('')}</div></div>
+   <div class="tbl"><table><thead><tr><th>${esc(t('cN'))}</th>${th('name',t('cName'))}${th('files',t('cFiles'))}${th('words',t('cWords'))}${th('score',t('cScore'))}${th('mark',t('cDec'))}<th>${esc(t('cWhy'))}</th><th></th></tr></thead><tbody>
+   ${L2.map(({s,r},i)=>`<tr class="r" data-stu="${s.id}"><td class="num small">${i+1}</td><td class="nm">${esc(s.name)}${s.sid?`<span class="small">${esc(s.sid)}</span>`:''}${r.disc?`<span class="chip disc">${esc(t('fDisc'))} · ${esc(discTypes(r.disc))}</span>`:''}</td>
+     <td class="num small">${esc([...new Set(s.files.map(f=>kindName(f.kind)))].join(' · '))}${r.bad.length?` <span class="bad">· ${s.quiz?esc(t('noAns')):r.bad.length+' '+esc(t('badFile'))}</span>`:''}</td><td class="num">${r.words}</td>
+     <td><div class="score"><b>${r.score==null?'—':r.score}</b><div class="bar"><i style="width:${r.score||0}%;background:${lvColor(r.level)}"></i></div><span class="chip lv-${r.level}">${esc(t('lv')[r.level])}</span></div></td>
+     <td class="num mk">${(g=>g.m==null?'<span class="small">—</span>':`<b>${g.m}</b>${g.zero?' <span class="small">'+esc(t('zeroTag')[g.zero])+'</span>':''}`)(gradeOf(s,r))}</td>
+     <td><div class="why">${topReasons(r).map(x=>`<span class="${x.pts>0?'p':x.pts<0?'m':''}" dir="auto">${x.pts>0?'+':''}${Math.round(x.pts)} · ${esc(x.txt)}</span>`).join('')}</div></td>
+     <td class="noteic">${s.note?ic('note'):''}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const q=$('#q');q.addEventListener('input',()=>{UI.q=q.value;const p=q.selectionStart;vList();const n=$('#q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}})}
+/* one student */
+function marks(text,hits){/* nested-safe: split the text at every hit edge; each piece takes the strongest hit over it */
+  if(!hits.length)return esc(text);const cuts=new Set([0,text.length]);for(const h of hits){cuts.add(clamp(h.s,0,text.length));cuts.add(clamp(h.e,0,text.length))}const P=[...cuts].sort((a,b)=>a-b);let out='';
+  for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],seg=text.slice(a,b),over=hits.filter(h=>h.s<=a&&h.e>=b);if(!over.length){out+=esc(seg);continue}
+    const h=over.find(x=>x.k==='disc')||over.find(x=>x.k==='sim')||over.find(x=>SIG_AI.includes(x.k))||over[0],c=h.k==='disc'?'d':h.k==='sim'?'s':SIG_AI.includes(h.k)?'a':'h';out+=`<mark class="${c}" data-k="${h.k}" data-why="${esc(h.why||'')}">${esc(seg)}</mark>`}
+  return out}
+const discTypes=d=>d.types.map(k=>t('DT')[k]||k).join('، ');
+function gradeCard(s,r){const g=gradeOf(s,r),B=curB(),miss=complianceOf(s),q=s.quiz;
+  return`<div class="card gcard"><div class="big"><span class="lab">${esc(t('cDec'))}</span><b>${g.m==null?'—':'0'}</b></div>
+   ${g.steps.length?`<div class="steps">${g.steps.map(x=>`<span dir="auto">${esc(x)}</span>`).join('')}</div>`:`<div class="small">${esc(t('decHint'))}</div>`}
+   ${B&&!B.quiz&&hasReq(B)?`<div class="cks">${miss.length?miss.map(x=>`<span class="no">✗ ${esc(x)}</span>`).join(''):`<span class="ok">✓ ${esc(t('comply'))}</span>`}</div>`:''}
+   ${q?`<div class="small" dir="auto">${esc(t('quizInfo')(q.dur||'—',q.state||'—'))}</div>`:''}
+   ${r.disc?`<div class="dcard"><b>${esc(t('fDisc'))} · ${esc(discTypes(r.disc))}</b>${r.disc.txt.map(x=>`<span dir="auto">«${esc(x.length>220?x.slice(0,217)+'…':x)}»</span>`).join('')}<span class="small">${esc(t('discNote'))}</span></div>`:''}
+   ${s.forms?`<div class="small" dir="auto">${esc(t('formsAcc')(s.forms,s.formsAt||''))}</div>`:''}
+   <div class="row"><button class="btn danger" data-act="gZero">${esc(t('zeroOne'))} (0)</button><button class="btn" data-act="gClear">${esc(t('gClear'))}</button></div></div>`}
+/* plain-language reading of a PowerPoint file */
+function pptReading(f,s){const x=f.tech||{},E=t('PX'),L2=[],G=gcfg(),media=x.media||[],ai=media.filter(m=>m.ai),cam=media.filter(m=>m.cam).length;let sum;
+  L2.push(E.slides(x.slides||0,x.notes||0));
+  if(x.noRecord)L2.push(E.noRec(x.app||x.gen||''));else if(x.totalTime!=null){const per=x.slides?Math.round(x.totalTime/x.slides*10)/10:0;L2.push(per<1&&x.slides>=5?E.fast(x.totalTime,x.slides,per):E.time(x.totalTime,x.slides,per))}
+  if(x.revision!=null)L2.push(E.rev(x.revision));if(x.gen)L2.push(E.gen(x.gen));if(x.credit)L2.push(E.credit(x.credit));if(x.colonLead)L2.push(E.colon(x.colonLead));
+  if(media.length)L2.push(E.media(media.length,cam,ai.length)+(ai.length?' '+ai.map(m=>m.n+(m.by?' ('+m.by+')':'')).slice(0,3).join('، '):''));
+  if(x.creator)L2.push(E.cr(x.creator));if(x.lastBy&&x.creator&&x.lastBy!==x.creator)L2.push(E.last(x.lastBy));
+  if(G.released&&x.created&&new Date(x.created)<new Date(G.released))L2.push(E.early(String(x.created).slice(0,10),G.released));
+  sum=ai.length?E.sAI:x.credit?E.sTpl:x.colonLead?E.sAuto:(!x.noRecord&&x.totalTime!=null&&x.slides>=5&&x.totalTime/x.slides<1)?E.sFast:x.noRecord?E.sNone:E.sMixed;
+  return`<div class="rd"><b>${esc(t('rdH'))}: ${esc(sum)}</b>${L2.map(l=>`<span>${esc(l)}</span>`).join('')}<span class="small">${esc(E.caveat)}</span></div>`}
+/* plain-language reading of an image's data */
+function imgReading(f,s){const x=f.tech,E=t('IX'),L2=[],G=gcfg(),d=(x.dto||x.dt||'').replace(/^(\d{4}):(\d\d):(\d\d)/,'$1-$2-$3');let sum;
+  if(x.ai==='sd')L2.push(E.sd(x.sd));if(x.ai==='iptc')L2.push(E.iptc);if(x.ai==='iptcPart')L2.push(E.iptcPart);if(x.c2pa)L2.push(x.ai==='c2pa'?E.c2paAI(x.c2paBy||'C2PA'):E.c2pa(x.c2paBy||''));if(x.aiWord)L2.push(E.aiWord(x.aiWord));
+  if(x.make||x.model)L2.push(E.cam((x.make||'')+' '+(x.model||''),x.lens||''));else if(x.screenshot)L2.push(E.shot);else L2.push(E.noCam);
+  if(d)L2.push(G.released&&new Date(d)<new Date(G.released)?E.early(d.slice(0,16),G.released):E.date(d.slice(0,16)));
+  if(x.edited)L2.push(E.edit(x.edited));else if(x.software&&!x.make)L2.push(E.soft(x.software));
+  if(x.w)L2.push(x.aiSize?E.aiSize(x.w,x.h):E.size(x.w,x.h,x.fmt||''));
+  if(s.imgTwin&&s.imgTwin.length)L2.push(E.twin(s.imgTwin.join('، ')));
+  sum=x.ai==='iptcPart'?E.sPart:x.ai?E.sAI:x.make||x.model?E.sCam:x.screenshot?E.sShot:E.sNone;
+  return`<div class="rd"><b>${esc(t('rdH'))}: ${esc(sum)}</b>${L2.map(l=>`<span>${esc(l)}</span>`).join('')}<span class="small">${esc(E.caveat)}</span></div>`}
+/* plain-language reading of a Word file's record (and a PDF's producer) */
+function readingOf(f,s){const x=f.tech||{},E=t('EX'),w=f.words||0,L2=[];if(f.kind==='pdf'){const pc=(x.producer||'')+' '+(x.creator||'');L2.push(x.broken?E.pdfBroken:x.browser?E.pdfBrowser:/word/i.test(pc)?E.pdfWord:/google/i.test(pc)?E.pdfGoogle:E.pdfOther);return`<div class="rd"><b>${esc(t('rdH'))}</b>${L2.map(l=>`<span>${esc(l)}</span>`).join('')}</div>`}
+  if(x.noRecord)return`<div class="rd"><b>${esc(t('rdH'))}</b><span>${esc(E.noRec(x.app||''))}</span></div>`;
+  const tt=x.totalTime,wpm=tt!=null?Math.round(w/Math.max(1,tt)):null,G=gcfg(),gen=/^(user|admin|administrator|owner|hp|dell|lenovo|asus|acer|pc|windows user|microsoft office user|office|student|mac|apple|ipad|iphone|المستخدم|مستخدم)$/i,cr=x.creator||'',crGen=!cr||gen.test(cr.trim()),crScript=!crGen&&/[\u0600-\u06FF]/.test(cr)!==/[\u0600-\u06FF]/.test(s.name),crMis=!crGen&&!crScript&&!nameMatch(cr,s.name),early=G.released&&x.created&&new Date(x.created)<new Date(G.released);
+  const gap=x.created&&x.modified?Math.round((new Date(x.modified)-new Date(x.created))/60000):null;
+  /* combined reading */
+  let sum;if(crMis||early)sum=E.sumMoved;else if(x.topShare>=0.9&&(tt!=null&&(tt<=5||wpm>40))&&(x.revision==null||x.revision<=3))sum=E.sumPaste;else if(x.sessions>=4&&x.topShare<0.6&&(wpm==null||wpm<=40))sum=E.sumNatural;else sum=E.sumMixed;
+  if(tt!=null)L2.push(tt<=1&&w>=80?E.t0(w,tt):wpm>40?E.tFast(w,tt,wpm):wpm<15?E.tSlow(w,tt,wpm):E.tOk(w,tt,wpm));
+  if(x.revision!=null)L2.push(x.revision<=2&&w>=200?E.revLow(x.revision):x.revision>=10?E.revHigh(x.revision):E.revOk(x.revision));
+  if(x.sessions!=null)L2.push(E.sess(x.sessions,x.rsids||0)+(x.rsids>40&&x.rsids>x.sessions*5?' '+E.sessOld:''));
+  if(x.topShare!=null){const p=Math.round(x.topShare*100);L2.push(p>=90?E.topOne(p):p<60&&x.sessions>=4?E.topMany(p):E.topMid(p))}
+  if(cr)L2.push(crGen?E.crGen(cr):crScript?E.crScript(cr,s.name):crMis?E.crOther(cr):E.crSame(cr));
+  if(x.lastBy&&cr&&x.lastBy!==cr&&!gen.test(x.lastBy.trim()))L2.push(E.lastOther(x.lastBy,cr));
+  if(early)L2.push(E.early(String(x.created).slice(0,10),G.released));else if(gap!=null&&gap>=0&&gap<10)L2.push(E.gapShort(gap));else if(gap!=null&&gap>=1440)L2.push(E.gapLong(Math.round(gap/1440)));
+  return`<div class="rd"><b>${esc(t('rdH'))}: ${esc(sum)}</b>${L2.map(l=>`<span>${esc(l)}</span>`).join('')}<span class="small">${esc(E.caveat)}</span></div>`}
+function techRows(f){const x=f.tech||{},M=t('M'),R2=[];const add=(k,v)=>{if(v!=null&&v!=='')R2.push(`<span>${esc(M[k])}</span><span>${esc(v)}</span>`)};const d=s=>s?String(s).replace('T',' ').replace(/:\d\dZ?$/,'').replace(/Z$/,''):'';
+  if(f.kind==='docx'){add('app',x.app);add('time',x.totalTime);add('rev',x.revision);add('sess',x.sessions!=null?x.sessions+(x.rsids?' '+t('ofAll')+' '+x.rsids:''):'');add('top',x.topShare!=null?Math.round(x.topShare*100)+'%':'');add('creator',x.creator);add('lastBy',x.lastBy);add('created',d(x.created));add('modified',d(x.modified))}
+  if(f.kind==='pdf'){add('producer',x.producer);add('pcreator',x.creator);add('creator',x.author);add('created',x.created);add('modified',x.modified);add('pages',x.pages)}
+  return R2.length?`<div class="meta">${R2.join('')}</div>`:''}
+function fileProblem(f){if(f.err)return f.err;if(f.kind==='quiz'&&(!f.paras||!f.paras.length))return t('noAns');if(f.kind==='key')return t('keyNote');if(f.tech&&f.tech.broken)return t('brokenF');if(f.kind==='img')return t('img');if(f.kind==='imgin')return t('imgin');if(f.kind==='doc')return t('doc');if(f.kind==='other')return t('other');if(f.kind==='pdf'&&f.tech&&f.tech.noText)return t('scanned');if(!f.paras||!f.paras.length)return t('noText');return''}
+function vStu(){const s=S.subs.find(x=>x.id===S.cur);if(!s){S.view='list';return vList()}const r=res(s.id),{L2}=rows(),i=L2.findIndex(x=>x.s.id===s.id);
+  const reasons=[...r.tech.map(x=>({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k,ex:''})),...r.reasons.map(x=>({pts:x.pts,off:x.off,txt:t('S')[x.k]+(x.n>1?' ×'+x.n:''),ex:x.ex.join('، ')}))].sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts));
+  let pi=0;
+  view.innerHTML=`<div class="col"><div class="shead"><button class="ib" data-act="list"${T(t('back'),'')}>${ic(UI.lang==='ar'?'next':'prev')}</button><h2>${esc(s.name)}</h2>
+     <div class="legend"><button data-leg="A" class="${UI.showA?'':'off'}"><i style="background:var(--aiu)"></i>${esc(t('showAI'))}</button><button data-leg="H" class="${UI.showH?'':'off'}"><i style="background:var(--huu)"></i>${esc(t('showHU'))}</button></div>
+     <button class="ib" data-act="prevSt"${T(t('prevSt'),'')} ${i<=0?'disabled':''}>${ic(L.dir==='rtl'?'next':'prev')}</button><button class="ib" data-act="nextSt"${T(t('nextSt'),'')} ${i>=L2.length-1?'disabled':''}>${ic(L.dir==='rtl'?'prev':'next')}</button></div>
+   <div class="stu"><div class="txt ${UI.showA?'':'hideA'} ${UI.showH?'':'hideH'}" id="txt">${r.paras.map(p=>{pi++;return`<div class="para ${p.short?'short':''}"><div class="ps"${T(t('paraScore'),'')}><b>${p.score??'—'}</b><div class="bar"><i style="width:${p.score||0}%;background:${lvColor(p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low')}"></i></div></div><div class="pt" dir="auto"><span class="fn">${esc(t('para'))} ${pi}${s.files.length>1||s.quiz?' · '+esc(p.f):''}${p.lang==='en'?' · English':p.short?' · '+esc(t('short')):''}${p.hzOff?' · '+esc(t('hzP')):''}</span>${marks(p.t,p.hits)}</div></div>`}).join('')||`<div class="small" style="padding:24px">${esc(t('noText'))}</div>`}</div>
+   <aside class="side">${gradeCard(s,r)}<div class="card"><div class="big"><b>${r.score==null?'—':r.score}</b><span class="chip lv-${r.level}">${esc(t('lv')[r.level])}</span></div><div class="bar"><i style="width:${r.score||0}%;background:${lvColor(r.level)}"></i></div>
+       <div class="small">${r.words} ${esc(t('words'))} · ${esc(t('textScore'))} ${r.textScore??'—'} · ${esc(t('techScore'))} ${(r.tech.reduce((a,x)=>a+x.pts,0)>0?'+':'')+r.tech.reduce((a,x)=>a+x.pts,0)}</div></div>
+     <div class="card"><span class="lab">${esc(t('why'))}</span><ul class="rs">${reasons.map(x=>`<li><span class="pt ${x.pts>0?'p':x.pts<0?'m':'z'}">${x.pts>0?'+':''}${Math.round(x.pts)}</span><span dir="auto">${esc(x.txt)}${x.off?`<span class="ex">${esc(t('hzOffR'))}</span>`:''}${x.ex?`<span class="ex">${esc(x.ex)}</span>`:''}</span></li>`).join('')}</ul></div>
+     <div class="card"><span class="lab">${esc(t('filesH'))}</span>${s.files.map(f=>{const pb=fileProblem(f);return`<div><b dir="auto">${esc(f.name)}</b> <span class="small">${kindName(f.kind)}${f.words?' · '+f.words+' '+esc(t('words')):''}</span>${pb?`<div class="bad">${esc(pb)}</div>`:''}${f.kind==='docx'||f.kind==='pdf'?readingOf(f,s):f.kind==='pptx'||f.kind==='odp'?pptReading(f,s):f.tech&&f.tech.img?imgReading(f,s):''}${f.brokenParas&&f.brokenParas.length?`<div class="small" dir="auto" style="font-weight:400">${esc(f.brokenParas.join(' … ').slice(0,180))}…</div>`:''}${techRows(f)}</div>`}).join('')}</div>
+     <div class="card"><span class="lab">${esc(t('noteH'))}</span><textarea class="note" id="note" dir="auto" placeholder="${esc(t('notePh'))}">${esc(s.note||'')}</textarea></div></aside></div></div>`}
+/* similarity */
+function vSim(){const P=SIM.pairs,nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
+  view.innerHTML=`<div class="col"><div class="shead"><h2>${esc(t('simH'))}</h2></div><div class="small" style="padding-bottom:8px">${esc(t('simNote'))}</div><div class="pairs">${P.length?P.map((p,i)=>`<div class="card pair" data-pair="${i}"><div class="nms"><span>${esc(nm(p.a))}</span><span>${esc(nm(p.b))}</span><span class="small">${esc(t('simShared')(p.k))}</span></div><div class="score" style="min-width:160px"><b>${Math.round(p.c*100)}%</b><div class="bar"><i style="width:${Math.round(p.c*100)}%;background:${p.c>=.35?'var(--bad)':p.c>=.15?'var(--warn)':'var(--line)'}"></i></div></div></div>`).join(''):`<div class="small">${esc(t('simNone'))}</div>`}</div></div>`}
+function vPair(){const p=SIM.pairs[S.pair];if(!p){S.view='sim';return vSim()}const A=S.subs.find(x=>x.id===p.a),B=S.subs.find(x=>x.id===p.b),shA=shingles(A),shB=shingles(B);
+  const side=(s,other)=>`<div class="txt"><h3 dir="auto">${esc(s.name)}</h3>${s.files.flatMap(f=>f.paras||[]).map(x=>`<p dir="auto" style="line-height:1.9">${marks(x,sharedSpans(x,other))}</p>`).join('')}</div>`;
+  view.innerHTML=`<div class="col"><div class="shead"><button class="ib" data-act="sim"${T(t('back'),'')}>${ic(UI.lang==='ar'?'next':'prev')}</button><h2>${Math.round(p.c*100)}% · ${esc(t('simShared')(p.k))}</h2></div><div class="two">${side(A,shB)}${side(B,shA)}</div></div>`}
+
+/* ---------- assignment settings: what the students must hand in, release date ---------- */
+function openGrading(){const b=curB();if(!b)return;const G=gcfg(b),q=G.req;
+  const m=modal(`<div class="mh"><h2>${esc(t('gSet'))}</h2><button class="ib" id="gX"${T(t('saveClose'),'')}>${ic('close')}</button></div><div class="small" dir="auto">${esc((b.course?b.course+' · ':'')+b.name)}</div>
+   ${b.quiz?`<div class="small">${esc(t('quizNoReq'))}</div>`:`<h3>${esc(t('reqH'))}</h3><div class="small">${esc(t('reqD'))}</div>
+   <label class="chk"><input type="checkbox" id="rDocx" ${q.docx?'checked':''}> ${esc(t('reqDocx'))}</label>
+   <label class="chk"><input type="checkbox" id="rPptx" ${q.pptx?'checked':''}> ${esc(t('reqPptx'))}</label>
+   <label class="chk"><input type="checkbox" id="rPdf" ${q.noPdfOnly?'checked':''}> ${esc(t('reqNoPdf'))}</label>
+   <label style="width:260px">${esc(t('reqPhotos'))}<input type="number" min="0" id="rPh" value="${+q.photos||0}"></label>`}
+   <h3>${esc(t('gRel'))}</h3><div class="small">${esc(t('gRelD'))}</div><input type="date" id="gRel" value="${esc(G.released||'')}" style="width:200px;height:var(--h);border-radius:var(--r);border:1px solid var(--line);padding:0 10px">`);
+  const commit=()=>{if(!b.quiz){q.docx=$('#rDocx',m).checked;q.pptx=$('#rPptx',m).checked;q.noPdfOnly=$('#rPdf',m).checked;q.photos=Math.max(0,parseInt($('#rPh',m).value)||0)}G.released=$('#gRel',m).value||'';save();runAll();render()};
+  m.addEventListener('click',e=>{const b2=e.target.closest('button');if(e.target===m){commit();return}if(b2&&b2.id==='gX'){commit();m.remove()}})}
+
+/* ---------- settings ---------- */
+function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
+  const cb=curB();
+  const m=modal(`<div class="mh"><h2>${esc(t('setH'))}</h2><button class="ib" id="sX"${T(t('saveClose'),'')}>${ic('close')}</button></div>
+   ${cb?`<h3>${esc(t('curAsg'))}</h3><div class="row" style="align-items:flex-end"><label style="flex:0 1 180px">${esc(t('course'))}<input type="text" id="sCo" value="${esc(cb.course||'')}"></label><label style="flex:1 1 220px">${esc(t('asg'))}<input type="text" id="sNm" value="${esc(cb.name)}" dir="auto"></label><button class="btn danger" id="sDelB">${ic('trash')}${esc(t('delB'))}</button></div>`:''}
+   <label class="chk"><input type="checkbox" id="sKeep" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label><div class="small">${esc(t('setKeepD'))}</div>
+   <h3>${esc(t('setTh'))}</h3><div class="row"><label>${esc(t('thRev'))}<input type="number" id="thR" value="${SET.th.rev}" min="1" max="99" style="width:100px"></label><label>${esc(t('thHigh'))}<input type="number" id="thH" value="${SET.th.high}" min="1" max="100" style="width:100px"></label></div>
+   <label>${esc(t('setPhr'))}<textarea id="sPhr" dir="rtl">${esc(SET.phr)}</textarea></label>
+   <label>${esc(t('setNeg'))}<textarea id="sNeg" dir="rtl" style="min-height:120px">${esc(SET.neg||DEF_NEG)}</textarea></label>
+   <label>${esc(t('setDiscT'))}<textarea id="sDiscT" dir="auto" style="min-height:110px">${esc(SET.discT||DEF_DISC_T)}</textarea></label>
+   <label>${esc(t('setDiscV'))}<textarea id="sDiscV" dir="auto" style="min-height:110px">${esc(SET.discV||DEF_DISC_V)}</textarea></label>
+   <label>${esc(t('setPhrEn'))}<textarea id="sPhrEn" dir="ltr" style="min-height:120px">${esc(SET.phrEn||DEF_PHRASES_EN)}</textarea></label>
+   <label>${esc(t('setHum'))}<textarea id="sHum" dir="rtl" style="min-height:100px">${esc(SET.hum)}</textarea></label>
+   <h3>${esc(t('setW'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${[...SIG_AI,...SIG_HU].filter(k=>DEF_W[k]).map(k=>`<span>${esc(S2[k])}</span><input type="number" data-w="${k}" data-i="0" value="${W[k][0]}"><input type="number" data-w="${k}" data-i="1" value="${W[k][1]}">`).join('')}</div>
+   <h3>${esc(t('setHz'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${Object.keys(HZ_PTS).map(k=>`<span>${esc(t('HZ')[k])}</span><input type="number" data-h="${k}" data-i="0" value="${SET.hz[k][0]}"><input type="number" data-h="${k}" data-i="1" value="${SET.hz[k][1]}">`).join('')}</div>
+   <h3>${esc(t('setT'))}</h3><div class="wgrid" style="grid-template-columns:1fr 84px">${Object.keys(DEF_TECH).map(k=>`<span>${esc(TK[k]||k)}</span><input type="number" data-t="${k}" value="${SET.tech[k]}">`).join('')}</div>
+   <div class="row"><button class="btn" id="sReset">${esc(t('reset'))}</button><span class="sp"></span><button class="btn danger" id="sWipe">${ic('trash')}${esc(t('clearData'))}</button></div>
+   <div class="small">${esc(t('ver'))} ${APP_VER}</div>`);
+  const commit=()=>{const n=(v,d)=>{v=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632));return isNaN(v)?d:v};
+    SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.neg=$('#sNeg',m).value;SET.discT=$('#sDiscT',m).value;SET.discV=$('#sDiscV',m).value;SET.phrEn=$('#sPhrEn',m).value;SET.hum=$('#sHum',m).value;
+    m.querySelectorAll('[data-w]').forEach(i=>{SET.w[i.dataset.w][+i.dataset.i]=n(i.value,DEF_W[i.dataset.w][+i.dataset.i])});m.querySelectorAll('[data-h]').forEach(i=>{SET.hz[i.dataset.h][+i.dataset.i]=n(i.value,HZ_PTS[i.dataset.h][+i.dataset.i])});m.querySelectorAll('[data-t]').forEach(i=>{SET.tech[i.dataset.t]=n(i.value,DEF_TECH[i.dataset.t])});
+    if(cb){cb.course=$('#sCo',m).value.trim();cb.name=$('#sNm',m).value.trim()||cb.name;save()}const k=$('#sKeep',m).checked;if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave();runAll();render()};
+  m.addEventListener('click',async e=>{const b=e.target.closest('button');if(e.target===m){commit();return}if(!b)return;
+    if(b.id==='sX'){commit();m.remove()}
+    if(b.id==='sReset'){const k=SET.keep;SET=SET_DEF();SET.keep=k;setSave();m.remove();runAll();render();openSettings()}
+    if(b.id==='sWipe'){if(await ask(t('confirmClear'),[['y',t('clearData'),'danger']])){await wipe();S.batches=[];S.b=null;R.clear();S.view='empty';m.remove();render();toast(t('deleted'))}}
+    if(b.id==='sDelB'){const cb=curB();if(cb&&await ask(t('confirmDelB')+' «'+cb.name+'»',[['y',t('delB'),'danger']])){S.batches=S.batches.filter(x=>x.id!==cb.id);S.b=S.batches[0]?S.batches[0].id:null;save();if(!S.batches.length)await wipe();runAll();m.remove();S.view=S.batches.length?'list':'empty';render();toast(t('deleted'))}}})}
+
+/* ---------- export ---------- */
+function csvEsc(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+async function saveFile(filename,blob){
+  const anchor=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)};
+  let file=null;try{file=new File([blob],filename,{type:blob.type||'application/octet-stream'})}catch(e){}
+  if(!(file&&navigator.canShare&&navigator.canShare({files:[file]}))){anchor();toast(t('ready'));return}
+  const m=modal(`<h2>${esc(t('ready'))}</h2><div class="small" dir="auto">${esc(filename)}</div><button class="btn dark" id="shB">${esc(t('share'))}</button><button class="btn" id="dlB">${esc(t('download'))}</button><button class="btn" id="clB">${esc(t('close'))}</button>`);
+  m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shB'){try{await navigator.share({files:[file],title:filename})}catch(err){}}else if(b.id==='dlB')anchor();else if(b.id==='clB')m.remove()})}
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const fname=ext=>`Check-${((curB()&&curB().course?curB().course+'-':'')+(S.name||'results')).replace(/[\\/:*?"<>|]/g,'_').slice(0,40)}-${stamp()}.${ext}`;
+function exportZeros(){const H=UI.lang==='ar'?['الطالب','الرقم','القرار','السبب','المؤشر']:['Student','ID','Decision','Reason','Score'];const out=[H];
+  for(const s of S.subs){const r=res(s.id),g=gradeOf(s,r);if(g.m===0)out.push([s.name,s.sid,0,g.steps.join(' | '),r.score??''])}
+  if(out.length<2){toast(t('noneToZero'));return}saveFile(fname('zeros.csv').replace('.zeros.csv','-zeros.csv'),new Blob(['\ufeff'+out.map(r=>r.map(csvEsc).join(',')).join('\r\n')],{type:'text/csv'}))}
+function exportCsv(){const H=UI.lang==='ar'?['الترتيب','الطالب','الرقم','الملفات','الكلمات','المؤشر','المستوى','القرار','السبب','إفصاح','أبرز الأسباب','أعلى فقرة','ملاحظة المدرس']:['Rank','Student','ID','Files','Words','Score','Level','Decision','Reason','Disclosure','Main reasons','Highest paragraph','Teacher note'];
+  const{L2}=rows(),out=[H];L2.forEach(({s,r},i)=>out.push([i+1,s.name,s.sid,s.files.map(f=>f.name).join(' | '),r.words,r.score??'',t('lv')[r.level],...(g=>[g.m??'',g.steps.join(' | ')])(gradeOf(s,r)),r.disc?discTypes(r.disc)+': '+r.disc.txt.join(' | '):'',topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join(' | '),r.paras.some(p=>p.score!=null)?Math.max(...r.paras.filter(p=>p.score!=null).map(p=>p.score)):'',s.note||'']));
+  saveFile(fname('csv'),new Blob(['﻿'+out.map(r=>r.map(csvEsc).join(',')).join('\r\n')],{type:'text/csv'}))}
+function openExport(){if(!S.subs.length){toast(t('nothing'));return}
+  const m=modal(`<div class="mh"><h2>${esc(t('expH'))}</h2><button class="ib" id="xX"${T(t('close'),'')}>${ic('close')}</button></div>
+   <button class="btn" id="xMoodle">${ic('sheet')}${esc(t('expMoodle'))}</button><div class="small">${esc(t('expMoodleD'))}</div>
+   <button class="btn" id="xZeros">${ic('sheet')}${esc(t('expZeros'))}</button><div class="small">${esc(t('expZerosD'))}</div>
+   <button class="btn" id="xCsv">${ic('sheet')}${esc(t('expCsv'))}</button>
+   <button class="btn dark" id="xPdf">${ic('printer')}${esc(t('expPdf'))}</button>
+   <label class="chk"><input type="checkbox" id="xEach" checked> ${esc(t('expEach'))}</label>
+   <label class="chk"><input type="checkbox" id="xOnly"> ${esc(t('expOnly'))}</label>
+   <div class="small">${esc(t('disc'))}</div>`);
+  m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xX')m.remove();if(b.id==='xCsv'){m.remove();exportCsv()}if(b.id==='xZeros'){m.remove();exportZeros()}if(b.id==='xMoodle'){m.remove();$('#fMoodle').click()}if(b.id==='xPdf'){const o={each:$('#xEach',m).checked,only:$('#xOnly',m).checked};m.remove();exportPdf(o)}})}
+
+/* fill Moodle's own grading worksheet (CSV): Grade = mark (graded students only), Feedback comments = teacher note; matched by the participant number */
+function parseCSV(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x!==''))}
+async function moodleFill(file){let rows;try{rows=parseCSV(await file.text())}catch(e){toast(t('mBad'));return}if(rows.length<2){toast(t('mBad'));return}
+  const H=rows[0],low=H.map(h=>h.trim().toLowerCase()),find=(...res)=>{for(const r of res){const i=low.findIndex(h=>r.test(h));if(i>=0)return i}return -1};
+  const idC=find(/^identifier$/,/المعر/,/identifier/),grC=find(/^grade$/,/^الدرجة$/,/^العلامة$/,/^grade\b(?!.*(max|change|modif))/,/درجة/),fbC=find(/feedback comments/,/تعليقات/,/feedback/);
+  if(idC<0||grC<0){toast(t('mBad'));return}let ok=0,none=0;const out=rows.map(r=>r.slice());
+  for(let i=1;i<out.length;i++){const row=out[i],id=((row[idC]||'').match(/\d+/g)||[]).pop(),s=id&&S.subs.find(x=>x.sid===id);if(!s){none++;continue}const g=gradeOf(s,res(s.id));if(g.m===0){row[grC]='0';ok++}if(fbC>=0&&s.note)row[fbC]=s.note}
+  await saveFile(fname('moodle.csv').replace('.moodle.csv','-moodle.csv'),new Blob(['\ufeff'+out.map(r=>r.map(csvEsc).join(',')).join('\r\n')],{type:'text/csv'}));toast(t('mDone')(ok,none))}
+/* PDF report: pages drawn on a canvas (so Arabic shapes correctly) and wrapped as JPEG pages — A4 at 150 dpi */
+function makePdfPages(pages){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');const obj=(n,body)=>{offs[n]=len;push(n+' 0 obj\n');(Array.isArray(body)?body:[body]).forEach(push);push('\nendobj\n')};
+  const N=pages.length,pg=i=>3+i*3;obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Kids [${pages.map((_,i)=>pg(i)+' 0 R').join(' ')}] /Count ${N} >>`);
+  pages.forEach((p,i)=>{const n=pg(i),pw=p.pw.toFixed(2),ph=p.ph.toFixed(2);obj(n,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${n+1} 0 R >> >> /Contents ${n+2} 0 R >>`);
+    obj(n+1,[`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`,p.jpg,'\nendstream']);
+    const cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;obj(n+2,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`)});
+  const M=3+N*3,xr=len;let x=`xref\n0 ${M}\n0000000000 65535 f \n`;for(let i=1;i<M;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';push(x+`trailer\n<< /Size ${M} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'})}
+const PW=1240,PH=1754,MG=90,FF='Inter,"IBM Plex Sans Arabic",sans-serif',isAr=s=>/[؀-ۿ]/.test(s);
+class Doc{constructor(){this.pages=[];this.rtl=UI.lang==='ar';this.newPage()}
+  newPage(){const c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.textBaseline='alphabetic';this.c=c;this.g=g;this.y=MG;this.pages.push(c);
+    g.font='600 18px '+FF;g.fillStyle='#888';this.at(`${t('rep')} · Check ${APP_VER}`,PH-50,{c:'#888'});const n=this.pages.length;g.direction='ltr';g.textAlign=this.rtl?'left':'right';g.fillText(String(n),this.rtl?MG:PW-MG,PH-50)}
+  need(h){if(this.y+h>PH-MG){this.newPage();return true}return false}
+  /* one line of text at the start side (right for Arabic face) */
+  at(s,y,o={}){const g=this.g;g.fillStyle=o.c||'#111';g.direction=this.rtl?'rtl':'ltr';const right=o.end?!this.rtl:this.rtl;g.textAlign=right?'right':'left';g.fillText(s,o.x!=null?o.x:(right?PW-MG:MG),y)}
+  /* wrapped text; spans = [{s,e,c}] background colours; text direction from its own letters */
+  para(text,o={}){const g=this.g,size=o.size||22,lh=Math.round(size*1.75),x0=MG+(o.indent||0),W=PW-2*MG-(o.indent||0);g.font=(o.bold?'600 ':'400 ')+size+'px '+FF;
+    const fs=text.match(/[A-Za-z\u0600-\u06FF]/),rtl=o.dir?o.dir==='rtl':fs?isAr(fs[0]):this.rtl,spans=o.spans||[],words=[];let m;const re=/\S+/g;while((m=re.exec(text))){const s=m.index,e=s+m[0].length,h=spans.find(z=>z.s<e&&z.e>s);words.push({w:m[0],c:h?h.c:null,u:h?h.u:null})}
+    const lines=[];let cur=[],cw=0;const sp=g.measureText(' ').width;for(const w of words){w.wd=g.measureText(w.w).width;if(cur.length&&cw+sp+w.wd>W){lines.push(cur);cur=[];cw=0}cur.push(w);cw+=(cur.length>1?sp:0)+w.wd}if(cur.length)lines.push(cur);
+    /* words of the other direction keep their own reading order inside the line */
+    const wd=w=>/[\u0600-\u06FF]/.test(w.w)?'r':/[A-Za-z]/.test(w.w)?'l':'n',P=rtl?'r':'l';
+    const visual=ln=>{const out=[];for(let i=0;i<ln.length;){const d=wd(ln[i]);if(d!==P&&d!=='n'){let j=i;while(j+1<ln.length&&wd(ln[j+1])!==P)j++;while(j>i&&wd(ln[j])==='n')j--;out.push(...ln.slice(i,j+1).reverse());i=j+1}else{out.push(ln[i]);i++}}return out};
+    for(const ln0 of lines){const ln=visual(ln0);if(this.need(lh)){g.font=(o.bold?'600 ':'400 ')+size+'px '+FF}let x=rtl?x0+W:x0;const y=this.y+size;
+      for(const w of ln){const left=rtl?x-w.wd:x;if(w.c){g.fillStyle=w.c;g.fillRect(left-3,y-size*0.95,w.wd+6,size*1.35);g.fillStyle=w.u;g.fillRect(left-3,y+size*0.3,w.wd+6,2)}
+        g.fillStyle=o.c||'#111';g.direction=isAr(w.w)?'rtl':'ltr';g.textAlign='left';g.fillText(w.w,left,y);x=rtl?x-w.wd-sp:x+w.wd+sp}
+      this.y+=lh}}
+  gap(h){this.y+=h}
+  rule(){this.need(10);this.g.fillStyle='#ddd';this.g.fillRect(MG,this.y,PW-2*MG,2);this.y+=14}
+  async blobs(){const out=[];for(const c of this.pages){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));out.push({jpg:new Uint8Array(await b.arrayBuffer()),w:PW,h:PH,pw:595.28,ph:841.89});c.width=c.height=1}return out}}
+const LVC={high:'#c0392b',rev:'#b4691b',low:'#2f8a4a',none:'#999'};
+async function exportPdf(o){const b=busy(t('expPdf'));try{
+  try{await Promise.all(['400 20px Inter','600 20px Inter','400 20px "IBM Plex Sans Arabic"','600 20px "IBM Plex Sans Arabic"'].map(f=>document.fonts.load(f,'عربي abc')))}catch(e){}
+  const D=new Doc(),g=()=>D.g;let{L2}=rows();if(o.only)L2=L2.filter(x=>x.r.level==='high'||x.r.level==='rev');
+  D.y+=10;g().font='600 44px '+FF;D.at(t('rep'),D.y+44);D.y+=70;g().font='400 22px '+FF;D.at(`${S.name?t('batch')+': '+S.name+' · ':''}${t('repDate')}: ${stamp()} · ${t('students')(L2.length)}`,D.y+22,{c:'#555'});D.y+=50;
+  D.para(t('disc'),{size:20,c:'#555'});D.gap(10);D.rule();
+  /* summary table */
+  L2.forEach(({s,r},i)=>{D.need(84);const y=D.y+30;g().font='600 24px '+FF;D.at(`${i+1}.  ${s.name}`,y);g().font='600 26px '+FF;{const gm=gradeOf(s,r).m;D.at(`${gm===0?t('cDec')+' 0  ·  ':''}${r.score??'—'}  ${t('lv')[r.level]}`,y,{end:true,c:LVC[r.level]})}
+    g().font='400 18px '+FF;const why=topReasons(r).map(x=>(x.pts>0?'+':'')+Math.round(x.pts)+' '+x.txt).join('  ·  ');D.y+=44;D.para(why.slice(0,220),{size:18,c:'#555',indent:40});if(r.disc)D.para(t('fDisc')+' · '+discTypes(r.disc)+': «'+r.disc.txt[0].slice(0,180)+'»',{size:18,c:'#8a5f00',indent:40});D.gap(6)});
+  /* a page per student */
+  if(o.each)for(let k=0;k<L2.length;k++){const{s,r}=L2[k];b.set(t('expPdf'),s.name,k/L2.length);await tick();D.newPage();
+    g().font='600 34px '+FF;D.at(s.name,D.y+34);g().font='600 34px '+FF;D.at(`${r.score??'—'}  ${t('lv')[r.level]}`,D.y+34,{end:true,c:LVC[r.level]});D.y+=56;
+    g().font='400 20px '+FF;D.at(`${s.sid?s.sid+' · ':''}${r.words} ${t('words')} · ${s.files.map(f=>f.name).join(' · ')}`,D.y+20,{c:'#666'});D.y+=40;
+    const rs=[...r.tech.filter(x=>x.pts||['plain','norec','pdfsrc','broken','lang','hzoff'].includes(x.k)).map(x=>({pts:x.pts,txt:t('T')[x.k]?t('T')[x.k](x.arg):x.k})),...r.reasons.map(x=>({pts:x.pts,txt:t('S')[x.k]+(x.ex.length?': '+x.ex.slice(0,3).join('، '):'')}))].sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts)).slice(0,8);
+    for(const x of rs)D.para(`${x.pts>0?'+':''}${Math.round(x.pts)}  ${x.txt}`,{size:20,c:x.pts>0?'#a3271c':x.pts<0?'#24703b':'#555'});
+    if(s.note){D.gap(6);D.para((UI.lang==='ar'?'ملاحظة: ':'Note: ')+s.note,{size:20,bold:true})}
+    D.gap(8);D.rule();g().font='600 18px '+FF;D.at(`■ ${t('showAI')}    ■ ${t('showHU')}`,D.y+18,{c:'#666'});D.y+=34;
+    r.paras.forEach((p,j)=>{D.need(70);g().font='600 18px '+FF;D.at(`${t('para')} ${j+1} · ${p.score??'—'}`,D.y+18,{c:p.score==null?'#999':LVC[p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low']});D.y+=28;
+      D.para(p.t,{size:22,spans:p.hits.map(h=>h.k==='disc'?{s:h.s,e:h.e,c:'rgba(176,120,0,.18)',u:'#b07800'}:SIG_AI.includes(h.k)?{s:h.s,e:h.e,c:'rgba(214,58,46,.16)',u:'#d63a2e'}:{s:h.s,e:h.e,c:'rgba(47,138,74,.16)',u:'#2f8a4a'})});D.gap(12)})}
+  b.set(t('expPdf'),'',1);const pages=await D.blobs();b.close();await saveFile(fname('pdf'),makePdfPages(pages))}
+  catch(e){b.close();toast('PDF: '+(e.message||e))}}
+
+/* ---------- wiring ---------- */
+function setLang(l){UI.lang=l;L=TX[l];uiSave();headIcons();render()}
+function applyTheme(){const d=UI.theme==='dark';document.documentElement.setAttribute('data-theme',d?'dark':'light');$('#bTheme').innerHTML=ic(d?'sun':'moon');const mt=$('meta[name="theme-color"]');if(mt)mt.setAttribute('content',d?'#2d2d30':'#e8e8e6')}
+function headIcons(){const H=[['bImport','import','import','importD'],['bList','list','list','listD'],['bSim','compare','sim','simD'],['bSet','sliders','settings','settingsD'],['bExport','export','export','exportD']];
+  for(const[id,i,n,d]of H){const b=$('#'+id);b.innerHTML=ic(i);b.dataset.tip=t(n)+'|'+t(d);b.setAttribute('aria-label',t(n))}
+  const lb=$('#bLang');lb.textContent=UI.lang==='ar'?'EN':'ع';lb.dataset.tip=t('lang')+'|'+t('langD');lb.setAttribute('aria-label',t('lang'));const tb=$('#bTheme');tb.dataset.tip=t('theme')+'|'+t('themeD');tb.setAttribute('aria-label',t('theme'));applyTheme()}
+function step(d){const{L2}=rows(),i=L2.findIndex(x=>x.s.id===S.cur),n=L2[clamp(i+d,0,L2.length-1)];if(n&&n.s.id!==S.cur){S.cur=n.s.id;render();const x=$('#txt');if(x)x.scrollTop=0}}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('mark');if(m){showBub(m);return}
+  const el=e.target.closest('[data-act],[data-stu],[data-sort],[data-filter],[data-pair],[data-leg]');if(!el)return;const d=el.dataset;
+  if(d.stu){S.cur=d.stu;S.view='stu';render();return}
+  if(d.sort){if(UI.sort===d.sort)UI.dir=-UI.dir;else{UI.sort=d.sort;UI.dir=d.sort==='name'?1:-1}uiSave();render();return}
+  if(d.filter){UI.filter=d.filter;uiSave();render();return}
+  if(d.pair!=null){S.pair=+d.pair;S.view='pair';render();return}
+  if(d.leg){if(d.leg==='A')UI.showA=!UI.showA;else UI.showH=!UI.showH;uiSave();render();return}
+  switch(d.act){case'import':$('#fIn').click();break;case'sample':sample();break;case'list':S.view='list';render();break;case'sim':S.view='sim';render();break;
+    case'lang':setLang(UI.lang==='ar'?'en':'ar');break;case'theme':UI.theme=UI.theme==='dark'?'light':'dark';uiSave();applyTheme();break;
+    case'settings':openSettings();break;case'gSet':openGrading();break;case'zHigh':massZero('ai');break;case'zUn':massZero('unread');break;case'zComply':massZero('comply');break;
+    case'gZero':{const s=S.subs.find(x=>x.id===S.cur);if(s){s.g=Object.assign({},s.g,{zero:'manual'});save();render()}}break;
+    case'gClear':{const s=S.subs.find(x=>x.id===S.cur);if(s){s.g={};save();render()}}break;case'export':openExport();break;case'prevSt':step(-1);break;case'nextSt':step(1);break}});
+document.addEventListener('input',e=>{if(e.target.id==='note'){const s=S.subs.find(x=>x.id===S.cur);if(s){s.note=e.target.value;save()}}});
+document.addEventListener('change',e=>{if(e.target.id==='keepQ'){SET.keep=e.target.checked;setSave();if(SET.keep)save();else wipe();info()}});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.key==='Escape'){const md=$('.modal');if(md){md.remove();return}if(S.view==='stu'){S.view='list';render()}else if(S.view==='pair'){S.view='sim';render()}return}
+  if(S.view==='stu'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}
+  if(S.view==='stu'&&!e.metaKey&&e.code==='Digit0'){const s=S.subs.find(x=>x.id===S.cur);if(s){s.g=Object.assign({},s.g,{zero:'manual'});save();render()}}});
+document.addEventListener('change',e=>{if(e.target.id==='bSel'){S.b=e.target.value;S.view='list';S.cur=null;runAll();save();render()}});
+$('#fMoodle').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)moodleFill(f)};
+$('#fIn').onchange=e=>{const f=[...e.target.files];e.target.value='';importFiles(f)};
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{if(!e.target.closest('#drop')){e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])}});
+try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('standalone')}catch(e){}
+(async()=>{setLoad();L=TX[UI.lang]||TX.ar;headIcons();db=await idbOpen();await load();if(S.batches.length){runAll();S.view='list'}
+  if(/[?&]sample\b/.test(location.search))sample();else render()})();
+
+</script>
+<script>
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){addEventListener("load",function(){navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(function(){})})}try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+/* 3.4: keep the page still on iPad. Only a panel that really has more to scroll may scroll, and it stops at its ends instead of bouncing. */
+(function(){const canScroll=el=>{for(let e=el;e&&e!==document.documentElement;e=e.parentElement){if(e.matches('input,textarea,select'))return e;const cs=getComputedStyle(e);
+    if((/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+1)||(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+1))return e}return null};
+  let x0=0,y0=0,box=null;
+  document.addEventListener('touchstart',e=>{box=e.touches.length===1?canScroll(e.target):null;x0=e.touches[0]?e.touches[0].clientX:0;y0=e.touches[0]?e.touches[0].clientY:0},{passive:true});
+  /* 3.4.3: a tap always wobbles a little (Pencil more than a finger); blocking that tiny move made iPad drop the tap, so moves under 10 px are left alone */
+  document.addEventListener('touchmove',e=>{if(e.touches.length!==1)return;if(Math.hypot(e.touches[0].clientX-x0,e.touches[0].clientY-y0)<10)return;if(!box){if(e.cancelable)e.preventDefault();return}
+    if(box.matches('input,textarea,select'))return;const dy=e.touches[0].clientY-y0,top=box.scrollTop<=0,end=box.scrollTop+box.clientHeight>=box.scrollHeight-1;
+    if(box.scrollHeight>box.clientHeight+1&&((top&&dy>0)||(end&&dy<0))&&e.cancelable)e.preventDefault()},{passive:false});
+  /* 3.4.3: safety net — if a finger or Pencil goes down and up on the same button and iPad sends no click, press the button ourselves */
+  const TAP='button,[data-act],[data-stu],[data-sort],[data-filter],[data-pair],[data-leg],mark,label.chk';let tap=null,pend=null,justSyn=null;
+  document.addEventListener('pointerdown',e=>{tap=null;if(e.pointerType==='mouse')return;const el=e.target.closest&&e.target.closest(TAP);if(!el||el.disabled)return;tap={el,id:e.pointerId,x:e.clientX,y:e.clientY}},true);
+  document.addEventListener('pointerup',e=>{const t=tap;tap=null;if(!t||t.id!==e.pointerId||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||!t.el.isConnected||t.el.disabled)return;
+    const el=t.el;pend=el;setTimeout(()=>{if(pend!==el)return;pend=null;if(!el.isConnected||el.disabled||typeof suppress!=='undefined'&&suppress)return;justSyn={el,t:Date.now()};el.click()},120)},true);
+  document.addEventListener('pointercancel',e=>{if(tap&&tap.id===e.pointerId)tap=null},true);
+  document.addEventListener('click',e=>{if(!e.isTrusted)return;if(pend&&pend.contains(e.target))pend=null;
+    /* a late real click after we already pressed the button: ignore it so the button does not act twice */
+    if(justSyn&&Date.now()-justSyn.t<700&&justSyn.el.contains(e.target)){justSyn=null;e.preventDefault();e.stopPropagation()}},true);
+  ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+  document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input,textarea,select'))window.scrollTo(0,0)},60))})();
+
+
+/* 3.4.4: updates. A fresh launch always gets the newest files (the service worker asks GitHub directly, bypassing the browser cache).
+   When you come back to the app from another app, it checks once; if a newer version is on GitHub a small bar offers Update. Nothing is checked while you work. */
+(function(){let last=0,shown=false;
+  async function check(){if(shown||Date.now()-last<60000||!navigator.onLine)return;last=Date.now();
+    try{const tx=await(await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=tx.match(/const APP_VER='([^']+)'/);
+      if(!m||m[1]===APP_VER)return;shown=true;
+      try{const r=await navigator.serviceWorker.getRegistration();if(r)r.update()}catch(_){}
+      const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');
+      b.innerHTML=`<span>${esc(t('newVer')(m[1]))}</span><button type="button" class="go">${esc(t('update'))}</button><button type="button" class="x" aria-label="${esc(t('later'))}">✕</button>`;
+      b.querySelector('.go').onclick=()=>{try{save()}catch(_){}location.reload()};
+      b.querySelector('.x').onclick=()=>b.remove();document.body.appendChild(b)}catch(_){}}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  addEventListener('pageshow',e=>{if(e.persisted)check()})})();
+
+</script>
+</body></html>

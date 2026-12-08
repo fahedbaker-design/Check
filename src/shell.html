@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Check">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Check</title>
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v={{CORE}}">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div class="s-app" id="app">
+  <!-- workspace: one card the width of the screen; tabs Text / Similarity -->
+  <div class="s-stage" id="stage">
+    <div class="s-wcard" id="wcard">
+      <div class="s-top"><div class="s-tabs" id="tabs"><button data-v="text" data-t="tText"></button><button data-v="sim" data-t="tSim"></button></div><span class="sp"></span>
+        <button class="s-btn" data-act="prevSt" data-ic="chevron-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="chevron-down" data-tk="nextSt"></button><button class="s-btn" data-s="hideui"></button></div>
+      <div class="s-wbody" id="wbody"></div>
+    </div>
+  </div>
+
+  <!-- Navigator (start side): course → assignments → students -->
+  <div class="s-float s-ts">
+    <div class="s-card" id="cNav" data-fold="portrait">
+      <div class="s-top"><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button><span class="s-title">Check</span><button class="s-btn" data-s="collapse" data-ic="chevron-up" data-tk="collapse"></button></div>
+      <div id="navBody" class="cbody"></div>
+    </div>
+  </div>
+
+  <!-- Properties (end side): the open student, the open pair, or the assignment -->
+  <div class="s-float s-te">
+    <div class="s-card" id="cProps">
+      <div class="s-top"><span class="s-title" id="pTitle"></span><button class="s-btn" data-s="collapse" data-ic="chevron-up" data-tk="collapse"></button></div>
+      <div id="panel" class="cbody"></div>
+    </div>
+  </div>
+
+  <!-- Toolbar (bottom): import, export, highlight switches -->
+  <div class="s-float s-bc" id="fTools"><div class="s-card h" id="cTools">
+    <button class="s-btn" data-act="import" data-ic="download" data-tk="import"></button>
+    <button class="s-btn" data-act="export" data-ic="upload" data-tk="export"></button>
+    <span class="s-vsep"></span>
+    <button class="s-btn w" id="legA" data-act="legA" data-tk="legA"><i class="sw" style="background:var(--aiu)"></i><span data-t="legAw"></span></button>
+    <button class="s-btn w" id="legH" data-act="legH" data-tk="legH"><i class="sw" style="background:var(--huu)"></i><span data-t="legHw"></span></button>
+  </div></div>
+  <div class="s-float s-bs"><div class="s-info" id="s-info"></div></div>
+  <div class="s-float s-be"><div class="s-info" id="s-ver"></div></div>
+
+  <input type="file" id="fMoodle" accept=".csv,text/csv" hidden>
+  <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pptx,.odp,.key,.pdf,.txt,.csv,.jpg,.jpeg,.png,.heic,.webp,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,text/html,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+</div>
+<script src="../Studio-core/1/icons.js?v={{CORE}}"></script>
+<script src="../Studio-core/1/studio.js?v={{CORE}}"></script>
+<script>
+{{ENGINE}}
+</script>
+<script>
+{{APP}}
+</script>
+</body>
+</html>
