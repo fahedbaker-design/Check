@@ -2,7 +2,7 @@
 """Assemble Check 2.x index.html: Studio Core shell + unchanged engine (1.2.5) + reused 1.2.5 app blocks + new interface."""
 import re, sys, pathlib
 H = pathlib.Path(__file__).parent
-CORE = '1.16.0'
+CORE = '1.17.0'
 old = (H / 'base-1.2.5.html').read_text()
 sc = re.findall(r'<script[^>]*>([\s\S]*?)</script>', old)
 eng, app = sc[0], sc[1]
@@ -40,8 +40,11 @@ MK = cut('function marks(', 'function gradeCard')
 RD = cut('/* plain-language reading of a PowerPoint', 'function vStu')
 SETT = cut('/* ---------- settings ----------', '/* ---------- export')
 SETT = rep(SETT, "const cb=curB();\n  const m=modal(", "const cb=null;\n  const m=modal(")
+# rule 16 (1.17.0): the keep-submissions setting is a switch row, not a checkbox
+SETT = rep(SETT, "<label class=\"chk\"><input type=\"checkbox\" id=\"sKeep\" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label><div class=\"small\">${esc(t('setKeepD'))}</div>", "${Studio.setRow({label:t('setKeep'),info:t('setKeepD'),end:Studio.sw(SET.keep,'id=\"sKeep\"')})}")
+SETT = rep(SETT, "const k=$('#sKeep',m).checked;", "const k=$('#sKeep',m).classList.contains('on');")
 # Studio Core rule 12 (1.16.0): the GitHub key row at the bottom of Settings; saving it reloads the tree from Marks
-SETT = rep(SETT, "<div class=\"small\">${esc(t('ver'))} ${APP_VER}</div>`);", "${Studio.keyRow()}<div class=\"small\">${esc(t('ver'))} ${APP_VER}</div>`);\n  Studio.apply(m);m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();Studio.ghKey({onSave:async()=>{idxErr='';const n=k.querySelector('.n');if(n)n.textContent=Studio.t(Studio.gh().token?'ghLinked':'ghNotLinked');await loadIdx();renderNav()}})},true);")
+SETT = rep(SETT, "<div class=\"small\">${esc(t('ver'))} ${APP_VER}</div>`);", "${Studio.keyRow()}<div class=\"small\">${esc(t('ver'))} ${APP_VER}</div>`);\n  Studio.apply(m);m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();Studio.ghKey({onSave:async()=>{idxErr='';const r=k.closest('.s-keyrow');if(r){r.outerHTML=Studio.keyRow()}await loadIdx();renderNav()}})},true);")
 EXP = cut('/* ---------- export', '/* ---------- wiring')
 EXP = rep(EXP, "if(g.m===0){row[grC]='0';ok++}", "if(g.m!=null){row[grC]=String(g.m);ok++}")
 EXP = rep(EXP, "if(g.m===0)out.push", "if(g.zero)out.push")

@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Check</title>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.16.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.17.0">
 <style>
 /* Check 2 on Studio Core. Workspace: one full-width card (text / similarity) between the top band and the toolbar.
    Navigator (start): course → assignments → students. Properties (end): the open student, or the assignment summary. */
@@ -241,8 +241,8 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
   <input type="file" id="fMoodle" accept=".csv,text/csv" hidden>
   <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pptx,.odp,.key,.pdf,.txt,.csv,.jpg,.jpeg,.png,.heic,.webp,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,text/html,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 </div>
-<script src="../Studio-core/1/icons.js?v=1.16.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.16.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.17.0"></script>
+<script src="../Studio-core/1/studio.js?v=1.17.0"></script>
 <script>
 /* ================= Check — analysis engine (pure; no DOM) =================
    Every score is an indicator that helps the teacher decide whom to review; never proof. */
@@ -983,7 +983,7 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],form
 'use strict';
 /* Check 2 — on Studio Core. The engine (analysis, readers) is unchanged from 1.2.5; the interface follows the Studio layout:
    Navigator (institution › term › course tree → assignment → students), workspace card (text / similarity), Properties (student, pair, assignment), Toolbar. */
-const APP_VER='2.8.0';
+const APP_VER='2.8.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1378,7 +1378,7 @@ function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
   const cb=null;
   const m=modal(`<div class="mh"><h2>${esc(t('setH'))}</h2><button class="ib" id="sX"${T(t('saveClose'),'')}>${ic('close')}</button></div>
    ${cb?`<h3>${esc(t('curAsg'))}</h3><div class="row" style="align-items:flex-end"><label style="flex:0 1 180px">${esc(t('course'))}<input type="text" id="sCo" value="${esc(cb.course||'')}"></label><label style="flex:1 1 220px">${esc(t('asg'))}<input type="text" id="sNm" value="${esc(cb.name)}" dir="auto"></label><button class="btn danger" id="sDelB">${ic('trash')}${esc(t('delB'))}</button></div>`:''}
-   <label class="chk"><input type="checkbox" id="sKeep" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label><div class="small">${esc(t('setKeepD'))}</div>
+   ${Studio.setRow({label:t('setKeep'),info:t('setKeepD'),end:Studio.sw(SET.keep,'id="sKeep"')})}
    <h3>${esc(t('setTh'))}</h3><div class="row"><label>${esc(t('thRev'))}<input type="number" id="thR" value="${SET.th.rev}" min="1" max="99" style="width:100px"></label><label>${esc(t('thHigh'))}<input type="number" id="thH" value="${SET.th.high}" min="1" max="100" style="width:100px"></label></div>
    <label>${esc(t('setPhr'))}<textarea id="sPhr" dir="rtl">${esc(SET.phr)}</textarea></label>
    <label>${esc(t('setNeg'))}<textarea id="sNeg" dir="rtl" style="min-height:120px">${esc(SET.neg||DEF_NEG)}</textarea></label>
@@ -1391,11 +1391,11 @@ function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
    <h3>${esc(t('setT'))}</h3><div class="wgrid" style="grid-template-columns:1fr 84px">${Object.keys(DEF_TECH).map(k=>`<span>${esc(TK[k]||k)}</span><input type="number" data-t="${k}" value="${SET.tech[k]}">`).join('')}</div>
    <div class="row"><button class="btn" id="sReset">${esc(t('reset'))}</button><span class="sp"></span><button class="btn danger" id="sWipe">${ic('trash')}${esc(t('clearData'))}</button></div>
    ${Studio.keyRow()}<div class="small">${esc(t('ver'))} ${APP_VER}</div>`);
-  Studio.apply(m);m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();Studio.ghKey({onSave:async()=>{idxErr='';const n=k.querySelector('.n');if(n)n.textContent=Studio.t(Studio.gh().token?'ghLinked':'ghNotLinked');await loadIdx();renderNav()}})},true);
+  Studio.apply(m);m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();Studio.ghKey({onSave:async()=>{idxErr='';const r=k.closest('.s-keyrow');if(r){r.outerHTML=Studio.keyRow()}await loadIdx();renderNav()}})},true);
   const commit=()=>{const n=(v,d)=>{v=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632));return isNaN(v)?d:v};
     SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.neg=$('#sNeg',m).value;SET.discT=$('#sDiscT',m).value;SET.discV=$('#sDiscV',m).value;SET.phrEn=$('#sPhrEn',m).value;SET.hum=$('#sHum',m).value;
     m.querySelectorAll('[data-w]').forEach(i=>{SET.w[i.dataset.w][+i.dataset.i]=n(i.value,DEF_W[i.dataset.w][+i.dataset.i])});m.querySelectorAll('[data-h]').forEach(i=>{SET.hz[i.dataset.h][+i.dataset.i]=n(i.value,HZ_PTS[i.dataset.h][+i.dataset.i])});m.querySelectorAll('[data-t]').forEach(i=>{SET.tech[i.dataset.t]=n(i.value,DEF_TECH[i.dataset.t])});
-    if(cb){cb.course=$('#sCo',m).value.trim();cb.name=$('#sNm',m).value.trim()||cb.name;save()}const k=$('#sKeep',m).checked;if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave();runAll();render()};
+    if(cb){cb.course=$('#sCo',m).value.trim();cb.name=$('#sNm',m).value.trim()||cb.name;save()}const k=$('#sKeep',m).classList.contains('on');if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave();runAll();render()};
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(e.target===m){commit();return}if(!b)return;
     if(b.id==='sX'){commit();m.remove()}
     if(b.id==='sReset'){const k=SET.keep;SET=SET_DEF();SET.keep=k;setSave();m.remove();runAll();render();openSettings()}
@@ -1517,7 +1517,7 @@ const STR={
   zUnK:['صفر لغير المقروءة','Zero the unreadable'],zUnKD:['بلا نص، أو PDF تالف، أو بالإنجليزية (لا يشمل الصور: تُصحَّح في Grade)','No text, broken PDF or English (images are graded in Grade)']
 };
 /* guidance behind a small info icon: tap → bubble (user rule 2026-12-08) */
-const INF=txt=>`<button class="inf" data-info="${esc(txt)}" aria-label="${esc(tr('شرح','Explanation'))}">${Studio.ic('info')}</button>`;
+const INF=txt=>Studio.inf(txt);   /* ⓘ from the core (rule 16) */
 function infoBub(el){const old=$('#bub');if(old){const same=old.dataset.for===el.dataset.info;old.remove();if(same)return}const b=document.createElement('div');b.id='bub';b.className='bub txt';b.dataset.for=el.dataset.info;b.dir=L.dir;b.textContent=el.dataset.info;document.body.appendChild(b);
   const r=el.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;let x=r.left+r.width/2-w/2;x=clamp(x,8,innerWidth-w-8);let y=r.bottom+6;if(y+h>innerHeight-8)y=r.top-h-6;b.style.left=x+'px';b.style.top=y+'px'}
 const S_SORT={score:['المؤشر','Score'],name:['الاسم','Name'],words:['الكلمات','Words'],mark:['الدرجة','Mark']};
@@ -1784,7 +1784,7 @@ function openAsg(){const b=curB();if(!b)return;const G=gcfg(b),F=gF(G),qv=qVals(
    <div class="fld"><span class="lab">${esc(tr('حدود الكلمات','Word limits'))} ${INF(tr('اختياري. فعّل الحد ثم اكتب عدد الكلمات وخصم كل حالة.','Optional. Turn a limit on, then type the word count and each deduction.'))}</span>
     <div class="g2 wl"><div class="wcol2"><label class="chk"><input type="checkbox" id="cMin" ${+G.minW?'checked':''}> ${esc(tr('حد أدنى','Minimum'))}</label><div class="wsub" id="wMin"${+G.minW?'':' hidden'}>${fr(tr('عدد الكلمات','Words'),`<input type="number" id="gMin" min="1" value="${+G.minW||''}">`)}${fr(t('gLen1'),ni('data-lp="0"',lp[0]))}${fr(t('gLen2'),ni('data-lp="1"',lp[1]))}${fr(t('gLen3'),ni('data-lp="2"',lp[2]))}</div></div>
      <div class="wcol2"><label class="chk"><input type="checkbox" id="cMax" ${+G.maxW?'checked':''}> ${esc(tr('حد أعلى','Maximum'))}</label><div class="wsub" id="wMax"${+G.maxW?'':' hidden'}>${fr(tr('عدد الكلمات','Words'),`<input type="number" id="gMax" min="1" value="${+G.maxW||''}">`)}${fr(t('gOver'),ni('gOverP',overP(G)))}</div></div></div></div>
-   <label class="chk"><input type="checkbox" id="gNext" ${G.qNext!==false?'checked':''}> ${esc(tr('بعد اختيار المستوى افتح الطالب التالي','After choosing a level, open the next student'))}</label>
+   ${Studio.setRow({label:tr('بعد اختيار المستوى افتح الطالب التالي','After choosing a level, open the next student'),end:Studio.sw(G.qNext!==false,'id="gNext"')})}
    <div class="row"><span class="sp"></span><button class="btn danger" id="sDelB">${ic('trash')}${esc(t('delB'))}</button></div>`);
   m.dataset.keep='1';
   const tog=(c,w)=>{$('#'+c,m).addEventListener('change',e=>{$('#'+w,m).hidden=!e.target.checked;if(e.target.checked){const i=$('#'+w+' input',m);if(i)i.focus()}})};tog('cMin','wMin');tog('cMax','wMax');
@@ -1797,7 +1797,7 @@ function openAsg(){const b=curB();if(!b)return;const G=gcfg(b),F=gF(G),qv=qVals(
     const ln=$$('[data-lp]',m).map(i=>pnum(i.value,NaN));if(ln.every(num)&&ln.join()!==lp.join())G.lenP=ln;
     const ov=pnum($('#gOverP',m).value,NaN);if(num(ov)&&ov!==overP(G))G.overP=ov;
     G.minW=$('#cMin',m).checked?Math.max(0,parseInt(normNum($('#gMin',m).value))||0):0;G.maxW=$('#cMax',m).checked?Math.max(0,parseInt(normNum($('#gMax',m).value))||0):0;
-    G.qNext=$('#gNext',m).checked;save();runAll();renderAll();remindMarks()};
+    G.qNext=$('#gNext',m).classList.contains('on');save();runAll();renderAll();remindMarks()};
   m.addEventListener('click',async e=>{const b2=e.target.closest('button');if(!b2)return;
     if(b2.id==='gX'){commit();m.remove();return}
     if(b2.id==='sDelB'){if(await ask(t('confirmDelB')+' «'+b.name+'»',[['y',t('delB'),'danger']])){S.batches=S.batches.filter(x=>x.id!==b.id);S.b=S.batches[0]?S.batches[0].id:null;S.cur=null;save();if(!S.batches.length)await wipe();runAll();m.remove();S.view='text';renderAll();toast(t('deleted'))}}})}
@@ -1842,7 +1842,7 @@ function showKeys(){const K=[['↑ ↓',tr('الطالب السابق / التا
 document.addEventListener('click',e=>{
   const m=e.target.closest('mark');if(m&&m.closest('#wbody')){showBub(m);return}
   if(e.target.closest('.modal,.s-pop,.s-veil'))return;
-  const inf=e.target.closest('[data-info]');if(inf){infoBub(inf);return}
+  const inf=e.target.closest('[data-info]:not(.s-inf)');if(inf){infoBub(inf);return}
   const gi=e.target.closest('[data-gi]');if(gi&&!gi.disabled){openImg(+gi.dataset.gi);return}
   const el=e.target.closest('[data-act],[data-stu],[data-filter],[data-pair],[data-b],[data-q]');if(!el||el.disabled)return;const d=el.dataset;
   if(d.b){openBatch(d.b);return}
