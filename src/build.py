@@ -2,7 +2,7 @@
 """Assemble Check 2.x index.html: Studio Core shell + unchanged engine (1.2.5) + reused 1.2.5 app blocks + new interface."""
 import re, sys, pathlib
 H = pathlib.Path(__file__).parent
-CORE = '1.10.0'
+CORE = '1.13.0'
 old = (H / 'base-1.2.5.html').read_text()
 sc = re.findall(r'<script[^>]*>([\s\S]*?)</script>', old)
 eng, app = sc[0], sc[1]
@@ -56,7 +56,7 @@ r = lambda n: (H / n).read_text()
 APP = '\n'.join([r('p_head.js'), K1a, r('p_dec.js'), K1b, r('p_help.js'), BUB, IMP, MK, RD, SETT, EXP, r('p_ui.js')])
 ver = re.search(r"const APP_VER='([^']+)'", APP).group(1)
 out = r('shell.html').replace('{{CORE}}', CORE).replace('{{CSS}}', r('app.css')).replace('{{ENGINE}}', eng.strip()).replace('{{APP}}', APP)
-dst = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else H / 'index.html')
+dst = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else H.parent / 'index.html')  # default: the repo root (the published page), never src/
 dst.write_text(out)
 (dst.parent / 'sw.js').write_text(r('sw.tpl.js').replace('{{VER}}', ver).replace('{{CORE}}', CORE))
 print('built', ver, len(out))
