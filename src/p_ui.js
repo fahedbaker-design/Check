@@ -61,20 +61,14 @@ function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),i
   const co=c=>({id:'c:'+c.id,t:coName(c),ic:'file',n:cn('c:'+c.id)});
   const term=tm=>({id:'t:'+tm.id,t:tm.name,kids:C.filter(c=>c.term===tm.id).map(co)});
   const out=I.map(i=>({id:'i:'+i.id,t:i.name,logo:i.logo,kids:T.filter(x=>x.inst===i.id).map(term)}));
-  const oT=T.filter(x=>!iid.has(x.inst));if(oT.length)out.push({id:'i:-',t:tr('بلا مؤسسة','No institution'),noSet:true,kids:oT.map(term)});
+  const oT=T.filter(x=>!iid.has(x.inst));if(oT.length)out.push({id:'i:-',t:tr('بلا مؤسسة','No institution'),kids:oT.map(term)});
   const loose=C.filter(c=>!tid.has(c.term)).map(co),seen=new Set(C.map(c=>'c:'+c.id));
   for(const b of S.batches){const k=coKey(b);if(!seen.has(k)){seen.add(k);loose.push({id:k,t:coLabel(k),ic:'file',n:cn(k)})}}
-  if(loose.length)out.push({id:'t:-',t:tr('بلا فصل','No term'),ic:'folder',noSet:true,kids:loose});
+  if(loose.length)out.push({id:'t:-',t:tr('بلا فصل','No term'),ic:'folder',kids:loose});
   return out}
 function pickCo(key){UI.co=key;uiSave();const L=bOfCo(key),last=(UI.lastB||{})[key],b=L.find(x=>x.id===last)||L[L.length-1];
   S.b=b?b.id:null;S.cur=null;S.pair=null;S.view='text';UI.filter='all';UI.q='';runAll();save();renderAll()}
-/* institution and term are edited in Marks; here their settings are shown to read */
-function showGroup(nd){if(nd.noSet||!IDX)return;const isI=nd.id[0]==='i',id=nd.id.slice(2),I=IDX.insts||[],T=IDX.terms||[],o=(isI?I:T).find(x=>x.id===id);if(!o)return;
-  const tms=isI?T.filter(x=>x.inst===id):[o],cs=idxCo().filter(c=>tms.some(x=>x.id===c.term)),inst=!isI&&I.find(x=>x.id===o.inst);
-  const V=(l,v)=>`<div class="s-val"><span class="l">${esc(l)}</span><span class="v" dir="auto">${esc(v)}</span></div>`;
-  Studio.sheet({title:isI?tr('إعدادات المؤسسة','Institution settings'):tr('إعدادات الفصل','Term settings'),
-    body:`<div class="s-sec">${V(tr('الاسم','Name'),o.name)}${isI?V(tr('الفصول','Terms'),tms.length):V(tr('المؤسسة','Institution'),inst?inst.name:tr('بلا مؤسسة','No institution'))}${V(tr('المساقات','Courses'),cs.length)}
-      <div class="s-hint">${esc(tr('تُعدَّل المؤسسات والفصول في Marks، وتصل إلى هنا تلقائيًا.','Institutions and terms are edited in Marks and arrive here by themselves.'))}</div></div>`})}
+/* institution and term have only a name, renamed in Marks; in Check their rows only fold */
 /* the one «إضافة»: a new assignment, or more submissions for the open one */
 const addItems=()=>[{t:tr('تكليف','Assignment'),act:()=>{UI.addMode='new';$('#fIn').click()}}].concat(curB()?[{t:tr('تسليمات','Submissions'),act:()=>{UI.addMode='add';$('#fIn').click()}}]:[]);
 
@@ -100,7 +94,7 @@ function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?
   const st=$('.stl',nb);if(st){st.scrollTop=sy;const on=$('.s-li.on',st);if(on&&!keep)on.scrollIntoView({block:'nearest'})}
   if(focusQ){const q=$('#q');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}}
 function finishNav(nb,h,nodes){nb.innerHTML=h;const tr0=$('#coTree',nb);
-  if(tr0)Studio.tree(tr0,nodes,{key:'check-co',sel:UI.co,onPick:nd=>pickCo(nd.id),onSet:showGroup});
+  if(tr0)Studio.tree(tr0,nodes,{key:'check-co',sel:UI.co,onPick:nd=>pickCo(nd.id)});
   Studio.addMenu($('#bAdd',nb),addItems);Studio.icons(nb);Studio.apply(nb)}
 function pickAsg(btn){Studio.select(btn,bOfCo(coOf(curB())).map(b=>({v:b.id,t:b.name+' · '+t('students')(b.subs.length)})),S.b,v=>openBatch(v))}
 function openBatch(id){if(id===S.b)return;S.b=id;S.cur=null;S.pair=null;if(S.view==='pair')S.view='sim';UI.filter='all';UI.q='';runAll();save();renderAll()}
