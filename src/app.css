@@ -6,7 +6,6 @@
 /* ---- layout (Check 2.2.0, user decision 2026-12-08 21:16): two cards side by side, nothing covers anything.
    (2.3.0: one card; the Navigator is its start column, as in Marks and Organize; both stop one line above the
    screen edge, where the file info (under the Navigator) and the version (under the big card) sit on the background. */
-:root{--cbot:calc(var(--sab) * .5 + 26px)}
 /* 2.3.0: the Navigator is the start column of the one card (no card of its own); the panel button shows or hides it */
 #navPane{width:var(--cw);flex:none;display:flex;flex-direction:column;min-height:0;background:var(--card);border-inline-end:1px solid var(--line)}
 #navPane[hidden]{display:none}
@@ -15,9 +14,11 @@
 #navBody>.s-sec[data-sec=n-st]{flex:1;min-height:0;display:flex;flex-direction:column}
 #navBody>.s-sec[data-sec=n-st].min{flex:none}
 .stl{flex:1;min-height:0;overflow:auto;scrollbar-width:none}.stl::-webkit-scrollbar{display:none}
-#wcard{top:calc(var(--sat) + var(--m));bottom:var(--cbot);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
+#wcard{top:calc(var(--sat) + var(--m));bottom:var(--mb);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
 #wcard>.s-top{gap:4px}
-#bNav{max-width:240px;flex:none}#bNav>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+/* 2.4.0 (user 2026-12-10): panel button, then the course name in a field that ends with the Navigator column; the rest of the row starts after it */
+#cField{width:calc(var(--cw) - 50px);flex:none;font-weight:600}#cField>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 .wmain{flex:1;min-height:0;display:flex}
 .wmain>#wbody{flex:1;min-width:0}
 .pcol{width:var(--cw);flex:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;border-inline-start:1px solid var(--line);scrollbar-width:none}.pcol::-webkit-scrollbar{display:none}

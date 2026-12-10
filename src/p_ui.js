@@ -27,7 +27,7 @@ const fName=k=>k==='disc'?t('fDisc'):k==='todo'?tr('بلا قرار','No decisio
 /* rows of the Navigator's student list: search, filter, sort */
 /* 2.3.0: the chosen section (Marks roster: courses[].stu [{sid,name,sec}]) — a student is matched by university id, then by name */
 const nName=x=>String(x||'').normalize('NFKD').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();
-function secOf(s){const c=UI.co&&UI.co.startsWith('c:')&&idxCo().find(x=>'c:'+x.id===UI.co),R=c&&c.stu||[];if(!R.length)return null;
+function secOf(s){const c=coMatch(curB()),R=c&&c.stu||[];if(!R.length)return null;
   const sid=String(s.sid||'').trim(),n=nName(s.name),m=(sid&&R.find(x=>String(x.sid)===sid))||R.find(x=>nName(x.name)===n);return m?String(m.sec||''):null}
 function rows(){let L2=S.subs.map(s=>({s,r:res(s.id)})).filter(x=>x.r);if(UI.sec)L2=L2.filter(x=>secOf(x.s)===UI.sec);const q=String(UI.q||'').trim().toLowerCase();
   if(q)L2=L2.filter(x=>x.s.name.toLowerCase().includes(q)||String(x.s.sid||'').includes(q));
@@ -62,20 +62,24 @@ function coList(){const T=IDX&&IDX.terms||[],L=[],seen=new Set();
 /* the assignment takes the course: a Marks course by its id, otherwise the typed name */
 function setCo(b,key){const c=key.startsWith('c:')&&idxCo().find(x=>'c:'+x.id===key);if(c){b.course=c.code||c.name;b.cid=c.id}else{b.course=key.slice(2);delete b.cid}}
 function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),iid=new Set(I.map(x=>x.id)),tid=new Set(T.map(x=>x.id));
-  const cn=k=>bOfCo(k).length||'';
-  /* a course with sections: its row chooses it, its chevron folds them; a section filters the students (roster from Marks) */
-  const co=c=>{const sx=(c.stu||[]).length?c.secs||[]:[];return sx.length?{id:'c:'+c.id,t:coName(c),n:cn('c:'+c.id),pick:true,kids:sx.map(x=>({id:'s:'+c.id+':'+x,t:x}))}:{id:'c:'+c.id,t:coName(c),ic:'file',n:cn('c:'+c.id)}};
+    /* 2.4.0 (user 2026-12-10): course › assignment › section. A course row chooses the course, its chevron folds its assignments;
+     an assignment row opens it, its chevron folds its sections; a section filters the assignment's students (Marks roster) */
+  const asg=(b,sx)=>{const p=progOf(b),nd={id:'b:'+b.id,t:b.name,ic:'clipboard-check',n:p.all?p.done+'/'+p.all:''};if(sx.length){nd.pick=true;nd.kids=sx.map(x=>({id:'s:'+b.id+':'+x,t:x}))}return nd};
+  const withAsg=(key,t,sx)=>{const L=bOfCo(key),nd={id:key,t,ic:'file'};if(L.length){nd.pick=true;nd.kids=L.map(b=>asg(b,sx))}return nd};
+  const co=c=>withAsg('c:'+c.id,coName(c),(c.stu||[]).length?c.secs||[]:[]);
   const term=tm=>({id:'t:'+tm.id,t:tm.name,kids:C.filter(c=>c.term===tm.id).map(co)});
   const out=I.map(i=>({id:'i:'+i.id,t:i.name,logo:i.logo,kids:T.filter(x=>x.inst===i.id).map(term)}));
   out.push(...T.filter(x=>!iid.has(x.inst)).map(term));   /* a term or a course in no institution stands at the top level */
   const loose=C.filter(c=>!tid.has(c.term)).map(co),seen=new Set(C.map(c=>'c:'+c.id));
-  for(const b of S.batches){const k=coKey(b);if(!seen.has(k)){seen.add(k);loose.push({id:k,t:coLabel(k),ic:'file',n:cn(k)})}}
+  for(const b of S.batches){const k=coKey(b);if(!seen.has(k)){seen.add(k);loose.push(withAsg(k,coLabel(k),[]))}}
   out.push(...loose);
   return out}
-function pickCo(key,sec){UI.co=key;UI.sec=sec||null;uiSave();const L=bOfCo(key),last=(UI.lastB||{})[key],b=L.find(x=>x.id===last)||L[L.length-1];
+function pickCo(key){UI.co=key;UI.sec=null;uiSave();const L=bOfCo(key),last=(UI.lastB||{})[key],b=L.find(x=>x.id===last)||L[L.length-1];
   S.b=b?b.id:null;S.cur=null;S.pair=null;S.view='text';UI.filter='all';UI.q='';runAll();save();renderAll()}
 /* institution and term have only a name, renamed in Marks; in Check their rows only fold */
 /* the panel button shows or hides the Navigator column (remembered; in portrait it opens over the text) */
+/* progress of any assignment (prog() counts the open one) */
+function progOf(b){const all=b.subs.filter(s=>!imgOnly(s));return{done:all.filter(s=>s.g&&(s.g.zero||num(s.g.q)&&s.g.q>=0&&s.g.q<=4)).length,all:all.length}}
 function navOpen(on,keep){$('#navPane').hidden=!on;if(keep)return;UI.navOn=!!on;uiSave()}
 /* the one «إضافة»: a new assignment, or more submissions for the open one */
 const addItems=()=>[{t:tr('تكليف','Assignment'),act:()=>{UI.addMode='new';$('#fIn').click()}}].concat(curB()?[{t:tr('تسليمات','Submissions'),act:()=>{UI.addMode='add';$('#fIn').click()}}]:[]);
@@ -88,10 +92,9 @@ function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?
   if(!B0){if(UI.co)h+=SEC(tr('التكليف','Assignment'),'',`<div class="s-hint">${esc(tr('لا تكليفات في هذا المساق بعد. أضفها بزر «إضافة».','No assignments in this course yet. Add them with «Add».'))}</div>`,'n-asg');
     finishNav(nb,h,nodes);return}
   const p=prog(),mk=B0.mk?`${B0.mk.cname||''} · ${B0.mk.colname||''}`:'',sent=B0.mkSent?new Date(B0.mkSent.at):null;
-  /* one row per level: [assignment ▾]; its settings and export in the section title */
-  h+=SEC(tr('التكليف','Assignment'),B('sliders-horizontal','asgSet','asgSet')+B('upload','export','export'),
-    `<div class="prow"><button class="s-sel" id="asgBtn"><span class="v" dir="auto">${esc(B0.name)}</span><span class="s-hint" style="margin:0">${p.done}/${p.all}</span>${Studio.ic('chevron-down')}</button></div>
-     <div class="prog"><i style="width:${p.pc}%"></i></div>
+  /* the open assignment (chosen in the tree): its settings and export in the section title */
+  h+=SEC(B0.name+' · '+p.done+'/'+p.all,B('sliders-horizontal','asgSet','asgSet')+B('upload','export','export'),
+    `<div class="prog"><i style="width:${p.pc}%"></i></div>
      <div class="s-list"><button class="s-li${S.view==='sim'||S.view==='pair'?' on':''}" data-act="simView"><span class="l">${esc(tr('التشابه بين الطلاب','Similarity between students'))}</span><span class="n">${SIM.pairs.length}</span></button></div>
      <div class="mkrow"><span class="s-hint">${esc(mk?'Marks: '+mk:tr('غير مرتبط بعمود في Marks','Not linked to a Marks column'))}${sent?esc(tr(' · أُرسل ',' · sent ')+sent.toLocaleDateString('en-GB')+(B0.mkSent.n?` (${B0.mkSent.n})`:'')):''}${B0.mkPend?esc(tr(' · بانتظار الإنترنت',' · waiting to go online')):''}</span>${B('send','toMarks','marks','',' id="bMarks"')}</div>`,'n-asg');
   const{L2,cnt}=rows();
@@ -103,9 +106,11 @@ function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?
   const st=$('.stl',nb);if(st){st.scrollTop=sy;const on=$('.s-li.on',st);if(on&&!keep)on.scrollIntoView({block:'nearest'})}
   if(focusQ){const q=$('#q');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}}
 function finishNav(nb,h,nodes){nb.innerHTML=h;const tr0=$('#coTree',nb);
-  if(tr0)Studio.tree(tr0,nodes,{key:'check-co',sel:UI.sec&&UI.co?'s:'+UI.co.slice(2)+':'+UI.sec:UI.co,onPick:nd=>{if(nd.id.startsWith('s:')){const r=nd.id.slice(2),k=r.indexOf(':'),key='c:'+r.slice(0,k),sec=r.slice(k+1);if(key===UI.co&&curB()){UI.sec=sec;uiSave();UI.filter='all';S.cur=null;renderAll()}else pickCo(key,sec)}else pickCo(nd.id)}});
+  if(tr0)Studio.tree(tr0,nodes,{key:'check-co',sel:S.b&&curB()?(UI.sec?'s:'+S.b+':'+UI.sec:'b:'+S.b):UI.co,onPick:nd=>{const id=nd.id;
+    if(id.startsWith('b:')){UI.sec=null;uiSave();if(id.slice(2)===S.b)renderAll();else openBatch(id.slice(2));return}
+    if(id.startsWith('s:')){const r=id.slice(2),k=r.indexOf(':'),bid=r.slice(0,k);UI.sec=r.slice(k+1);uiSave();UI.filter='all';if(bid!==S.b)openBatch(bid);else{S.cur=null;renderAll()}return}
+    pickCo(id)}});
   Studio.icons(nb);Studio.apply(nb)}
-function pickAsg(btn){Studio.select(btn,bOfCo(coOf(curB())).map(b=>({v:b.id,t:b.name+' · '+t('students')(b.subs.length)})),S.b,v=>openBatch(v))}
 function openBatch(id){if(id===S.b)return;S.b=id;S.cur=null;S.pair=null;if(S.view==='pair')S.view='sim';UI.filter='all';UI.q='';runAll();save();renderAll()}
 function pickSort(btn){Studio.pop(btn,Object.keys(S_SORT).map(k=>({t:tr(...S_SORT[k])+(UI.sort===k?(UI.dir<0?'  ↓':'  ↑'):''),on:UI.sort===k,act:()=>{if(UI.sort===k)UI.dir=-UI.dir;else{UI.sort=k;UI.dir=k==='name'?1:-1}uiSave();renderNav()}})))}
 function pickFilter(btn){const{cnt}=rows(),ks=['all','high','rev','low','none','disc','-','todo','done','img'];
@@ -302,8 +307,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('.modal,.s-pop,.s-veil'))return;
   const inf=e.target.closest('[data-info]');if(inf){infoBub(inf);return}
   const gi=e.target.closest('[data-gi]');if(gi&&!gi.disabled){openImg(+gi.dataset.gi);return}
-  const el=e.target.closest('[data-act],[data-stu],[data-filter],[data-pair],[data-b],[data-q],#asgBtn');if(!el||el.disabled)return;const d=el.dataset;
-  if(el.id==='asgBtn'){pickAsg(el);return}
+  const el=e.target.closest('[data-act],[data-stu],[data-filter],[data-pair],[data-b],[data-q]');if(!el||el.disabled)return;const d=el.dataset;
   if(d.b){openBatch(d.b);return}
   if(d.stu){openStudent(d.stu);return}
   if(d.q!=null){setQuick(+d.q);return}
@@ -345,7 +349,7 @@ let started=false;
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
   /* ≡ and the one «إضافة» start the big card's top row (Studio Core rule 9); the Navigator column starts as last left, hidden in portrait */
-  Studio.addMenu($('#bAdd'),addItems);$('#bNav').prepend(document.createRange().createContextualFragment(Studio.ic('panel-left','flip')));navOpen(UI.navOn!==false&&innerHeight<=innerWidth,true);
+  Studio.addMenu($('#bAdd'),addItems);$('#bNav').innerHTML=Studio.ic('panel-left','flip');navOpen(UI.navOn!==false&&innerHeight<=innerWidth,true);
 })();
 (async()=>{db=await idbOpen();await load();loadIdx();addEventListener('online',loadIdx);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadIdx()});if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
   if(/[?&]sample\b/.test(location.search)&&!S.batches.length)sample();else renderAll();setTimeout(retryPending,4000)})();
