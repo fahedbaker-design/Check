@@ -19,24 +19,25 @@
   --ai:rgba(214,58,46,.16);--aiu:#d63a2e;--hu:rgba(47,138,74,.16);--huu:#2f8a4a;--sim:rgba(31,91,216,.14);--simu:#1f5bd8;--disc:rgba(176,120,0,.14);--discu:#8a5f00}
 :root[data-theme=dark]{--ai:rgba(239,123,111,.24);--aiu:#ef7b6f;--hu:rgba(108,197,138,.22);--huu:#6cc58a;--sim:rgba(120,165,255,.22);--simu:#8fb4ff;--disc:rgba(240,190,80,.18);--discu:#f0be50;--warn:#e0a05a}
 /* ---- layout (Check 2.2.0, user decision 2026-12-08 21:16): two cards side by side, nothing covers anything.
-   Navigator at the start, full height; one big card (text + Properties column) for the rest; both stop one line above the
+   (2.3.0: one card; the Navigator is its start column, as in Marks and Organize; both stop one line above the
    screen edge, where the file info (under the Navigator) and the version (under the big card) sit on the background. */
 :root{--cbot:calc(var(--sab) * .5 + 26px)}
-#cNav{height:calc(100dvh - var(--sat) - var(--m) - var(--cbot));max-height:none;display:flex;flex-direction:column}
-#cNav.min{height:auto}
+/* 2.3.0: the Navigator is the start column of the one card (no card of its own); the panel button shows or hides it */
+#navPane{width:var(--cw);flex:none;display:flex;flex-direction:column;min-height:0;background:var(--card);border-inline-end:1px solid var(--line)}
+#navPane[hidden]{display:none}
+#navBody>.s-sec:first-child{border-top:0}
 #navBody{flex:1;min-height:0;overflow:hidden}
 #navBody>.s-sec[data-sec=n-st]{flex:1;min-height:0;display:flex;flex-direction:column}
 #navBody>.s-sec[data-sec=n-st].min{flex:none}
 .stl{flex:1;min-height:0;overflow:auto;scrollbar-width:none}.stl::-webkit-scrollbar{display:none}
-#wcard{top:calc(var(--sat) + var(--m));bottom:var(--cbot);inset-inline-start:calc(var(--m) + var(--sal) + var(--cw) + var(--m));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
-.s-min #wcard{inset-inline-start:calc(var(--m) + var(--sal))}
+#wcard{top:calc(var(--sat) + var(--m));bottom:var(--cbot);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
 #wcard>.s-top{gap:4px}
 #bNav{max-width:240px;flex:none}#bNav>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
 .wmain{flex:1;min-height:0;display:flex}
 .wmain>#wbody{flex:1;min-width:0}
 .pcol{width:var(--cw);flex:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;border-inline-start:1px solid var(--line);scrollbar-width:none}.pcol::-webkit-scrollbar{display:none}
 /* portrait: no room for three columns — the Navigator folds to its title row above the big card and opens over it */
-@media (orientation:portrait){#wcard{inset-inline-start:calc(var(--m) + var(--sal))}#cNav:not(.min){box-shadow:0 12px 40px rgba(0,0,0,.25)}}
+@media (orientation:portrait){#navPane{position:absolute;inset-block:0;inset-inline-start:0;z-index:5;box-shadow:0 12px 40px rgba(0,0,0,.25)}}
 /* file info and version: plain text on the background, under the cards */
 .s-bs,.s-be{bottom:calc(var(--sab) * .5 + 6px)}
 .s-bs .s-info,.s-be .s-info{background:none;padding:0 4px;flex-direction:row}
@@ -77,7 +78,7 @@ mark.a{background:var(--ai);box-shadow:inset 0 -2px var(--aiu)}mark.h{background
 .two h3{margin:0 0 8px;font-size:var(--fl);font-weight:600;unicode-bidi:plaintext}
 .two p{margin:0 0 12px;font-size:var(--f);line-height:1.9;unicode-bidi:plaintext}
 /* ---- Navigator ---- */
-#cNav,#cProps{width:var(--cw)}
+#cProps{width:var(--cw)}
 .exl{max-height:min(26vh,220px);overflow:auto;scrollbar-width:none}.exl::-webkit-scrollbar{display:none}
 .s-li .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line2)}
 .s-li .sc{font-size:var(--fs);font-variant-numeric:tabular-nums;color:var(--ink3);min-width:22px;text-align:center}
@@ -219,25 +220,18 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 /* 2.2.2: nothing in the Properties column may widen it (long file names) and no scroll bounce */
 .pcol *{min-width:0;overflow-wrap:anywhere}
 .pcol .rs li>span:last-child,.pcol .fil,.pcol .rd,.pcol .meta span{word-break:break-word}
-.s-wbody,.stl,#cNav,.pcol{overscroll-behavior:none}
+.s-wbody,.stl,#navPane,.pcol{overscroll-behavior:none}
 
 </style>
 </head>
 <body>
 <div class="s-app" id="app">
-  <!-- Navigator (start side, full height): institution › term › course (tree), assignment, students -->
-  <div class="s-float s-ts">
-    <div class="s-card" id="cNav">
-      <div id="navBody" class="cbody"></div>
-    </div>
-  </div>
-
-  <!-- the big card: the panel button (with the course name) shows or hides the Navigator, then the one «+»; ≡ ends the row (no full-screen button: Studio Core rule 9). The open student's text (or similarity) + the Properties column; one top row across -->
+  <!-- one card (user 2026-12-10, as in Marks and Organize): the Navigator is its start column (courses tree, assignment, students), the text in the middle, Properties at the end. the panel button (with the course name) shows or hides the Navigator, then the one «+»; ≡ ends the row (no full-screen button: Studio Core rule 9). The open student's text (or similarity) + the Properties column; one top row across -->
   <div class="s-stage" id="stage">
     <div class="s-wcard" id="wcard">
       <div class="s-top"><button class="s-btn w" id="bNav" data-act="nav" data-tk="nav"><span id="cTitle"></span></button><button class="s-btn" id="bAdd"></button><span class="s-title" id="wTitle"></span><span class="sp"></span>
         <button class="s-btn" data-act="prevSt" data-ic="arrow-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="arrow-down" data-tk="nextSt"></button><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button></div>
-      <div class="wmain"><div class="s-wbody" id="wbody"></div><aside class="pcol" id="pcol"><div id="panel" class="cbody"></div></aside></div>
+      <div class="wmain"><aside class="npane" id="navPane"><div id="navBody" class="cbody"></div></aside><div class="s-wbody" id="wbody"></div><aside class="pcol" id="pcol"><div id="panel" class="cbody"></div></aside></div>
     </div>
   </div>
 
@@ -1579,6 +1573,8 @@ function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),i
 function pickCo(key,sec){UI.co=key;UI.sec=sec||null;uiSave();const L=bOfCo(key),last=(UI.lastB||{})[key],b=L.find(x=>x.id===last)||L[L.length-1];
   S.b=b?b.id:null;S.cur=null;S.pair=null;S.view='text';UI.filter='all';UI.q='';runAll();save();renderAll()}
 /* institution and term have only a name, renamed in Marks; in Check their rows only fold */
+/* the panel button shows or hides the Navigator column (remembered; in portrait it opens over the text) */
+function navOpen(on,keep){$('#navPane').hidden=!on;if(keep)return;UI.navOn=!!on;uiSave()}
 /* the one «إضافة»: a new assignment, or more submissions for the open one */
 const addItems=()=>[{t:tr('تكليف','Assignment'),act:()=>{UI.addMode='new';$('#fIn').click()}}].concat(curB()?[{t:tr('تسليمات','Submissions'),act:()=>{UI.addMode='add';$('#fIn').click()}}]:[]);
 
@@ -1811,7 +1807,7 @@ document.addEventListener('click',e=>{
   if(d.q!=null){setQuick(+d.q);return}
   if(d.filter){UI.filter=d.filter;uiSave();renderNav();return}
   if(d.pair!=null){S.pair=+d.pair;S.view='pair';renderAll();const w=$('#wbody');if(w)w.scrollTop=0;return}
-  switch(d.act){case'nav':Studio.toggleUI();break;case'import':UI.addMode='new';$('#fIn').click();break;case'sample':sample();break;case'menu':openMenu(el);break;
+  switch(d.act){case'nav':navOpen($('#navPane').hidden);break;case'import':UI.addMode='new';$('#fIn').click();break;case'sample':sample();break;case'menu':openMenu(el);break;
     case'export':openExport();break;case'asgSet':openAsg();break;case'marks':sendMarks();break;case'sort':pickSort(el);break;case'filter':pickFilter(el);break;
     case'legA':UI.showA=!UI.showA;uiSave();el.classList.toggle('off',!UI.showA);{const x=$('#txt');if(x)x.classList.toggle('hideA',!UI.showA)}break;
     case'legH':UI.showH=!UI.showH;uiSave();el.classList.toggle('off',!UI.showH);{const x=$('#txt');if(x)x.classList.toggle('hideH',!UI.showH)}break;
@@ -1846,8 +1842,8 @@ let started=false;
     onLang:l=>{UI.lang=l;L=TX[l]||TX.ar;if(started)renderAll()}});
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
-  /* ≡ and the one «إضافة» start the big card's top row (Studio Core rule 9); the Navigator has no fold, so a card folded before opens, and in portrait it starts hidden (panel button) */
-  Studio.addMenu($('#bAdd'),addItems);$('#bNav').prepend(document.createRange().createContextualFragment(Studio.ic('panel-left','flip')));{const c=$('#cNav');if(c.classList.contains('min'))Studio.fold(c,false,true)}if(innerHeight>innerWidth)Studio.toggleUI(true);
+  /* ≡ and the one «إضافة» start the big card's top row (Studio Core rule 9); the Navigator column starts as last left, hidden in portrait */
+  Studio.addMenu($('#bAdd'),addItems);$('#bNav').prepend(document.createRange().createContextualFragment(Studio.ic('panel-left','flip')));navOpen(UI.navOn!==false&&innerHeight<=innerWidth,true);
 })();
 (async()=>{db=await idbOpen();await load();loadIdx();addEventListener('online',loadIdx);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadIdx()});if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
   if(/[?&]sample\b/.test(location.search)&&!S.batches.length)sample();else renderAll();setTimeout(retryPending,4000)})();

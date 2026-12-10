@@ -75,6 +75,8 @@ function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),i
 function pickCo(key,sec){UI.co=key;UI.sec=sec||null;uiSave();const L=bOfCo(key),last=(UI.lastB||{})[key],b=L.find(x=>x.id===last)||L[L.length-1];
   S.b=b?b.id:null;S.cur=null;S.pair=null;S.view='text';UI.filter='all';UI.q='';runAll();save();renderAll()}
 /* institution and term have only a name, renamed in Marks; in Check their rows only fold */
+/* the panel button shows or hides the Navigator column (remembered; in portrait it opens over the text) */
+function navOpen(on,keep){$('#navPane').hidden=!on;if(keep)return;UI.navOn=!!on;uiSave()}
 /* the one «إضافة»: a new assignment, or more submissions for the open one */
 const addItems=()=>[{t:tr('تكليف','Assignment'),act:()=>{UI.addMode='new';$('#fIn').click()}}].concat(curB()?[{t:tr('تسليمات','Submissions'),act:()=>{UI.addMode='add';$('#fIn').click()}}]:[]);
 
@@ -307,7 +309,7 @@ document.addEventListener('click',e=>{
   if(d.q!=null){setQuick(+d.q);return}
   if(d.filter){UI.filter=d.filter;uiSave();renderNav();return}
   if(d.pair!=null){S.pair=+d.pair;S.view='pair';renderAll();const w=$('#wbody');if(w)w.scrollTop=0;return}
-  switch(d.act){case'nav':Studio.toggleUI();break;case'import':UI.addMode='new';$('#fIn').click();break;case'sample':sample();break;case'menu':openMenu(el);break;
+  switch(d.act){case'nav':navOpen($('#navPane').hidden);break;case'import':UI.addMode='new';$('#fIn').click();break;case'sample':sample();break;case'menu':openMenu(el);break;
     case'export':openExport();break;case'asgSet':openAsg();break;case'marks':sendMarks();break;case'sort':pickSort(el);break;case'filter':pickFilter(el);break;
     case'legA':UI.showA=!UI.showA;uiSave();el.classList.toggle('off',!UI.showA);{const x=$('#txt');if(x)x.classList.toggle('hideA',!UI.showA)}break;
     case'legH':UI.showH=!UI.showH;uiSave();el.classList.toggle('off',!UI.showH);{const x=$('#txt');if(x)x.classList.toggle('hideH',!UI.showH)}break;
@@ -342,8 +344,8 @@ let started=false;
     onLang:l=>{UI.lang=l;L=TX[l]||TX.ar;if(started)renderAll()}});
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
-  /* ≡ and the one «إضافة» start the big card's top row (Studio Core rule 9); the Navigator has no fold, so a card folded before opens, and in portrait it starts hidden (panel button) */
-  Studio.addMenu($('#bAdd'),addItems);$('#bNav').prepend(document.createRange().createContextualFragment(Studio.ic('panel-left','flip')));{const c=$('#cNav');if(c.classList.contains('min'))Studio.fold(c,false,true)}if(innerHeight>innerWidth)Studio.toggleUI(true);
+  /* ≡ and the one «إضافة» start the big card's top row (Studio Core rule 9); the Navigator column starts as last left, hidden in portrait */
+  Studio.addMenu($('#bAdd'),addItems);$('#bNav').prepend(document.createRange().createContextualFragment(Studio.ic('panel-left','flip')));navOpen(UI.navOn!==false&&innerHeight<=innerWidth,true);
 })();
 (async()=>{db=await idbOpen();await load();loadIdx();addEventListener('online',loadIdx);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadIdx()});if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
   if(/[?&]sample\b/.test(location.search)&&!S.batches.length)sample();else renderAll();setTimeout(retryPending,4000)})();
