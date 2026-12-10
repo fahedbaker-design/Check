@@ -395,7 +395,7 @@ let started=false;
 })();
 (async()=>{db=await idbOpen();await load();
   /* no sample course any more (user 2026-12-10): drop the one an older version made (course «عيّنة», students 90001…) */
-  {const sam=b=>/^(عيّنة|Sample)$/.test(b.course||'')&&b.subs.length&&b.subs.every(x=>/^9000\d$/.test(x.sid||''));if(S.batches.some(sam)){S.batches=S.batches.filter(b=>!sam(b));if(S.b&&!S.batches.some(b=>b.id===S.b)){S.b=null;S.cur=null}save();if(!S.batches.length)await wipe()}}
+  {const sam=b=>/^(عيّنة|Sample)$/.test(b.course||'')&&b.subs.length&&b.subs.every(x=>/^9000\d$/.test(x.sid||''));if(S.batches.some(sam)){S.batches=S.batches.filter(b=>!sam(b));if(S.b&&!S.batches.some(b=>b.id===S.b)){S.b=null;S.cur=null}if(/^x:(عيّنة|Sample)$/.test(UI.co||'')){UI.co=null;uiSave()}save();if(!S.batches.length)await wipe()}}
   loadIdx();addEventListener('online',loadIdx);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadIdx()});if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
   if(/[?&]sample\b/.test(location.search)&&!S.batches.length)sample();else renderAll();setTimeout(retryPending,4000)})();
 

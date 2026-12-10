@@ -228,8 +228,8 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
   <!-- one card (user 2026-12-10, as in Marks and Organize): the Navigator is its start column (courses tree, assignment, students), the text in the middle, Properties at the end. the panel button shows or hides the Navigator, then the course name (.s-name, core 1.14.1), then the one «+»; ≡ ends the row (no full-screen button: Studio Core rule 9). The open student's text (or similarity) + the Properties column; one top row across -->
   <div class="s-stage" id="stage">
     <div class="s-wcard" id="wcard">
-      <div class="s-top"><button class="s-btn" id="bNav" data-act="nav" data-tk="nav"></button><button class="s-name" id="cField" data-act="nav"><span class="l" id="cTitle" dir="auto"></span></button><button class="s-btn" id="bAdd"></button><span class="s-title" id="wTitle"></span><span class="sp"></span>
-        <button class="s-btn" data-act="prevSt" data-ic="arrow-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="arrow-down" data-tk="nextSt"></button><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button></div>
+      <div class="s-top"><button class="s-btn" id="bNav" data-act="nav" data-tk="nav"></button><button class="s-name" id="cField" data-act="nav"><span class="l" id="cTitle" dir="auto"></span></button><span class="s-title" id="wTitle"></span><span class="sp"></span>
+        <button class="s-btn" data-act="prevSt" data-ic="arrow-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="arrow-down" data-tk="nextSt"></button><span class="s-vsep"></span><button class="s-btn" id="bAdd"></button><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button></div>
       <div class="wmain"><aside class="npane" id="navPane"><div id="navBody" class="cbody"></div></aside><div class="s-wbody" id="wbody"></div><aside class="pcol" id="pcol"><div id="panel" class="cbody"></div></aside></div>
     </div>
   </div>
@@ -1892,7 +1892,7 @@ let started=false;
 })();
 (async()=>{db=await idbOpen();await load();
   /* no sample course any more (user 2026-12-10): drop the one an older version made (course «عيّنة», students 90001…) */
-  {const sam=b=>/^(عيّنة|Sample)$/.test(b.course||'')&&b.subs.length&&b.subs.every(x=>/^9000\d$/.test(x.sid||''));if(S.batches.some(sam)){S.batches=S.batches.filter(b=>!sam(b));if(S.b&&!S.batches.some(b=>b.id===S.b)){S.b=null;S.cur=null}save();if(!S.batches.length)await wipe()}}
+  {const sam=b=>/^(عيّنة|Sample)$/.test(b.course||'')&&b.subs.length&&b.subs.every(x=>/^9000\d$/.test(x.sid||''));if(S.batches.some(sam)){S.batches=S.batches.filter(b=>!sam(b));if(S.b&&!S.batches.some(b=>b.id===S.b)){S.b=null;S.cur=null}if(/^x:(عيّنة|Sample)$/.test(UI.co||'')){UI.co=null;uiSave()}save();if(!S.batches.length)await wipe()}}
   loadIdx();addEventListener('online',loadIdx);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadIdx()});if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
   if(/[?&]sample\b/.test(location.search)&&!S.batches.length)sample();else renderAll();setTimeout(retryPending,4000)})();
 
