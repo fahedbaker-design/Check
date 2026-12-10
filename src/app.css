@@ -16,6 +16,7 @@
 #wcard{top:calc(var(--sat) + var(--m));bottom:var(--cbot);inset-inline-start:calc(var(--m) + var(--sal) + var(--cw) + var(--m));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
 .s-min #wcard{inset-inline-start:calc(var(--m) + var(--sal))}
 #wcard>.s-top{gap:4px}
+#bNav{max-width:240px;flex:none}#bNav>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
 .wmain{flex:1;min-height:0;display:flex}
 .wmain>#wbody{flex:1;min-width:0}
 .pcol{width:var(--cw);flex:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;border-inline-start:1px solid var(--line);scrollbar-width:none}.pcol::-webkit-scrollbar{display:none}

@@ -2,6 +2,7 @@
    Interface on Studio Core
    ====================================================================== */
 const STR={
+  nav:['التنقل','Navigator'],navD:['إظهار لوحة المساقات والطلاب أو إخفاؤها','Show or hide the courses and students panel'],
   menu:['القائمة','Menu'],menuD:['الإعدادات، المظهر، اللغة، ملاحظات التعديل، الاختصارات','Settings, appearance, language, notes for changes, shortcuts'],
   tText:['النص','Text'],tSim:['التشابه','Similarity'],
   prevSt:['الطالب السابق','Previous student'],prevStD:['↑','↑'],nextSt:['الطالب التالي','Next student'],nextStD:['↓','↓'],
@@ -149,7 +150,7 @@ function pairPanel(p){const nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
     <div class="s-list">${[p.a,p.b].map(id=>`<button class="s-li" data-stu="${id}"><span class="l" dir="auto">${esc(nm(id))}</span>${Studio.ic('chevron-'+(L.dir==='rtl'?'left':'right'))}</button>`).join('')}</div>`,'p-sum')}
 
 /* ---------- workspace card: the student's text, or similarity ---------- */
-function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#wTitle').innerHTML=!B0?'Check':S.view==='text'?(s0?`<span dir="auto">${esc(s0.name)}</span>`:esc(tr('النص','Text'))):esc(tr('التشابه بين الطلاب','Similarity between students'));$('#pcol').hidden=false;
+function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#cTitle').textContent=UI.co?coLabel(UI.co):'Check';$('#wTitle').innerHTML=!B0?'Check':S.view==='text'?(s0?`<span dir="auto">${esc(s0.name)}</span>`:esc(tr('النص','Text'))):esc(tr('التشابه بين الطلاب','Similarity between students'));$('#pcol').hidden=false;
   const isText=S.view==='text';$$('#wcard [data-act=prevSt],#wcard [data-act=nextSt]').forEach(b=>{b.hidden=!isText||!B0});
   if(!B0){w.innerHTML=emptyHtml();wireDrop();return}
   if(S.view==='sim'){w.innerHTML=`<div class="wpad"><div class="wcol">${simHtml()}</div></div>`;return}
@@ -306,7 +307,7 @@ document.addEventListener('click',e=>{
   if(d.q!=null){setQuick(+d.q);return}
   if(d.filter){UI.filter=d.filter;uiSave();renderNav();return}
   if(d.pair!=null){S.pair=+d.pair;S.view='pair';renderAll();const w=$('#wbody');if(w)w.scrollTop=0;return}
-  switch(d.act){case'import':UI.addMode='new';$('#fIn').click();break;case'sample':sample();break;case'menu':openMenu(el);break;
+  switch(d.act){case'nav':Studio.toggleUI();break;case'import':UI.addMode='new';$('#fIn').click();break;case'sample':sample();break;case'menu':openMenu(el);break;
     case'export':openExport();break;case'asgSet':openAsg();break;case'marks':sendMarks();break;case'sort':pickSort(el);break;case'filter':pickFilter(el);break;
     case'legA':UI.showA=!UI.showA;uiSave();el.classList.toggle('off',!UI.showA);{const x=$('#txt');if(x)x.classList.toggle('hideA',!UI.showA)}break;
     case'legH':UI.showH=!UI.showH;uiSave();el.classList.toggle('off',!UI.showH);{const x=$('#txt');if(x)x.classList.toggle('hideH',!UI.showH)}break;
@@ -342,7 +343,7 @@ let started=false;
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
   /* ≡ and the one «إضافة» start the big card's top row (Studio Core rule 9); the Navigator has no fold, so a card folded before opens, and in portrait it starts hidden (panel button) */
-  Studio.addMenu($('#bAdd'),addItems);{const c=$('#cNav');if(c.classList.contains('min'))Studio.fold(c,false,true)}if(innerHeight>innerWidth)Studio.toggleUI(true);
+  Studio.addMenu($('#bAdd'),addItems);$('#bNav').prepend(document.createRange().createContextualFragment(Studio.ic('panel-left','flip')));{const c=$('#cNav');if(c.classList.contains('min'))Studio.fold(c,false,true)}if(innerHeight>innerWidth)Studio.toggleUI(true);
 })();
 (async()=>{db=await idbOpen();await load();loadIdx();addEventListener('online',loadIdx);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadIdx()});if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
   if(/[?&]sample\b/.test(location.search)&&!S.batches.length)sample();else renderAll();setTimeout(retryPending,4000)})();
