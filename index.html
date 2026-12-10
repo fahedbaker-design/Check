@@ -1541,7 +1541,7 @@ const curSt=()=>S.subs.find(x=>x.id===S.cur)||null;
 
 /* ---------- 2.3.0: institution › term › course, the one tree of Grade, Check and Marks (Studio Core 1.14.0).
    Marks owns the tree and publishes it in organize-inbox/marks-index.json; Check keeps a copy so it works offline.
-   An assignment belongs to a Marks course by b.cid (or its Marks column link, or the same code / name); the rest sit under «بلا فصل». ---------- */
+   An assignment belongs to a Marks course by b.cid (or its Marks column link, or the same code / name); courses in no term (and terms in no institution) stand at the top level as pages. ---------- */
 const IDXK='check-marks-index';let IDX=null;try{IDX=JSON.parse(localStorage.getItem(IDXK)||'null')}catch(e){}
 async function loadIdx(){if(!navigator.onLine||!Studio.gh().token)return;try{const f=await Studio.ghFile(BUS_IDX);if(!f.text)return;const o=JSON.parse(f.text);
   if(JSON.stringify(o)===JSON.stringify(IDX))return;IDX=o;try{localStorage.setItem(IDXK,f.text)}catch(e){}if(started)renderAll()}catch(e){}}
@@ -1566,10 +1566,10 @@ function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),i
   const co=c=>({id:'c:'+c.id,t:coName(c),ic:'file',n:cn('c:'+c.id)});
   const term=tm=>({id:'t:'+tm.id,t:tm.name,kids:C.filter(c=>c.term===tm.id).map(co)});
   const out=I.map(i=>({id:'i:'+i.id,t:i.name,logo:i.logo,kids:T.filter(x=>x.inst===i.id).map(term)}));
-  const oT=T.filter(x=>!iid.has(x.inst));if(oT.length)out.push({id:'i:-',t:tr('بلا مؤسسة','No institution'),kids:oT.map(term)});
+  out.push(...T.filter(x=>!iid.has(x.inst)).map(term));   /* a term or a course in no institution stands at the top level */
   const loose=C.filter(c=>!tid.has(c.term)).map(co),seen=new Set(C.map(c=>'c:'+c.id));
   for(const b of S.batches){const k=coKey(b);if(!seen.has(k)){seen.add(k);loose.push({id:k,t:coLabel(k),ic:'file',n:cn(k)})}}
-  if(loose.length)out.push({id:'t:-',t:tr('بلا فصل','No term'),ic:'folder',kids:loose});
+  out.push(...loose);
   return out}
 function pickCo(key){UI.co=key;uiSave();const L=bOfCo(key),last=(UI.lastB||{})[key],b=L.find(x=>x.id===last)||L[L.length-1];
   S.b=b?b.id:null;S.cur=null;S.pair=null;S.view='text';UI.filter='all';UI.q='';runAll();save();renderAll()}
