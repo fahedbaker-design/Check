@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Check</title>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.14.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.14.1">
 <style>
 /* Check 2 on Studio Core. Workspace: one full-width card (text / similarity) between the top band and the toolbar.
    Navigator (start): course → assignments → students. Properties (end): the open student, or the assignment summary. */
@@ -31,8 +31,6 @@
 .stl{flex:1;min-height:0;overflow:auto;scrollbar-width:none}.stl::-webkit-scrollbar{display:none}
 #wcard{top:calc(var(--sat) + var(--m));bottom:var(--mb);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
 #wcard>.s-top{gap:4px}
-/* 2.4.0 (user 2026-12-10): panel button, then the course name in a field that ends with the Navigator column; the rest of the row starts after it */
-#cField{width:calc(var(--cw) - 50px);flex:none;font-weight:600}#cField>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .wmain{flex:1;min-height:0;display:flex}
 .wmain>#wbody{flex:1;min-width:0}
@@ -227,10 +225,10 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 </head>
 <body>
 <div class="s-app" id="app">
-  <!-- one card (user 2026-12-10, as in Marks and Organize): the Navigator is its start column (courses tree, assignment, students), the text in the middle, Properties at the end. the panel button shows or hides the Navigator, then the course name in a field that ends where the Navigator column ends, then the one «+»; ≡ ends the row (no full-screen button: Studio Core rule 9). The open student's text (or similarity) + the Properties column; one top row across -->
+  <!-- one card (user 2026-12-10, as in Marks and Organize): the Navigator is its start column (courses tree, assignment, students), the text in the middle, Properties at the end. the panel button shows or hides the Navigator, then the course name (.s-name, core 1.14.1), then the one «+»; ≡ ends the row (no full-screen button: Studio Core rule 9). The open student's text (or similarity) + the Properties column; one top row across -->
   <div class="s-stage" id="stage">
     <div class="s-wcard" id="wcard">
-      <div class="s-top"><button class="s-btn" id="bNav" data-act="nav" data-tk="nav"></button><div class="s-field" id="cField"><span id="cTitle" dir="auto"></span></div><button class="s-btn" id="bAdd"></button><span class="s-title" id="wTitle"></span><span class="sp"></span>
+      <div class="s-top"><button class="s-btn" id="bNav" data-act="nav" data-tk="nav"></button><button class="s-name" id="cField" data-act="nav"><span class="l" id="cTitle" dir="auto"></span></button><button class="s-btn" id="bAdd"></button><span class="s-title" id="wTitle"></span><span class="sp"></span>
         <button class="s-btn" data-act="prevSt" data-ic="arrow-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="arrow-down" data-tk="nextSt"></button><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button></div>
       <div class="wmain"><aside class="npane" id="navPane"><div id="navBody" class="cbody"></div></aside><div class="s-wbody" id="wbody"></div><aside class="pcol" id="pcol"><div id="panel" class="cbody"></div></aside></div>
     </div>
@@ -242,8 +240,8 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
   <input type="file" id="fMoodle" accept=".csv,text/csv" hidden>
   <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pptx,.odp,.key,.pdf,.txt,.csv,.jpg,.jpeg,.png,.heic,.webp,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,text/html,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 </div>
-<script src="../Studio-core/1/icons.js?v=1.14.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.14.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.14.1"></script>
+<script src="../Studio-core/1/studio.js?v=1.14.1"></script>
 <script>
 /* ================= Check — analysis engine (pure; no DOM) =================
    Every score is an indicator that helps the teacher decide whom to review; never proof. */
