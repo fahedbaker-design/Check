@@ -3,7 +3,7 @@
    ====================================================================== */
 const STR={
   nav:['التنقل','Navigator'],navD:['إظهار لوحة المساقات والطلاب أو إخفاؤها','Show or hide the courses and students panel'],
-  menu:['القائمة','Menu'],menuD:['الإعدادات، المظهر، اللغة، ملاحظات التعديل، الاختصارات','Settings, appearance, language, notes for changes, shortcuts'],
+  menu:['القائمة','Menu'],menuD:['الإعدادات، المظهر، اللغة، الاختصارات','Settings, appearance, language, shortcuts'],
   tText:['النص','Text'],tSim:['التشابه','Similarity'],
   prevSt:['الطالب السابق','Previous student'],prevStD:['↑','↑'],nextSt:['الطالب التالي','Next student'],nextStD:['↓','↓'],
   import:['استيراد','Import'],importD:['ملف ZIP من المودل (تنزيل جميع التسليمات) أو ملفات منفردة؛ ثم تختار المساق والتكليف','A Moodle ZIP (Download all submissions) or single files; then choose the course and assignment'],importW:['استيراد','Import'],
@@ -158,7 +158,7 @@ function pickFilter(btn){const{cnt}=rows(),ks=['all','high','rev','low','none','
 /* ---------- Properties ---------- */
 const lvChip=r=>`<span class="chip lv-${r.level}">${esc(t('lv')[r.level])}</span>`;
 function renderPanel(){const p=$('#panel'),B0=curB(),s=curSt(),sp=S.pair!=null&&SIM.pairs[S.pair];let h='';
-  if(!B0)h+=SEC(tr('لا تكليف','No assignment'),INF(tr('استورد ملف ZIP من المودل أو ملفات منفردة بزر «إضافة» في لوحة التنقل، أو جرّب العيّنة من القائمة ≡.','Import a Moodle ZIP or single files with «Add» in the Navigator, or try the sample from the menu ≡.')),'');
+  if(!B0)h+=SEC(tr('لا تكليف','No assignment'),INF(tr('استورد ملف ZIP من المودل أو ملفات منفردة بزر «إضافة».','Import a Moodle ZIP or single files with «Add».')),'');
   else if((S.view==='sim'||S.view==='pair')&&sp)h+=pairPanel(sp);
   else if(S.view==='text'&&s)h+=stuPanel(s,res(s.id));
   else h+=asgPanel(B0);
@@ -206,7 +206,7 @@ function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#cTitle').text
   w.innerHTML=`<div class="wpad"><div class="wcol"><div class="whead"><span class="small">${r.words} ${esc(t('words'))}</span></div>
     <div class="txt ${UI.showA?'':'hideA'} ${UI.showH?'':'hideH'}" id="txt">${r.paras.map(p=>{pi++;return`<div class="para ${p.short?'short':''}"><div class="ps"${T(t('paraScore'),'')}><b>${p.score??'—'}</b><div class="bar"><i style="width:${p.score||0}%;background:${lvColor(p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low')}"></i></div></div><div class="pt" dir="auto"><span class="fn">${esc(t('para'))} ${pi}${s.files.length>1||s.quiz?' · '+esc(p.f):''}${p.lang==='en'?' · English':p.short?' · '+esc(t('short')):''}${p.hzOff?' · '+esc(t('hzP')):''}</span>${marks(p.t,p.hits)}</div></div>`}).join('')||`<div class="s-hint" style="padding:24px 0">${esc(imgOnly(s)?tr('لا نص: الملفات صور أو PDF ممسوح. صحّحه في Grade.','No text: the files are images or a scanned PDF. Grade it in Grade.'):t('noText'))}</div>`}</div>${galHtml(s)}</div></div>`;fillThumbs(w)}
 function emptyHtml(){return `<div class="wpad wempty"><div class="drop" id="drop"><div class="row" style="gap:4px"><h2>${esc(t('emptyH'))}</h2>${INF(t('emptyD')+' — '+t('tDocx')+': '+t('tDocxD')+' · '+t('tHtml')+': '+t('tHtmlD')+' · '+t('tPdf')+': '+t('tPdfD')+' · '+t('tTxt')+': '+t('tTxtD')+'. '+t('tip'))}</div>
-  <div class="row"><button class="btn dark" data-act="import">${Studio.ic('download')}${esc(t('choose'))}</button><button class="btn" data-act="sample">${Studio.ic('file')}${esc(t('sample'))}</button></div>
+  <div class="row"><button class="btn dark" data-act="import">${Studio.ic('download')}${esc(t('choose'))}</button></div>
   <label class="chk"><input type="checkbox" id="keepQ" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label></div></div>`}
 function wireDrop(){const d=$('#drop');if(!d)return;['dragenter','dragover'].forEach(n=>d.addEventListener(n,e=>{e.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(n=>d.addEventListener(n,e=>{e.preventDefault();d.classList.remove('over')}));
   d.addEventListener('drop',e=>importFiles([...(e.dataTransfer.files||[])]))}
@@ -336,8 +336,7 @@ async function openImg(i){const s=curSt();if(!s)return;const L2=imgsOf(s).filter
 
 /* ---------- menu, shortcuts ---------- */
 function openMenu(btn){const dark=Studio.theme()==='dark',en=Studio.lang()==='en';
-  Studio.pop(btn,[{ic:'settings',t:t('settings'),act:openSettings},{ic:'file',t:t('sample'),act:sample},'-',
-    {ic:'message-square-text',t:Studio.t('notes'),act:()=>Studio.notes()},
+  Studio.pop(btn,[{ic:'settings',t:t('settings'),act:openSettings},'-',
     {ic:dark?'sun':'moon',t:dark?tr('المظهر الفاتح','Light appearance'):tr('المظهر الداكن','Dark appearance'),act:()=>Studio.setTheme(dark?'light':'dark')},
     {ic:'languages',t:en?'العربية':'English',act:()=>Studio.setLang(en?'ar':'en')},
     {ic:'keyboard',t:tr('اختصارات لوحة المفاتيح','Keyboard shortcuts'),kbd:'?',act:showKeys}])}
@@ -394,7 +393,10 @@ let started=false;
   /* ≡ and the one «إضافة» start the big card's top row (Studio Core rule 9); the Navigator column starts as last left, hidden in portrait */
   Studio.addMenu($('#bAdd'),addItems);$('#bNav').innerHTML=Studio.ic('panel-left','flip');navOpen(UI.navOn!==false&&innerHeight<=innerWidth,true);
 })();
-(async()=>{db=await idbOpen();await load();loadIdx();addEventListener('online',loadIdx);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadIdx()});if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
+(async()=>{db=await idbOpen();await load();
+  /* no sample course any more (user 2026-12-10): drop the one an older version made (course «عيّنة», students 90001…) */
+  {const sam=b=>/^(عيّنة|Sample)$/.test(b.course||'')&&b.subs.length&&b.subs.every(x=>/^9000\d$/.test(x.sid||''));if(S.batches.some(sam)){S.batches=S.batches.filter(b=>!sam(b));if(S.b&&!S.batches.some(b=>b.id===S.b)){S.b=null;S.cur=null}save();if(!S.batches.length)await wipe()}}
+  loadIdx();addEventListener('online',loadIdx);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadIdx()});if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
   if(/[?&]sample\b/.test(location.search)&&!S.batches.length)sample();else renderAll();setTimeout(retryPending,4000)})();
 
 /* ---------- import dialog (2.3.0): where the files go — the course from the tree [▾][+ a course only Check knows], then a new assignment or an existing one ---------- */

@@ -1,4 +1,4 @@
-const V='check-2.7.1';
+const V='check-2.8.0';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 /* Studio Core (shared UI): cached too, so Check opens offline; a missing file never blocks the app */
 const SC=['../Studio-core/1/studio.css?v=1.15.0','../Studio-core/1/icons.js?v=1.15.0','../Studio-core/1/studio.js?v=1.15.0'];
