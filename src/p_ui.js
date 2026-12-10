@@ -98,7 +98,7 @@ function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?
      Without it the tree from Marks never arrives: ask for the key here, where the tree should be */
   const noKey=!Studio.gh().token,bad=!noKey&&/401|403|404/.test(idxErr);
   let h=noKey||bad?`<div class="s-sec"><div class="s-hint">${esc(noKey?tr('لتظهر المؤسسات والفصول والمساقات من Marks، الصق مفتاح GitHub (نفس مفتاح Grade وOrganize).','To show the institutions, terms and courses from Marks, paste the GitHub key (the same key as Grade and Organize).'):tr('مفتاح GitHub لا يعمل ('+idxErr+'). الصق مفتاحًا صالحًا.','The GitHub key does not work ('+idxErr+'). Paste a valid key.'))}</div>
-    <div class="prow"><label class="s-field" style="flex:1"><input type="text" id="ghTok" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label><button class="s-btn w f" id="ghOk">${esc(tr('ربط','Link'))}</button></div></div>`:'';
+    <div class="prow"><label class="s-field" style="flex:1"><input type="password" data-key id="ghTok" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label><button class="s-btn w f" id="ghOk">${esc(tr('ربط','Link'))}</button></div></div>`:'';
   h+=`<div class="s-sec" data-sec="n-co">${nodes.length?'<div id="coTree"></div>':`<div class="s-hint">${esc(tr('المساقات تظهر هنا من Marks، أو بعد أول استيراد بزر «إضافة».','Courses come here from Marks, or after the first import with «Add».'))}</div>`}</div>`;
   if(!B0){if(UI.co)h+=SEC(tr('التكليف','Assignment'),'',`<div class="s-hint">${esc(tr('لا تكليفات في هذا المساق بعد. أضفها بزر «إضافة».','No assignments in this course yet. Add them with «Add».'))}</div>`,'n-asg');
     finishNav(nb,h,nodes);return}
@@ -141,7 +141,7 @@ async function asgDelete(id){const b=S.batches.find(x=>x.id===id);if(!b)return;
   S.batches=S.batches.filter(x=>x.id!==id);if(S.b===id){S.b=null;S.cur=null}save();if(!S.batches.length)await wipe();runAll();renderAll();toast(t('deleted'))}
 function moveAsg(id,key){const b=S.batches.find(x=>x.id===id);if(!b||key===coKey(b))return;setCo(b,key);delete b.sec;delete b.secMan;   /* the section is found again in the new course */
   if(b.id===S.b){UI.co=key;UI.sec=null}save();renderAll();toast(tr('نُقل إلى ','Moved to ')+coLabel(key))}
-function finishNav(nb,h,nodes){nb.innerHTML=h;{const ok=$('#ghOk',nb);if(ok)ok.onclick=async()=>{const v=($('#ghTok',nb).value||'').trim();if(!v)return;Studio.setGh(v);idxErr='';ok.disabled=true;await loadIdx();renderNav();if(!idxErr)toast(tr('تم الربط','Linked'))}}const tr0=$('#coTree',nb);
+function finishNav(nb,h,nodes){nb.innerHTML=h;{const ok=$('#ghOk',nb);if(ok)Studio.secret($('#ghTok',nb));if(ok)ok.onclick=async()=>{const v=($('#ghTok',nb).value||'').trim();if(!v)return;Studio.setGh(v);idxErr='';ok.disabled=true;await loadIdx();renderNav();if(!idxErr)toast(tr('تم الربط','Linked'))}}const tr0=$('#coTree',nb);
   if(tr0)Studio.tree(tr0,nodes,{key:'check-co',sel:S.b&&curB()?'b:'+S.b:UI.co,onPick:nd=>{const id=nd.id;
     if(id.startsWith('b:')){UI.sec=null;uiSave();if(id.slice(2)===S.b)renderAll();else openBatch(id.slice(2));return}
     pickCo(id)},
@@ -257,8 +257,9 @@ function sendMarks(){const B0=curB();if(!B0){toast(tr('اختر تكليفًا �
    <div dir="auto">${esc((B0.course?B0.course+' · ':'')+B0.name)}</div><div class="small">${esc(tr(`${rows2.length} من ${S.subs.length} طالبًا لهم قرار أو درجة؛ تُرسل درجاتهم فقط (الأصفار تُرسل 0)، من ${fmt(F)}.`,`${rows2.length} of ${S.subs.length} students have a decision or mark; only theirs are sent (zeros as 0), out of ${fmt(F)}.`))}${pr.img?esc(tr(` ${pr.img} تسليم مصوّر يُرسل من Grade.`,` ${pr.img} image-only submissions are sent from Grade.`)):''}</div>
    <div class="fld"><span class="lab">${esc(tr('العمود في Marks','Column in Marks'))} ${INF(tr('يُربط التكليف بعموده مرة واحدة. بلا ربط، يسألك Marks عن العمود عند الاستلام. تصل الدرجات إلى Marks عند فتحه، ولا يكتب فوق درجة أدخلتها بيدك دون أن يسألك.','The assignment is linked to its column once. Without a link, Marks asks for the column when it receives the marks. The marks arrive when you open Marks, and it never writes over a mark you typed without asking.'))}</span><div class="row"><button class="btn" id="kPick" style="flex:1;justify-content:flex-start">${esc(B0.mk?(B0.mk.cname+' · '+B0.mk.colname):tr('اختر المساق والعمود…','Choose the course and column…'))}</button>${B0.mk?`<button class="ib" id="kUnlink"${T(tr('إلغاء الربط','Unlink'),'')}>${ic('close')}</button>`:''}</div>
    <div class="small" id="kHint"></div></div>
-   ${Studio.gh().token?'':`<div class="fld"><span class="lab">${esc(tr('مفتاح GitHub (مرة واحدة، نفس مفتاح Organize)','GitHub key (once; the same key as Organize)'))}</span><input type="text" id="kTok" autocomplete="off" placeholder="github_pat_…" style="direction:ltr"></div>`}
+   ${Studio.gh().token?'':`<div class="fld"><span class="lab">${esc(tr('مفتاح GitHub (مرة واحدة، نفس مفتاح Organize)','GitHub key (once; the same key as Organize)'))}</span><label class="s-field"><input type="password" data-key id="kTok" autocomplete="off" spellcheck="false" placeholder="github_pat_…" style="direction:ltr"></label></div>`}
    <div class="row"><span class="sp"></span><button class="btn dark" id="kSend" ${rows2.length?'':'disabled'}>${Studio.ic('send')}${esc(tr('إرسال','Send'))}</button></div>`);
+  if($('#kTok',m))Studio.secret($('#kTok',m));
   const saveTok=()=>{const x=$('#kTok',m);if(x&&x.value.trim())Studio.setGh(x.value.trim())};
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.id==='kX'){m.remove();return}
