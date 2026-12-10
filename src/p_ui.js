@@ -75,7 +75,7 @@ const addItems=()=>[{t:tr('تكليف','Assignment'),act:()=>{UI.addMode='new';$
 /* ---------- Navigator: courses (tree) → assignment → students ---------- */
 function stListHtml(L2){return L2.map(({s,r})=>{const g=gradeOf(s,r);return `<button class="s-li${s.id===S.cur&&S.view==='text'?' on':''}" data-stu="${s.id}"><i class="dot" style="background:${lvColor(r.level)}"></i><span class="l" dir="auto">${esc(s.name)}</span>${r.disc?`<i class="ds" title="${esc(t('fDisc'))}"></i>`:''}<span class="sc">${r.score??'—'}</span><span class="mk${g.zero?' z':g.m==null?' e':''}">${g.img?Studio.ic('image'):g.m==null?'—':fmt(g.m)}</span></button>`}).join('')||`<div class="s-hint" style="padding-inline:8px">${esc(tr('لا أحد في هذه القائمة','Nobody in this list'))}</div>`}
 function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?keep.scrollTop:0,focusQ=document.activeElement&&document.activeElement.id==='q',nodes=treeNodes();
-  let h=SEC(tr('المساقات','Courses'),'<button class="s-btn" id="bAdd"></button>',nodes.length?'<div id="coTree"></div>':`<div class="s-hint">${esc(tr('المساقات تظهر هنا من Marks، أو بعد أول استيراد بزر «إضافة».','Courses come here from Marks, or after the first import with «Add».'))}</div>`,'n-co');
+  let h=SEC(tr('المساقات','Courses'),'',nodes.length?'<div id="coTree"></div>':`<div class="s-hint">${esc(tr('المساقات تظهر هنا من Marks، أو بعد أول استيراد بزر «إضافة».','Courses come here from Marks, or after the first import with «Add».'))}</div>`,'n-co');
   if(!B0){if(UI.co)h+=SEC(tr('التكليف','Assignment'),'',`<div class="s-hint">${esc(tr('لا تكليفات في هذا المساق بعد. أضفها بزر «إضافة».','No assignments in this course yet. Add them with «Add».'))}</div>`,'n-asg');
     finishNav(nb,h,nodes);return}
   const p=prog(),mk=B0.mk?`${B0.mk.cname||''} · ${B0.mk.colname||''}`:'',sent=B0.mkSent?new Date(B0.mkSent.at):null;
@@ -95,7 +95,7 @@ function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?
   if(focusQ){const q=$('#q');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}}
 function finishNav(nb,h,nodes){nb.innerHTML=h;const tr0=$('#coTree',nb);
   if(tr0)Studio.tree(tr0,nodes,{key:'check-co',sel:UI.co,onPick:nd=>pickCo(nd.id)});
-  Studio.addMenu($('#bAdd',nb),addItems);Studio.icons(nb);Studio.apply(nb)}
+  Studio.icons(nb);Studio.apply(nb)}
 function pickAsg(btn){Studio.select(btn,bOfCo(coOf(curB())).map(b=>({v:b.id,t:b.name+' · '+t('students')(b.subs.length)})),S.b,v=>openBatch(v))}
 function openBatch(id){if(id===S.b)return;S.b=id;S.cur=null;S.pair=null;if(S.view==='pair')S.view='sim';UI.filter='all';UI.q='';runAll();save();renderAll()}
 function pickSort(btn){Studio.pop(btn,Object.keys(S_SORT).map(k=>({t:tr(...S_SORT[k])+(UI.sort===k?(UI.dir<0?'  ↓':'  ↑'):''),on:UI.sort===k,act:()=>{if(UI.sort===k)UI.dir=-UI.dir;else{UI.sort=k;UI.dir=k==='name'?1:-1}uiSave();renderNav()}})))}
@@ -335,6 +335,8 @@ let started=false;
     onLang:l=>{UI.lang=l;L=TX[l]||TX.ar;if(started)renderAll()}});
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
+  /* the Navigator's top row holds the one «إضافة» in place of the fold button (Studio Core rule 9); a card folded before stays open */
+  Studio.addMenu($('#bAdd'),addItems);{const c=$('#cNav');if(c.classList.contains('min'))Studio.fold(c,false,true)}
 })();
 (async()=>{db=await idbOpen();await load();loadIdx();addEventListener('online',loadIdx);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadIdx()});if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
   if(/[?&]sample\b/.test(location.search)&&!S.batches.length)sample();else renderAll();setTimeout(retryPending,4000)})();
