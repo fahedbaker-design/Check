@@ -1529,7 +1529,11 @@ const S_SORT={score:['المؤشر','Score'],name:['الاسم','Name'],words:['
 const fName=k=>k==='disc'?t('fDisc'):k==='todo'?tr('بلا قرار','No decision'):k==='done'?tr('بقرار','With a decision'):k==='img'?tr('مصوّر (Grade)','Images (Grade)'):(t('lv')[k]||k);
 
 /* rows of the Navigator's student list: search, filter, sort */
-function rows(){let L2=S.subs.map(s=>({s,r:res(s.id)})).filter(x=>x.r);const q=String(UI.q||'').trim().toLowerCase();
+/* 2.3.0: the chosen section (Marks roster: courses[].stu [{sid,name,sec}]) — a student is matched by university id, then by name */
+const nName=x=>String(x||'').normalize('NFKD').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();
+function secOf(s){const c=UI.co&&UI.co.startsWith('c:')&&idxCo().find(x=>'c:'+x.id===UI.co),R=c&&c.stu||[];if(!R.length)return null;
+  const sid=String(s.sid||'').trim(),n=nName(s.name),m=(sid&&R.find(x=>String(x.sid)===sid))||R.find(x=>nName(x.name)===n);return m?String(m.sec||''):null}
+function rows(){let L2=S.subs.map(s=>({s,r:res(s.id)})).filter(x=>x.r);if(UI.sec)L2=L2.filter(x=>secOf(x.s)===UI.sec);const q=String(UI.q||'').trim().toLowerCase();
   if(q)L2=L2.filter(x=>x.s.name.toLowerCase().includes(q)||String(x.s.sid||'').includes(q));
   const cnt={all:L2.length,high:0,rev:0,low:0,none:0,disc:0,todo:0,done:0,img:0};
   for(const x of L2){cnt[x.r.level]++;if(x.r.disc)cnt.disc++;if(imgOnly(x.s))cnt.img++;else if(gradeOf(x.s,x.r).m==null)cnt.todo++;else cnt.done++}
@@ -1563,7 +1567,8 @@ function coList(){const T=IDX&&IDX.terms||[],L=[],seen=new Set();
 function setCo(b,key){const c=key.startsWith('c:')&&idxCo().find(x=>'c:'+x.id===key);if(c){b.course=c.code||c.name;b.cid=c.id}else{b.course=key.slice(2);delete b.cid}}
 function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),iid=new Set(I.map(x=>x.id)),tid=new Set(T.map(x=>x.id));
   const cn=k=>bOfCo(k).length||'';
-  const co=c=>({id:'c:'+c.id,t:coName(c),ic:'file',n:cn('c:'+c.id)});
+  /* a course with sections: its row chooses it, its chevron folds them; a section filters the students (roster from Marks) */
+  const co=c=>{const sx=c.secs||[];return sx.length?{id:'c:'+c.id,t:coName(c),n:cn('c:'+c.id),pick:true,kids:sx.map(x=>({id:'s:'+c.id+':'+x,t:x}))}:{id:'c:'+c.id,t:coName(c),ic:'file',n:cn('c:'+c.id)}};
   const term=tm=>({id:'t:'+tm.id,t:tm.name,kids:C.filter(c=>c.term===tm.id).map(co)});
   const out=I.map(i=>({id:'i:'+i.id,t:i.name,logo:i.logo,kids:T.filter(x=>x.inst===i.id).map(term)}));
   out.push(...T.filter(x=>!iid.has(x.inst)).map(term));   /* a term or a course in no institution stands at the top level */
@@ -1571,7 +1576,7 @@ function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),i
   for(const b of S.batches){const k=coKey(b);if(!seen.has(k)){seen.add(k);loose.push({id:k,t:coLabel(k),ic:'file',n:cn(k)})}}
   out.push(...loose);
   return out}
-function pickCo(key){UI.co=key;uiSave();const L=bOfCo(key),last=(UI.lastB||{})[key],b=L.find(x=>x.id===last)||L[L.length-1];
+function pickCo(key,sec){UI.co=key;UI.sec=sec||null;uiSave();const L=bOfCo(key),last=(UI.lastB||{})[key],b=L.find(x=>x.id===last)||L[L.length-1];
   S.b=b?b.id:null;S.cur=null;S.pair=null;S.view='text';UI.filter='all';UI.q='';runAll();save();renderAll()}
 /* institution and term have only a name, renamed in Marks; in Check their rows only fold */
 /* the one «إضافة»: a new assignment, or more submissions for the open one */
@@ -1591,7 +1596,7 @@ function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?
      <div class="s-list"><button class="s-li${S.view==='sim'||S.view==='pair'?' on':''}" data-act="simView"><span class="l">${esc(tr('التشابه بين الطلاب','Similarity between students'))}</span><span class="n">${SIM.pairs.length}</span></button></div>
      <div class="mkrow"><span class="s-hint">${esc(mk?'Marks: '+mk:tr('غير مرتبط بعمود في Marks','Not linked to a Marks column'))}${sent?esc(tr(' · أُرسل ',' · sent ')+sent.toLocaleDateString('en-GB')+(B0.mkSent.n?` (${B0.mkSent.n})`:'')):''}${B0.mkPend?esc(tr(' · بانتظار الإنترنت',' · waiting to go online')):''}</span>${B('send','toMarks','marks','',' id="bMarks"')}</div>`,'n-asg');
   const{L2,cnt}=rows();
-  h+=SEC(tr('الطلاب','Students')+' · '+(L2.length!==S.subs.length?L2.length+'/':'')+S.subs.length,B('arrow-down-wide-narrow','sortBy','sort')+B('filter','filterBy','filter',UI.filter!=='all'?'on':''),
+  h+=SEC(tr('الطلاب','Students')+(UI.sec?' · '+tr('شعبة ','Section ')+UI.sec:'')+' · '+(L2.length!==S.subs.length?L2.length+'/':'')+S.subs.length,B('arrow-down-wide-narrow','sortBy','sort')+B('filter','filterBy','filter',UI.filter!=='all'?'on':''),
     `<label class="s-field"><span class="k">${Studio.ic('search')}</span><input type="search" id="q" value="${esc(UI.q||'')}" placeholder="${esc(t('search'))}" autocomplete="off" enterkeyhint="search"></label>
      ${UI.filter!=='all'?`<div class="fl"><button data-filter="all"${T(tr('إلغاء التصفية','Clear the filter'),'')}>${esc(fName(UI.filter))}<i>${cnt[UI.filter]??''}</i> ✕</button></div>`:''}
      <div class="s-list stl" id="stl">${stListHtml(L2)}</div>`,'n-st');
@@ -1599,7 +1604,7 @@ function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?
   const st=$('.stl',nb);if(st){st.scrollTop=sy;const on=$('.s-li.on',st);if(on&&!keep)on.scrollIntoView({block:'nearest'})}
   if(focusQ){const q=$('#q');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}}
 function finishNav(nb,h,nodes){nb.innerHTML=h;const tr0=$('#coTree',nb);
-  if(tr0)Studio.tree(tr0,nodes,{key:'check-co',sel:UI.co,onPick:nd=>pickCo(nd.id)});
+  if(tr0)Studio.tree(tr0,nodes,{key:'check-co',sel:UI.sec&&UI.co?'s:'+UI.co.slice(2)+':'+UI.sec:UI.co,onPick:nd=>{if(nd.id.startsWith('s:')){const r=nd.id.slice(2),k=r.indexOf(':'),key='c:'+r.slice(0,k),sec=r.slice(k+1);if(key===UI.co&&curB()){UI.sec=sec;uiSave();UI.filter='all';S.cur=null;renderAll()}else pickCo(key,sec)}else pickCo(nd.id)}});
   Studio.icons(nb);Studio.apply(nb)}
 function pickAsg(btn){Studio.select(btn,bOfCo(coOf(curB())).map(b=>({v:b.id,t:b.name+' · '+t('students')(b.subs.length)})),S.b,v=>openBatch(v))}
 function openBatch(id){if(id===S.b)return;S.b=id;S.cur=null;S.pair=null;if(S.view==='pair')S.view='sim';UI.filter='all';UI.q='';runAll();save();renderAll()}
@@ -1672,7 +1677,7 @@ function pairHtml(){const p=SIM.pairs[S.pair];if(!p){S.view='sim';return simHtml
 function updInfo(){const L2=[];if(S.subs.length){const z=S.subs.filter(s=>s.g&&s.g.zero).length,p=prog();L2.push(t('students')(S.subs.length));if(z)L2.push(tr(z+' صفرًا',z+' zeros').replace(/^1 صفرًا/,'صفر واحد'));L2.push(tr(`بقرار ${p.done}/${p.all}`,`decided ${p.done}/${p.all}`));L2.push(SET.keep?t('saved'):t('notSaved'))}Studio.info(L2.length?[L2.join(' · ')]:[])}
 function renderAll(){hideTip();const b=$('#bub');if(b)b.remove();
   if(!curB()){const L=UI.co?bOfCo(UI.co):S.batches,nb=L[L.length-1]||(!UI.co&&S.batches[0]);if(nb){S.b=nb.id;runAll()}}
-  {const cb=curB();if(cb){UI.co=coKey(cb);(UI.lastB||(UI.lastB={}))[UI.co]=cb.id;uiSave()}}
+  {const cb=curB();if(cb){if(UI.co!==coKey(cb))UI.sec=null;UI.co=coKey(cb);(UI.lastB||(UI.lastB={}))[UI.co]=cb.id;uiSave()}}
   if(!curB()){S.view='text';S.cur=null}
   if(S.view==='text'&&!curSt()&&S.subs.length){const{L2}=rows();if(L2[0])S.cur=L2[0].s.id}
   renderNav();renderPanel();renderWork();updInfo()}
@@ -1815,7 +1820,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const x=e.target;
   if(x.id==='keepQ'){SET.keep=x.checked;setSave();if(SET.keep)save();else wipe();updInfo();return}
 });
-document.addEventListener('input',e=>{if(e.target.id==='q'){UI.q=e.target.value;const{L2}=rows();const st=$('#stl');if(st)st.innerHTML=stListHtml(L2);const n=$('[data-sec=n-st] .s-st>.n');if(n)n.textContent=tr('الطلاب','Students')+' · '+(L2.length!==S.subs.length?L2.length+'/':'')+S.subs.length}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){UI.q=e.target.value;const{L2}=rows();const st=$('#stl');if(st)st.innerHTML=stListHtml(L2);const n=$('[data-sec=n-st] .s-st>.n');if(n)n.textContent=tr('الطلاب','Students')+(UI.sec?' · '+tr('شعبة ','Section ')+UI.sec:'')+' · '+(L2.length!==S.subs.length?L2.length+'/':'')+S.subs.length}});
 document.addEventListener('keydown',e=>{const tg=e.target;
   if(e.key==='Escape'&&$('#iview')){$('#iview').remove();return}
   if(e.key==='Escape'){if($('.modal')){const md=[...$$('.modal')].pop();if(!md.dataset.busy){if(md.querySelector('#gX'))md.querySelector('#gX').click();else if(md.querySelector('#sX'))md.querySelector('#sX').click();else md.remove()}return}if(tg.id==='q'){tg.blur();return}if(S.view==='pair'){S.view='sim';renderAll()}return}
