@@ -21,15 +21,14 @@
   <!-- Navigator (start side, full height): institution › term › course (tree), assignment, students -->
   <div class="s-float s-ts">
     <div class="s-card" id="cNav">
-      <div class="s-top"><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button><span class="s-title">Check</span><button class="s-btn" id="bAdd"></button></div>
       <div id="navBody" class="cbody"></div>
     </div>
   </div>
 
-  <!-- the big card: the open student's text (or similarity) + the Properties column; one top row across -->
+  <!-- the big card: ≡ and the one «+» start its top row; its panel button (hideui) shows or hides the Navigator. The open student's text (or similarity) + the Properties column; one top row across -->
   <div class="s-stage" id="stage">
     <div class="s-wcard" id="wcard">
-      <div class="s-top"><span class="s-title" id="wTitle"></span><span class="sp"></span>
+      <div class="s-top"><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button><button class="s-btn" id="bAdd"></button><span class="s-title" id="wTitle"></span><span class="sp"></span>
         <button class="s-btn" data-act="prevSt" data-ic="arrow-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="arrow-down" data-tk="nextSt"></button><button class="s-btn" data-s="hideui"></button></div>
       <div class="wmain"><div class="s-wbody" id="wbody"></div><aside class="pcol" id="pcol"><div id="panel" class="cbody"></div></aside></div>
     </div>

@@ -31,12 +31,11 @@
 #wcard{top:calc(var(--sat) + var(--m));bottom:var(--cbot);inset-inline-start:calc(var(--m) + var(--sal) + var(--cw) + var(--m));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
 .s-min #wcard{inset-inline-start:calc(var(--m) + var(--sal))}
 #wcard>.s-top{gap:4px}
-#wcard #bImp{width:auto;padding-inline:10px 12px;gap:6px;font-weight:600}
 .wmain{flex:1;min-height:0;display:flex}
 .wmain>#wbody{flex:1;min-width:0}
 .pcol{width:var(--cw);flex:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;border-inline-start:1px solid var(--line);scrollbar-width:none}.pcol::-webkit-scrollbar{display:none}
 /* portrait: no room for three columns — the Navigator folds to its title row above the big card and opens over it */
-@media (orientation:portrait){#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));inset-inline-start:calc(var(--m) + var(--sal))}#cNav:not(.min){box-shadow:0 12px 40px rgba(0,0,0,.25)}}
+@media (orientation:portrait){#wcard{inset-inline-start:calc(var(--m) + var(--sal))}#cNav:not(.min){box-shadow:0 12px 40px rgba(0,0,0,.25)}}
 /* file info and version: plain text on the background, under the cards */
 .s-bs,.s-be{bottom:calc(var(--sab) * .5 + 6px)}
 .s-bs .s-info,.s-be .s-info{background:none;padding:0 4px;flex-direction:row}
@@ -228,15 +227,14 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
   <!-- Navigator (start side, full height): institution › term › course (tree), assignment, students -->
   <div class="s-float s-ts">
     <div class="s-card" id="cNav">
-      <div class="s-top"><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button><span class="s-title">Check</span><button class="s-btn" id="bAdd"></button></div>
       <div id="navBody" class="cbody"></div>
     </div>
   </div>
 
-  <!-- the big card: the open student's text (or similarity) + the Properties column; one top row across -->
+  <!-- the big card: ≡ and the one «+» start its top row; its panel button (hideui) shows or hides the Navigator. The open student's text (or similarity) + the Properties column; one top row across -->
   <div class="s-stage" id="stage">
     <div class="s-wcard" id="wcard">
-      <div class="s-top"><span class="s-title" id="wTitle"></span><span class="sp"></span>
+      <div class="s-top"><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button><button class="s-btn" id="bAdd"></button><span class="s-title" id="wTitle"></span><span class="sp"></span>
         <button class="s-btn" data-act="prevSt" data-ic="arrow-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="arrow-down" data-tk="nextSt"></button><button class="s-btn" data-s="hideui"></button></div>
       <div class="wmain"><div class="s-wbody" id="wbody"></div><aside class="pcol" id="pcol"><div id="panel" class="cbody"></div></aside></div>
     </div>
@@ -1585,7 +1583,8 @@ const addItems=()=>[{t:tr('تكليف','Assignment'),act:()=>{UI.addMode='new';$
 /* ---------- Navigator: courses (tree) → assignment → students ---------- */
 function stListHtml(L2){return L2.map(({s,r})=>{const g=gradeOf(s,r);return `<button class="s-li${s.id===S.cur&&S.view==='text'?' on':''}" data-stu="${s.id}"><i class="dot" style="background:${lvColor(r.level)}"></i><span class="l" dir="auto">${esc(s.name)}</span>${r.disc?`<i class="ds" title="${esc(t('fDisc'))}"></i>`:''}<span class="sc">${r.score??'—'}</span><span class="mk${g.zero?' z':g.m==null?' e':''}">${g.img?Studio.ic('image'):g.m==null?'—':fmt(g.m)}</span></button>`}).join('')||`<div class="s-hint" style="padding-inline:8px">${esc(tr('لا أحد في هذه القائمة','Nobody in this list'))}</div>`}
 function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?keep.scrollTop:0,focusQ=document.activeElement&&document.activeElement.id==='q',nodes=treeNodes();
-  let h=SEC(tr('المساقات','Courses'),'',nodes.length?'<div id="coTree"></div>':`<div class="s-hint">${esc(tr('المساقات تظهر هنا من Marks، أو بعد أول استيراد بزر «إضافة».','Courses come here from Marks, or after the first import with «Add».'))}</div>`,'n-co');
+  /* the tree starts at the top of the card: no title row, no fold (Studio Core rule 9) */
+  let h=`<div class="s-sec" data-sec="n-co">${nodes.length?'<div id="coTree"></div>':`<div class="s-hint">${esc(tr('المساقات تظهر هنا من Marks، أو بعد أول استيراد بزر «إضافة».','Courses come here from Marks, or after the first import with «Add».'))}</div>`}</div>`;
   if(!B0){if(UI.co)h+=SEC(tr('التكليف','Assignment'),'',`<div class="s-hint">${esc(tr('لا تكليفات في هذا المساق بعد. أضفها بزر «إضافة».','No assignments in this course yet. Add them with «Add».'))}</div>`,'n-asg');
     finishNav(nb,h,nodes);return}
   const p=prog(),mk=B0.mk?`${B0.mk.cname||''} · ${B0.mk.colname||''}`:'',sent=B0.mkSent?new Date(B0.mkSent.at):null;
@@ -1845,8 +1844,8 @@ let started=false;
     onLang:l=>{UI.lang=l;L=TX[l]||TX.ar;if(started)renderAll()}});
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
-  /* the Navigator's top row holds the one «إضافة» in place of the fold button (Studio Core rule 9); a card folded before stays open */
-  Studio.addMenu($('#bAdd'),addItems);{const c=$('#cNav');if(c.classList.contains('min'))Studio.fold(c,false,true)}
+  /* ≡ and the one «إضافة» start the big card's top row (Studio Core rule 9); the Navigator has no fold, so a card folded before opens, and in portrait it starts hidden (panel button) */
+  Studio.addMenu($('#bAdd'),addItems);{const c=$('#cNav');if(c.classList.contains('min'))Studio.fold(c,false,true)}if(innerHeight>innerWidth)Studio.toggleUI(true);
 })();
 (async()=>{db=await idbOpen();await load();loadIdx();addEventListener('online',loadIdx);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadIdx()});if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
   if(/[?&]sample\b/.test(location.search)&&!S.batches.length)sample();else renderAll();setTimeout(retryPending,4000)})();

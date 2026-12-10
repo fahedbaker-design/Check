@@ -16,12 +16,11 @@
 #wcard{top:calc(var(--sat) + var(--m));bottom:var(--cbot);inset-inline-start:calc(var(--m) + var(--sal) + var(--cw) + var(--m));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
 .s-min #wcard{inset-inline-start:calc(var(--m) + var(--sal))}
 #wcard>.s-top{gap:4px}
-#wcard #bImp{width:auto;padding-inline:10px 12px;gap:6px;font-weight:600}
 .wmain{flex:1;min-height:0;display:flex}
 .wmain>#wbody{flex:1;min-width:0}
 .pcol{width:var(--cw);flex:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;border-inline-start:1px solid var(--line);scrollbar-width:none}.pcol::-webkit-scrollbar{display:none}
 /* portrait: no room for three columns — the Navigator folds to its title row above the big card and opens over it */
-@media (orientation:portrait){#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));inset-inline-start:calc(var(--m) + var(--sal))}#cNav:not(.min){box-shadow:0 12px 40px rgba(0,0,0,.25)}}
+@media (orientation:portrait){#wcard{inset-inline-start:calc(var(--m) + var(--sal))}#cNav:not(.min){box-shadow:0 12px 40px rgba(0,0,0,.25)}}
 /* file info and version: plain text on the background, under the cards */
 .s-bs,.s-be{bottom:calc(var(--sab) * .5 + 6px)}
 .s-bs .s-info,.s-be .s-info{background:none;padding:0 4px;flex-direction:row}
