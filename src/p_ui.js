@@ -123,7 +123,7 @@ function finishNav(nb,h,nodes){nb.innerHTML=h;const tr0=$('#coTree',nb);
     /* 2.6.0 (user 2026-12-10): an assignment moves to another course by dragging it onto the course, or «نقل» in its press-and-hold menu */
     canDrop:(nd,t)=>nd.id.startsWith('b:')&&!!t&&/^[cx]:/.test(t.id)&&t.id!==coKey(S.batches.find(b=>'b:'+b.id===nd.id)),
     onMove:(nd,t)=>{if(t)moveAsg(nd.id.slice(2),t.id)},
-    menu:nd=>nd.id.startsWith('b:')?[{t:tr('نقل','Move'),act:()=>{const b=S.batches.find(x=>x.id===nd.id.slice(2)),r=$(`[data-tid="${nd.id}"]`,tr0);if(b)Studio.select(r,coList().filter(x=>x.v!==coKey(b)),'',v=>moveAsg(b.id,v))}}]:[]});
+    menu:nd=>nd.id.startsWith('b:')?[{ic:'sliders-horizontal',t:tr('الإعدادات','Settings'),act:()=>{const id=nd.id.slice(2);if(id!==S.b)openBatch(id);openAsg()}},{ic:'move',t:tr('نقل','Move'),act:()=>{const b=S.batches.find(x=>x.id===nd.id.slice(2)),r=$(`[data-tid="${nd.id}"]`,tr0);if(b)Studio.select(r,coList().filter(x=>x.v!==coKey(b)),'',v=>moveAsg(b.id,v))}}]:[]});
   Studio.icons(nb);Studio.apply(nb)}
 function openBatch(id){if(id===S.b)return;S.b=id;UI.sec=null;S.cur=null;S.pair=null;if(S.view==='pair')S.view='sim';UI.filter='all';UI.q='';runAll();save();renderAll()}
 function pickSort(btn){Studio.pop(btn,Object.keys(S_SORT).map(k=>({t:tr(...S_SORT[k])+(UI.sort===k?(UI.dir<0?'  ↓':'  ↑'):''),on:UI.sort===k,act:()=>{if(UI.sort===k)UI.dir=-UI.dir;else{UI.sort=k;UI.dir=k==='name'?1:-1}uiSave();renderNav()}})))}
