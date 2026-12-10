@@ -34,30 +34,75 @@ function rows(){let L2=S.subs.map(s=>({s,r:res(s.id)})).filter(x=>x.r);const q=S
   return{L2,cnt}}
 const curSt=()=>S.subs.find(x=>x.id===S.cur)||null;
 
-/* ---------- Navigator: course → assignments → students ---------- */
-const coOf=b=>b?(b.course||''):'';
+/* ---------- 2.3.0: institution › term › course, the one tree of Grade, Check and Marks (Studio Core 1.14.0).
+   Marks owns the tree and publishes it in organize-inbox/marks-index.json; Check keeps a copy so it works offline.
+   An assignment belongs to a Marks course by b.cid (or its Marks column link, or the same code / name); the rest sit under «بلا فصل». ---------- */
+const IDXK='check-marks-index';let IDX=null;try{IDX=JSON.parse(localStorage.getItem(IDXK)||'null')}catch(e){}
+async function loadIdx(){if(!navigator.onLine||!Studio.gh().token)return;try{const f=await Studio.ghFile(BUS_IDX);if(!f.text)return;const o=JSON.parse(f.text);
+  if(JSON.stringify(o)===JSON.stringify(IDX))return;IDX=o;try{localStorage.setItem(IDXK,f.text)}catch(e){}if(started)renderAll()}catch(e){}}
+const nkey=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,'');
+const idxCo=()=>IDX&&IDX.courses||[];
+const coName=c=>c.name||c.code||'';
+function coMatch(b){if(!b)return null;const L=idxCo(),id=b.cid||(b.mk&&b.mk.course);if(id){const c=L.find(x=>x.id===id);if(c)return c}
+  const k=nkey(b.course);return k?L.find(x=>nkey(x.code)===k||nkey(x.name)===k)||null:null}
+const coKey=b=>{const c=coMatch(b);return c?'c:'+c.id:'x:'+(b&&b.course||'')};
+const coOf=b=>b?coKey(b):'';
+function coLabel(key){if(!key)return t('noCourse');if(key.startsWith('c:')){const c=idxCo().find(x=>'c:'+x.id===key);if(c)return coName(c)}return key.slice(2)||t('noCourse')}
+const bOfCo=key=>S.batches.filter(b=>coKey(b)===key);
+/* every course: Marks' first (with its term), then the ones only Check knows */
+function coList(){const T=IDX&&IDX.terms||[],L=[],seen=new Set();
+  for(const c of idxCo()){const tm=T.find(x=>x.id===c.term);L.push({v:'c:'+c.id,t:coName(c)+(tm?' · '+tm.name:'')});seen.add('c:'+c.id)}
+  for(const b of S.batches){const k=coKey(b);if(!seen.has(k)){seen.add(k);L.push({v:k,t:coLabel(k)})}}
+  return L}
+/* the assignment takes the course: a Marks course by its id, otherwise the typed name */
+function setCo(b,key){const c=key.startsWith('c:')&&idxCo().find(x=>'c:'+x.id===key);if(c){b.course=c.code||c.name;b.cid=c.id}else{b.course=key.slice(2);delete b.cid}}
+function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),iid=new Set(I.map(x=>x.id)),tid=new Set(T.map(x=>x.id));
+  const cn=k=>bOfCo(k).length||'';
+  const co=c=>({id:'c:'+c.id,t:coName(c),ic:'file',n:cn('c:'+c.id)});
+  const term=tm=>({id:'t:'+tm.id,t:tm.name,kids:C.filter(c=>c.term===tm.id).map(co)});
+  const out=I.map(i=>({id:'i:'+i.id,t:i.name,logo:i.logo,kids:T.filter(x=>x.inst===i.id).map(term)}));
+  const oT=T.filter(x=>!iid.has(x.inst));if(oT.length)out.push({id:'i:-',t:tr('بلا مؤسسة','No institution'),noSet:true,kids:oT.map(term)});
+  const loose=C.filter(c=>!tid.has(c.term)).map(co),seen=new Set(C.map(c=>'c:'+c.id));
+  for(const b of S.batches){const k=coKey(b);if(!seen.has(k)){seen.add(k);loose.push({id:k,t:coLabel(k),ic:'file',n:cn(k)})}}
+  if(loose.length)out.push({id:'t:-',t:tr('بلا فصل','No term'),ic:'folder',noSet:true,kids:loose});
+  return out}
+function pickCo(key){UI.co=key;uiSave();const L=bOfCo(key),last=(UI.lastB||{})[key],b=L.find(x=>x.id===last)||L[L.length-1];
+  S.b=b?b.id:null;S.cur=null;S.pair=null;S.view='text';UI.filter='all';UI.q='';runAll();save();renderAll()}
+/* institution and term are edited in Marks; here their settings are shown to read */
+function showGroup(nd){if(nd.noSet||!IDX)return;const isI=nd.id[0]==='i',id=nd.id.slice(2),I=IDX.insts||[],T=IDX.terms||[],o=(isI?I:T).find(x=>x.id===id);if(!o)return;
+  const tms=isI?T.filter(x=>x.inst===id):[o],cs=idxCo().filter(c=>tms.some(x=>x.id===c.term)),inst=!isI&&I.find(x=>x.id===o.inst);
+  const V=(l,v)=>`<div class="s-val"><span class="l">${esc(l)}</span><span class="v" dir="auto">${esc(v)}</span></div>`;
+  Studio.sheet({title:isI?tr('إعدادات المؤسسة','Institution settings'):tr('إعدادات الفصل','Term settings'),
+    body:`<div class="s-sec">${V(tr('الاسم','Name'),o.name)}${isI?V(tr('الفصول','Terms'),tms.length):V(tr('المؤسسة','Institution'),inst?inst.name:tr('بلا مؤسسة','No institution'))}${V(tr('المساقات','Courses'),cs.length)}
+      <div class="s-hint">${esc(tr('تُعدَّل المؤسسات والفصول في Marks، وتصل إلى هنا تلقائيًا.','Institutions and terms are edited in Marks and arrive here by themselves.'))}</div></div>`})}
+/* the one «إضافة»: a new assignment, or more submissions for the open one */
+const addItems=()=>[{t:tr('تكليف','Assignment'),act:()=>{UI.addMode='new';$('#fIn').click()}}].concat(curB()?[{t:tr('تسليمات','Submissions'),act:()=>{UI.addMode='add';$('#fIn').click()}}]:[]);
+
+/* ---------- Navigator: courses (tree) → assignment → students ---------- */
 function stListHtml(L2){return L2.map(({s,r})=>{const g=gradeOf(s,r);return `<button class="s-li${s.id===S.cur&&S.view==='text'?' on':''}" data-stu="${s.id}"><i class="dot" style="background:${lvColor(r.level)}"></i><span class="l" dir="auto">${esc(s.name)}</span>${r.disc?`<i class="ds" title="${esc(t('fDisc'))}"></i>`:''}<span class="sc">${r.score??'—'}</span><span class="mk${g.zero?' z':g.m==null?' e':''}">${g.img?Studio.ic('image'):g.m==null?'—':fmt(g.m)}</span></button>`}).join('')||`<div class="s-hint" style="padding-inline:8px">${esc(tr('لا أحد في هذه القائمة','Nobody in this list'))}</div>`}
-const coRow=label=>`<button class="s-sel" id="coBtn"${S.batches.length?'':' disabled'}><span class="v" dir="auto">${esc(label)}</span>${Studio.ic('chevron-down')}</button>`;
-function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?keep.scrollTop:0,focusQ=document.activeElement&&document.activeElement.id==='q';
-  if(!S.batches.length){nb.innerHTML=SEC(tr('المساق','Course'),INF(tr('المساقات والتكليفات تظهر هنا بعد الاستيراد: زر «استيراد» في البطاقة الكبيرة.','Courses and assignments appear here after an import: the «Import» button in the big card.')),coRow(tr('لا مساقات بعد','No courses yet')));Studio.icons(nb);Studio.apply(nb);return}
-  const co=coOf(B0),p=prog(),mk=B0&&B0.mk?`${B0.mk.cname||''} · ${B0.mk.colname||''}`:'',sent=B0&&B0.mkSent?new Date(B0.mkSent.at):null;
-  let h=SEC(tr('المساق','Course'),'',coRow(co||t('noCourse')));
-  /* one row per level: [assignment ▾] [+ = import]; its settings and export in the section title */
+function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?keep.scrollTop:0,focusQ=document.activeElement&&document.activeElement.id==='q',nodes=treeNodes();
+  let h=SEC(tr('المساقات','Courses'),'<button class="s-btn" id="bAdd"></button>',nodes.length?'<div id="coTree"></div>':`<div class="s-hint">${esc(tr('المساقات تظهر هنا من Marks، أو بعد أول استيراد بزر «إضافة».','Courses come here from Marks, or after the first import with «Add».'))}</div>`,'n-co');
+  if(!B0){if(UI.co)h+=SEC(tr('التكليف','Assignment'),'',`<div class="s-hint">${esc(tr('لا تكليفات في هذا المساق بعد. أضفها بزر «إضافة».','No assignments in this course yet. Add them with «Add».'))}</div>`,'n-asg');
+    finishNav(nb,h,nodes);return}
+  const p=prog(),mk=B0.mk?`${B0.mk.cname||''} · ${B0.mk.colname||''}`:'',sent=B0.mkSent?new Date(B0.mkSent.at):null;
+  /* one row per level: [assignment ▾]; its settings and export in the section title */
   h+=SEC(tr('التكليف','Assignment'),B('sliders-horizontal','asgSet','asgSet')+B('upload','export','export'),
-    `<div class="prow"><button class="s-sel" id="asgBtn"><span class="v" dir="auto">${esc(B0?B0.name:'')}</span><span class="s-hint" style="margin:0">${p.done}/${p.all}</span>${Studio.ic('chevron-down')}</button></div>
+    `<div class="prow"><button class="s-sel" id="asgBtn"><span class="v" dir="auto">${esc(B0.name)}</span><span class="s-hint" style="margin:0">${p.done}/${p.all}</span>${Studio.ic('chevron-down')}</button></div>
      <div class="prog"><i style="width:${p.pc}%"></i></div>
      <div class="s-list"><button class="s-li${S.view==='sim'||S.view==='pair'?' on':''}" data-act="simView"><span class="l">${esc(tr('التشابه بين الطلاب','Similarity between students'))}</span><span class="n">${SIM.pairs.length}</span></button></div>
-     <div class="mkrow"><span class="s-hint">${esc(mk?'Marks: '+mk:tr('غير مرتبط بعمود في Marks','Not linked to a Marks column'))}${sent?esc(tr(' · أُرسل ',' · sent ')+sent.toLocaleDateString('en-GB')+(B0.mkSent.n?` (${B0.mkSent.n})`:'')):''}${B0&&B0.mkPend?esc(tr(' · بانتظار الإنترنت',' · waiting to go online')):''}</span>${B('send','toMarks','marks','',' id="bMarks"')}</div>`,'n-asg');
+     <div class="mkrow"><span class="s-hint">${esc(mk?'Marks: '+mk:tr('غير مرتبط بعمود في Marks','Not linked to a Marks column'))}${sent?esc(tr(' · أُرسل ',' · sent ')+sent.toLocaleDateString('en-GB')+(B0.mkSent.n?` (${B0.mkSent.n})`:'')):''}${B0.mkPend?esc(tr(' · بانتظار الإنترنت',' · waiting to go online')):''}</span>${B('send','toMarks','marks','',' id="bMarks"')}</div>`,'n-asg');
   const{L2,cnt}=rows();
   h+=SEC(tr('الطلاب','Students')+' · '+(L2.length!==S.subs.length?L2.length+'/':'')+S.subs.length,B('arrow-down-wide-narrow','sortBy','sort')+B('filter','filterBy','filter',UI.filter!=='all'?'on':''),
     `<label class="s-field"><span class="k">${Studio.ic('search')}</span><input type="search" id="q" value="${esc(UI.q||'')}" placeholder="${esc(t('search'))}" autocomplete="off" enterkeyhint="search"></label>
      ${UI.filter!=='all'?`<div class="fl"><button data-filter="all"${T(tr('إلغاء التصفية','Clear the filter'),'')}>${esc(fName(UI.filter))}<i>${cnt[UI.filter]??''}</i> ✕</button></div>`:''}
      <div class="s-list stl" id="stl">${stListHtml(L2)}</div>`,'n-st');
-  nb.innerHTML=h;Studio.icons(nb);Studio.apply(nb);updMarksBtn();
+  finishNav(nb,h,nodes);updMarksBtn();
   const st=$('.stl',nb);if(st){st.scrollTop=sy;const on=$('.s-li.on',st);if(on&&!keep)on.scrollIntoView({block:'nearest'})}
   if(focusQ){const q=$('#q');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}}
-function pickCourse(btn){const cs=[...new Set(S.batches.map(coOf))];Studio.select(btn,cs.map(c=>({v:c,t:c||t('noCourse')})),coOf(curB()),v=>{const b=S.batches.find(x=>coOf(x)===v);if(b)openBatch(b.id)})}
-function pickAsg(btn){const co=coOf(curB());Studio.select(btn,S.batches.filter(b=>coOf(b)===co).map(b=>({v:b.id,t:b.name+' · '+t('students')(b.subs.length)})),S.b,v=>openBatch(v))}
+function finishNav(nb,h,nodes){nb.innerHTML=h;const tr0=$('#coTree',nb);
+  if(tr0)Studio.tree(tr0,nodes,{key:'check-co',sel:UI.co,onPick:nd=>pickCo(nd.id),onSet:showGroup});
+  Studio.addMenu($('#bAdd',nb),addItems);Studio.icons(nb);Studio.apply(nb)}
+function pickAsg(btn){Studio.select(btn,bOfCo(coOf(curB())).map(b=>({v:b.id,t:b.name+' · '+t('students')(b.subs.length)})),S.b,v=>openBatch(v))}
 function openBatch(id){if(id===S.b)return;S.b=id;S.cur=null;S.pair=null;if(S.view==='pair')S.view='sim';UI.filter='all';UI.q='';runAll();save();renderAll()}
 function pickSort(btn){Studio.pop(btn,Object.keys(S_SORT).map(k=>({t:tr(...S_SORT[k])+(UI.sort===k?(UI.dir<0?'  ↓':'  ↑'):''),on:UI.sort===k,act:()=>{if(UI.sort===k)UI.dir=-UI.dir;else{UI.sort=k;UI.dir=k==='name'?1:-1}uiSave();renderNav()}})))}
 function pickFilter(btn){const{cnt}=rows(),ks=['all','high','rev','low','none','disc','-','todo','done','img'];
@@ -66,7 +111,7 @@ function pickFilter(btn){const{cnt}=rows(),ks=['all','high','rev','low','none','
 /* ---------- Properties ---------- */
 const lvChip=r=>`<span class="chip lv-${r.level}">${esc(t('lv')[r.level])}</span>`;
 function renderPanel(){const p=$('#panel'),B0=curB(),s=curSt(),sp=S.pair!=null&&SIM.pairs[S.pair];let h='';
-  if(!B0)h+=SEC(tr('لا تكليف','No assignment'),INF(tr('استورد ملف ZIP من المودل أو ملفات منفردة بزر «استيراد» أعلى البطاقة، أو جرّب العيّنة من القائمة ≡.','Import a Moodle ZIP or single files with «Import» at the top of this card, or try the sample from the menu ≡.')),'');
+  if(!B0)h+=SEC(tr('لا تكليف','No assignment'),INF(tr('استورد ملف ZIP من المودل أو ملفات منفردة بزر «إضافة» في لوحة التنقل، أو جرّب العيّنة من القائمة ≡.','Import a Moodle ZIP or single files with «Add» in the Navigator, or try the sample from the menu ≡.')),'');
   else if((S.view==='sim'||S.view==='pair')&&sp)h+=pairPanel(sp);
   else if(S.view==='text'&&s)h+=stuPanel(s,res(s.id));
   else h+=asgPanel(B0);
@@ -126,7 +171,9 @@ function pairHtml(){const p=SIM.pairs[S.pair];if(!p){S.view='sim';return simHtml
 
 /* ---------- toolbar, info, everything ---------- */
 function updInfo(){const L2=[];if(S.subs.length){const z=S.subs.filter(s=>s.g&&s.g.zero).length,p=prog();L2.push(t('students')(S.subs.length));if(z)L2.push(tr(z+' صفرًا',z+' zeros').replace(/^1 صفرًا/,'صفر واحد'));L2.push(tr(`بقرار ${p.done}/${p.all}`,`decided ${p.done}/${p.all}`));L2.push(SET.keep?t('saved'):t('notSaved'))}Studio.info(L2.length?[L2.join(' · ')]:[])}
-function renderAll(){hideTip();const b=$('#bub');if(b)b.remove();if(!curB()&&S.batches[0]){S.b=S.batches[0].id;runAll()}
+function renderAll(){hideTip();const b=$('#bub');if(b)b.remove();
+  if(!curB()){const L=UI.co?bOfCo(UI.co):S.batches,nb=L[L.length-1]||(!UI.co&&S.batches[0]);if(nb){S.b=nb.id;runAll()}}
+  {const cb=curB();if(cb){UI.co=coKey(cb);(UI.lastB||(UI.lastB={}))[UI.co]=cb.id;uiSave()}}
   if(!curB()){S.view='text';S.cur=null}
   if(S.view==='text'&&!curSt()&&S.subs.length){const{L2}=rows();if(L2[0])S.cur=L2[0].s.id}
   renderNav();renderPanel();renderWork();updInfo()}
@@ -186,7 +233,7 @@ function sendMarks(){const B0=curB();if(!B0){toast(tr('اختر تكليفًا �
 function openAsg(){const b=curB();if(!b)return;const G=gcfg(b),F=gF(G),qv=qVals(G),lp=lenP(G),QL=t('QL');
   const fr=(lab,inp)=>`<label class="frow"><span>${esc(lab)}</span>${inp}</label>`,ni=(id,v,ex)=>`<input type="number" step="0.5" min="0" ${id.startsWith('data')?id:`id="${id}"`} value="${v}"${ex||''}>`;
   const m=modal(`<div class="mh"><h2>${esc(t('gSet'))}</h2><button class="ib" id="gX"${T(t('saveClose'),'')}>${ic('close')}</button></div>
-   <div class="g2">${fr(t('course'),`<input type="text" id="sCo" value="${esc(b.course||'')}">`)}${fr(t('asg'),`<input type="text" id="sNm" value="${esc(b.name)}" dir="auto">`)}</div>
+   <div class="g2">${fr(t('course'),`<button class="s-sel" id="sCo" data-v="${esc(coKey(b))}"><span class="v" dir="auto">${esc(coLabel(coKey(b)))}</span>${Studio.ic('chevron-down')}</button>`)}${fr(t('asg'),`<input type="text" id="sNm" value="${esc(b.name)}" dir="auto">`)}</div>
    <h3>${esc(tr('التصحيح','Marking'))}</h3>
    <div class="g2">${fr(t('gFull'),`<input type="number" id="gFull" min="1" step="0.5" value="${F}">`)}<span></span></div>
    <div class="fld"><span class="lab">${esc(t('gQ'))}</span><div class="g2">${QL.map((n,i)=>fr(n,ni(`data-qv="${i}"`,qv[i]))).join('')}</div></div>
@@ -197,7 +244,8 @@ function openAsg(){const b=curB();if(!b)return;const G=gcfg(b),F=gF(G),qv=qVals(
    <div class="row"><span class="sp"></span><button class="btn danger" id="sDelB">${ic('trash')}${esc(t('delB'))}</button></div>`);
   m.dataset.keep='1';
   const tog=(c,w)=>{$('#'+c,m).addEventListener('change',e=>{$('#'+w,m).hidden=!e.target.checked;if(e.target.checked){const i=$('#'+w+' input',m);if(i)i.focus()}})};tog('cMin','wMin');tog('cMax','wMax');
-  const commit=()=>{b.course=$('#sCo',m).value.trim();b.name=$('#sNm',m).value.trim()||b.name;
+  $('#sCo',m).addEventListener('click',e=>{const x=e.currentTarget;Studio.select(x,coList(),x.dataset.v,(v,it)=>{x.dataset.v=v;$('.v',x).textContent=it.t.split(' · ')[0]})});
+  const commit=()=>{const ck=$('#sCo',m).dataset.v;if(ck!==coKey(b))setCo(b,ck);b.name=$('#sNm',m).value.trim()||b.name;
     const f=pnum($('#gFull',m).value,10),oldF=gF(G);G.final=f>0?f:10;
     const qn=$$('[data-qv]',m).map(i=>pnum(i.value,NaN));if(qn.every(num)&&(qn.join()!==qv.join()||G.final!==oldF&&Array.isArray(G.qv)))G.qv=qn.map(v=>clamp(v,0,G.final));if(G.final!==oldF&&qn.join()===qv.join())delete G.qv;
     const ln=$$('[data-lp]',m).map(i=>pnum(i.value,NaN));if(ln.every(num)&&ln.join()!==lp.join())G.lenP=ln;
@@ -251,15 +299,14 @@ document.addEventListener('click',e=>{
   if(e.target.closest('.modal,.s-pop,.s-veil'))return;
   const inf=e.target.closest('[data-info]');if(inf){infoBub(inf);return}
   const gi=e.target.closest('[data-gi]');if(gi&&!gi.disabled){openImg(+gi.dataset.gi);return}
-  const el=e.target.closest('[data-act],[data-stu],[data-filter],[data-pair],[data-b],[data-q],#coBtn,#asgBtn');if(!el||el.disabled)return;const d=el.dataset;
-  if(el.id==='coBtn'){pickCourse(el);return}
+  const el=e.target.closest('[data-act],[data-stu],[data-filter],[data-pair],[data-b],[data-q],#asgBtn');if(!el||el.disabled)return;const d=el.dataset;
   if(el.id==='asgBtn'){pickAsg(el);return}
   if(d.b){openBatch(d.b);return}
   if(d.stu){openStudent(d.stu);return}
   if(d.q!=null){setQuick(+d.q);return}
   if(d.filter){UI.filter=d.filter;uiSave();renderNav();return}
   if(d.pair!=null){S.pair=+d.pair;S.view='pair';renderAll();const w=$('#wbody');if(w)w.scrollTop=0;return}
-  switch(d.act){case'import':UI.newCo=null;$('#fIn').click();break;case'sample':sample();break;case'menu':openMenu(el);break;
+  switch(d.act){case'import':UI.addMode='new';$('#fIn').click();break;case'sample':sample();break;case'menu':openMenu(el);break;
     case'export':openExport();break;case'asgSet':openAsg();break;case'marks':sendMarks();break;case'sort':pickSort(el);break;case'filter':pickFilter(el);break;
     case'legA':UI.showA=!UI.showA;uiSave();el.classList.toggle('off',!UI.showA);{const x=$('#txt');if(x)x.classList.toggle('hideA',!UI.showA)}break;
     case'legH':UI.showH=!UI.showH;uiSave();el.classList.toggle('off',!UI.showH);{const x=$('#txt');if(x)x.classList.toggle('hideH',!UI.showH)}break;
@@ -295,24 +342,25 @@ let started=false;
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
 })();
-(async()=>{db=await idbOpen();await load();if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
+(async()=>{db=await idbOpen();await load();loadIdx();addEventListener('online',loadIdx);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadIdx()});if(S.batches.length){if(!curB())S.b=S.batches[0].id;runAll()}S.view='text';started=true;
   if(/[?&]sample\b/.test(location.search)&&!S.batches.length)sample();else renderAll();setTimeout(retryPending,4000)})();
 
-/* ---------- import dialog (2.2.0): where the files go — course [▾][+], then a new assignment or an existing one ---------- */
-function askBatch(files){return new Promise(res=>{const g=guessName(files),cb=curB(),courses=[...new Set(S.batches.map(b=>b.course||''))];
-  let co=g.course&&courses.includes(g.course)?g.course:cb?(cb.course||''):(courses[0]||''),newCo=!courses.length||(g.course&&!courses.includes(g.course))?(g.course||''):null,mode='new',target=null;
+/* ---------- import dialog (2.3.0): where the files go — the course from the tree [▾][+ a course only Check knows], then a new assignment or an existing one ---------- */
+function askBatch(files){return new Promise(res=>{const g=guessName(files),cb=curB(),list=coList();
+  const gk=g.course&&(list.find(x=>{const c=x.v.startsWith('c:')&&idxCo().find(y=>'c:'+y.id===x.v);return c?nkey(c.code)===nkey(g.course)||nkey(c.name)===nkey(g.course):nkey(x.v.slice(2))===nkey(g.course)})||{}).v;
+  const more=UI.addMode==='add'&&cb;UI.addMode=null;   /* «إضافة › تسليمات»: into the open assignment */
+  let co=more?coKey(cb):gk||UI.co||(cb?coKey(cb):list[0]&&list[0].v)||'',newCo=!more&&(!list.length||(g.course&&!gk))?(g.course||''):null,mode=more?'add':'new',target=more?cb.id:null;
   const m=modal(`<div class="mh"><h2>${esc(t('dest'))}</h2><button class="ib" id="aX"${T(t('cancel'),'')}>${ic('close')}</button></div>
    <div class="fld"><span class="lab">${esc(t('course'))}</span><div class="prow" id="coRowI"></div></div>
    <div class="fld"><span class="lab">${esc(t('asg'))}</span><div class="seg" style="align-self:flex-start"><button id="mNew" class="on">${esc(t('newAsg'))}</button><button id="mAdd">${esc(t('addTo'))}</button></div><div id="asgI"></div></div>
    <div class="row"><span class="sp"></span><button class="btn dark" id="aOk">${esc(t('cont'))}</button></div>`);
   m.dataset.keep='1';
-  const asgOf=c=>S.batches.filter(b=>(b.course||'')===c);
   const draw=()=>{const isNew=newCo!=null;
-    $('#coRowI',m).innerHTML=isNew?`<input type="text" id="aCo" value="${esc(newCo)}" placeholder="EARC2214" style="flex:1">${courses.length?`<button class="ib" id="coBack"${T(tr('اختيار مساق موجود','Choose an existing course'),'')}>${ic('close')}</button>`:''}`
-      :`<button class="s-sel" id="coSel"><span class="v" dir="auto">${esc(co||t('noCourse'))}</span>${Studio.ic('chevron-down')}</button><button class="s-btn" id="coNew" data-tip="${esc(tr('مساق جديد','New course'))}|">${Studio.ic('plus')}</button>`;
-    const list=isNew?[]:asgOf(co);if(!list.length&&mode==='add')mode='new';
-    $('#mAdd',m).disabled=!list.length;$('#mNew',m).classList.toggle('on',mode==='new');$('#mAdd',m).classList.toggle('on',mode==='add');
-    if(mode==='add'){if(!target||!list.find(b=>b.id===target))target=(cb&&list.find(b=>b.id===cb.id)?cb.id:list[0].id);const tb=list.find(b=>b.id===target);
+    $('#coRowI',m).innerHTML=isNew?`<input type="text" id="aCo" value="${esc(newCo)}" placeholder="EARC2214" style="flex:1">${list.length?`<button class="ib" id="coBack"${T(tr('اختيار مساق موجود','Choose an existing course'),'')}>${ic('close')}</button>`:''}`
+      :`<button class="s-sel" id="coSel"><span class="v" dir="auto">${esc(coLabel(co))}</span>${Studio.ic('chevron-down')}</button><button class="s-btn" id="coNew" data-tip="${esc(tr('مساق جديد','New course'))}|">${Studio.ic('plus')}</button>`;
+    const L=isNew?[]:bOfCo(co);if(!L.length&&mode==='add')mode='new';
+    $('#mAdd',m).disabled=!L.length;$('#mNew',m).classList.toggle('on',mode==='new');$('#mAdd',m).classList.toggle('on',mode==='add');
+    if(mode==='add'){if(!target||!L.find(b=>b.id===target))target=(cb&&L.find(b=>b.id===cb.id)?cb.id:L[L.length-1].id);const tb=L.find(b=>b.id===target);
       $('#asgI',m).innerHTML=`<button class="s-sel" id="asgSel" style="width:100%"><span class="v" dir="auto">${esc(tb.name)}</span>${Studio.ic('chevron-down')}</button>`}
     else $('#asgI',m).innerHTML=`<input type="text" id="aNm" value="${esc(($('#aNm',m)||{}).value??g.name)}" placeholder="${esc(t('asgPh'))}" dir="auto" style="width:100%">`};
   draw();
@@ -320,9 +368,10 @@ function askBatch(files){return new Promise(res=>{const g=guessName(files),cb=cu
     if(b.id==='aX'){m.remove();res(null);return}
     if(b.id==='coNew'){newCo='';mode='new';draw();setTimeout(()=>{const i=$('#aCo',m);if(i)i.focus()},30);return}
     if(b.id==='coBack'){newCo=null;draw();return}
-    if(b.id==='coSel'){Studio.select(b,courses.map(c=>({v:c,t:c||t('noCourse')})),co,v=>{co=v;target=null;draw()});return}
-    if(b.id==='asgSel'){Studio.select(b,asgOf(co).map(x=>({v:x.id,t:x.name+' · '+t('students')(x.subs.length)})),target,v=>{target=v;draw()});return}
+    if(b.id==='coSel'){Studio.select(b,list,co,v=>{co=v;target=null;draw()});return}
+    if(b.id==='asgSel'){Studio.select(b,bOfCo(co).map(x=>({v:x.id,t:x.name+' · '+t('students')(x.subs.length)})),target,v=>{target=v;draw()});return}
     if(b.id==='mNew'||b.id==='mAdd'){mode=b.id==='mNew'?'new':'add';draw();return}
-    if(b.id==='aOk'){const course=newCo!=null?(($('#aCo',m)||{}).value||'').trim():co;if(newCo!=null&&!course){toast(tr('اكتب اسم المساق','Type the course name'));return}
-      if(mode==='add'){if(target!==S.b){S.b=target;S.cur=null;runAll()}m.remove();res({mode:'add',course,name:''});return}
-      const name=(($('#aNm',m)||{}).value||'').trim()||t('asg')+' '+(S.batches.length+1);m.remove();res({mode:'new',course,name})}})})}
+    if(b.id==='aOk'){const key=newCo!=null?'x:'+(($('#aCo',m)||{}).value||'').trim():co;if(newCo!=null&&key==='x:'){toast(tr('اكتب اسم المساق','Type the course name'));return}
+      const o={};setCo(o,key);
+      if(mode==='add'){if(target!==S.b){S.b=target;S.cur=null;runAll()}m.remove();res({mode:'add',course:o.course,cid:o.cid,name:''});return}
+      const name=(($('#aNm',m)||{}).value||'').trim()||t('asg')+' '+(S.batches.length+1);m.remove();res({mode:'new',course:o.course,cid:o.cid,name})}})})}

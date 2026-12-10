@@ -18,7 +18,7 @@
 </head>
 <body>
 <div class="s-app" id="app">
-  <!-- Navigator (start side, full height): course → assignment → students -->
+  <!-- Navigator (start side, full height): institution › term › course (tree), assignment, students -->
   <div class="s-float s-ts">
     <div class="s-card" id="cNav" data-fold="portrait">
       <div class="s-top"><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button><span class="s-title">Check</span><button class="s-btn" data-s="collapse" data-ic="chevron-up" data-tk="collapse"></button></div>
@@ -30,8 +30,6 @@
   <div class="s-stage" id="stage">
     <div class="s-wcard" id="wcard">
       <div class="s-top"><span class="s-title" id="wTitle"></span><span class="sp"></span>
-        <button class="s-btn w" id="bImp" data-act="import" data-tk="import"><span data-t="importW"></span></button>
-        <span class="s-vsep"></span>
         <button class="s-btn" data-act="prevSt" data-ic="arrow-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="arrow-down" data-tk="nextSt"></button><button class="s-btn" data-s="hideui"></button></div>
       <div class="wmain"><div class="s-wbody" id="wbody"></div><aside class="pcol" id="pcol"><div id="panel" class="cbody"></div></aside></div>
     </div>
