@@ -982,7 +982,7 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],form
 'use strict';
 /* Check 2 — on Studio Core. The engine (analysis, readers) is unchanged from 1.2.5; the interface follows the Studio layout:
    Navigator (institution › term › course tree → assignment → students), workspace card (text / similarity), Properties (student, pair, assignment), Toolbar. */
-const APP_VER='2.6.0';
+const APP_VER='2.7.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1566,8 +1566,8 @@ function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),i
     /* 2.5.0 (user 2026-12-10): course › assignment. A course row chooses the course, its chevron folds its assignments; an assignment row opens it.
      Sections are not a place: an assignment belongs to its course, and to a section only through its students (secAuto) */
   const asg=b=>{const p=progOf(b);return{id:'b:'+b.id,t:b.name,ic:'clipboard-check',n:(b.sec?b.sec+' · ':'')+(p.all?p.done+'/'+p.all:'')}};
-  /* every course is a drop target (kids, even empty; pick = its row still chooses it); only assignments move (noSet on the rest) */
-  const withAsg=(key,t)=>({id:key,t,ic:'file',pick:true,noSet:true,kids:bOfCo(key).map(asg)});
+  /* every course is a drop target (kids, even empty; pick = its row still chooses it); only assignments move. Courses and assignments have a press-and-hold menu; institution and term rows do not (noSet) */
+  const withAsg=(key,t)=>({id:key,t,ic:'file',pick:true,kids:bOfCo(key).map(asg)});
   const co=c=>withAsg('c:'+c.id,coName(c));
   const term=tm=>({id:'t:'+tm.id,t:tm.name,noSet:true,kids:C.filter(c=>c.term===tm.id).map(co)});
   const out=I.map(i=>({id:'i:'+i.id,t:i.name,logo:i.logo,noSet:true,kids:T.filter(x=>x.inst===i.id).map(term)}));
@@ -1611,6 +1611,25 @@ function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?
 function secSeg(b){const L=b&&!b.sec?secsIn(b):[];if(L.length<2){UI.sec=null;return''}if(UI.sec&&!L.includes(UI.sec))UI.sec=null;
   return `<div class="s-seg" id="secSeg">${[''].concat(L).map(x=>`<button data-v="${esc(x)}"${(UI.sec||'')===x?' class="on"':''}>${esc(x||tr('الكل','All'))}</button>`).join('')}</div>`}
 document.addEventListener('change',e=>{if(e.target.id==='secSeg'){UI.sec=(e.detail&&e.detail.value)||null;S.cur=null;renderAll()}});
+/* 2.7.0 (user 2026-12-10): a course's press-and-hold menu «الإعدادات · حذف» */
+function coSettings(key){const c=key.startsWith('c:')&&idxCo().find(x=>'c:'+x.id===key),L=bOfCo(key),T=IDX&&IDX.terms||[],tm=c&&T.find(x=>x.id===c.term);
+  const V=(l,v)=>`<div class="s-val"><span class="l">${esc(l)}</span><span class="v" dir="auto">${esc(v)}</span></div>`;
+  if(c){Studio.sheet({title:tr('إعدادات المساق','Course settings'),body:`<div class="s-sec">${V(tr('الاسم','Name'),coName(c))}${c.code?V(tr('الرمز','Code'),c.code):''}${V(tr('الفصل','Term'),tm?tm.name:tr('بلا فصل','No term'))}${(c.secs||[]).length?V(tr('الشعب','Sections'),c.secs.join(' · ')):''}${V(tr('التكليفات','Assignments'),L.length)}
+    <div class="s-hint">${esc(tr('اسم المساق وفصله وشعبه تُعدَّل في Marks.','The course name, term and sections are edited in Marks.'))}</div></div>`});return}
+  /* a course only Check knows: its name is the one setting */
+  Studio.sheet({title:tr('إعدادات المساق','Course settings'),body:`<div class="s-sec"><label class="s-field"><span class="k">${esc(tr('الاسم','Name'))}</span><input type="text" id="coNm" value="${esc(key.slice(2))}" dir="auto"></label>${V(tr('التكليفات','Assignments'),L.length)}</div>`,
+    foot:`<span class="sp"></span><button class="s-btn w f" id="coOk">${esc(tr('حفظ','Save'))}</button>`});
+  const ok=$('#coOk');if(ok)ok.onclick=()=>{const n=($('#coNm').value||'').trim();if(n&&n!==key.slice(2)){L.forEach(b=>setCo(b,'x:'+n));if(UI.co===key)UI.co='x:'+n;save()}Studio.closeSheet();renderAll()}}
+async function coDelete(key){const L=bOfCo(key),fromMarks=key.startsWith('c:');
+  const q=fromMarks?tr(`حذف تكليفات «${coLabel(key)}» من Check (${L.length})؟ المساق نفسه يبقى، لأنه من Marks.`,`Delete the assignments of «${coLabel(key)}» from Check (${L.length})? The course itself stays: it comes from Marks.`)
+    :tr(`حذف المساق «${coLabel(key)}» وتكليفاته (${L.length}) من Check؟`,`Delete the course «${coLabel(key)}» and its assignments (${L.length}) from Check?`);
+  if(fromMarks&&!L.length){toast(tr('لا تكليفات في هذا المساق. المساق نفسه يُحذف من Marks.','No assignments in this course. The course itself is deleted in Marks.'));return}
+  if(!await ask(q,[['y',tr('حذف','Delete'),'danger']]))return;
+  const ids=new Set(L.map(b=>b.id));S.batches=S.batches.filter(b=>!ids.has(b.id));if(ids.has(S.b)){S.b=null;S.cur=null}if(UI.co===key&&!fromMarks)UI.co=null;
+  save();if(!S.batches.length)await wipe();runAll();renderAll();toast(t('deleted'))}
+async function asgDelete(id){const b=S.batches.find(x=>x.id===id);if(!b)return;
+  if(!await ask(t('confirmDelB')+' «'+b.name+'»',[['y',tr('حذف','Delete'),'danger']]))return;
+  S.batches=S.batches.filter(x=>x.id!==id);if(S.b===id){S.b=null;S.cur=null}save();if(!S.batches.length)await wipe();runAll();renderAll();toast(t('deleted'))}
 function moveAsg(id,key){const b=S.batches.find(x=>x.id===id);if(!b||key===coKey(b))return;setCo(b,key);delete b.sec;delete b.secMan;   /* the section is found again in the new course */
   if(b.id===S.b){UI.co=key;UI.sec=null}save();renderAll();toast(tr('نُقل إلى ','Moved to ')+coLabel(key))}
 function finishNav(nb,h,nodes){nb.innerHTML=h;const tr0=$('#coTree',nb);
@@ -1620,7 +1639,7 @@ function finishNav(nb,h,nodes){nb.innerHTML=h;const tr0=$('#coTree',nb);
     /* 2.6.0 (user 2026-12-10): an assignment moves to another course by dragging it onto the course, or «نقل» in its press-and-hold menu */
     canDrop:(nd,t)=>nd.id.startsWith('b:')&&!!t&&/^[cx]:/.test(t.id)&&t.id!==coKey(S.batches.find(b=>'b:'+b.id===nd.id)),
     onMove:(nd,t)=>{if(t)moveAsg(nd.id.slice(2),t.id)},
-    menu:nd=>nd.id.startsWith('b:')?[{ic:'sliders-horizontal',t:tr('الإعدادات','Settings'),act:()=>{const id=nd.id.slice(2);if(id!==S.b)openBatch(id);openAsg()}},{ic:'move',t:tr('نقل','Move'),act:()=>{const b=S.batches.find(x=>x.id===nd.id.slice(2)),r=$(`[data-tid="${nd.id}"]`,tr0);if(b)Studio.select(r,coList().filter(x=>x.v!==coKey(b)),'',v=>moveAsg(b.id,v))}}]:[]});
+    menu:nd=>/^[cx]:/.test(nd.id)?[{ic:'sliders-horizontal',t:tr('الإعدادات','Settings'),act:()=>coSettings(nd.id)},'-',{ic:'trash-2',t:tr('حذف','Delete'),bad:true,act:()=>coDelete(nd.id)}]:nd.id.startsWith('b:')?[{ic:'sliders-horizontal',t:tr('الإعدادات','Settings'),act:()=>{const id=nd.id.slice(2);if(id!==S.b)openBatch(id);openAsg()}},{ic:'move',t:tr('نقل','Move'),act:()=>{const b=S.batches.find(x=>x.id===nd.id.slice(2)),r=$(`[data-tid="${nd.id}"]`,tr0);if(b)Studio.select(r,coList().filter(x=>x.v!==coKey(b)),'',v=>moveAsg(b.id,v))}},'-',{ic:'trash-2',t:tr('حذف','Delete'),bad:true,act:()=>asgDelete(nd.id.slice(2))}]:[]});
   Studio.icons(nb);Studio.apply(nb)}
 function openBatch(id){if(id===S.b)return;S.b=id;UI.sec=null;S.cur=null;S.pair=null;if(S.view==='pair')S.view='sim';UI.filter='all';UI.q='';runAll();save();renderAll()}
 function pickSort(btn){Studio.pop(btn,Object.keys(S_SORT).map(k=>({t:tr(...S_SORT[k])+(UI.sort===k?(UI.dir<0?'  ↓':'  ↑'):''),on:UI.sort===k,act:()=>{if(UI.sort===k)UI.dir=-UI.dir;else{UI.sort=k;UI.dir=k==='name'?1:-1}uiSave();renderNav()}})))}
