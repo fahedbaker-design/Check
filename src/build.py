@@ -2,7 +2,7 @@
 """Assemble Check 2.x index.html: Studio Core shell + unchanged engine (1.2.5) + reused 1.2.5 app blocks + new interface."""
 import re, sys, pathlib
 H = pathlib.Path(__file__).parent
-CORE = '1.13.0'
+CORE = '1.14.0'
 old = (H / 'base-1.2.5.html').read_text()
 sc = re.findall(r'<script[^>]*>([\s\S]*?)</script>', old)
 eng, app = sc[0], sc[1]
@@ -33,6 +33,7 @@ IMP = cut('/* ---------- import', '/* ---------- rendering')
 IMP = rep(IMP, "if(o)o.files.push(...s.files);else S.subs.push(s)", "if(o){for(const f of s.files){const k=o.files.findIndex(x=>x.name===f.name);if(k>=0)o.files[k]=f;else o.files.push(f)}}else S.subs.push(s)")
 IMP = rep(IMP, "S.view='list';S.cur=null;render()", "S.view='text';S.cur=null;UI.newCo=null;render()")
 IMP = rep(IMP, "runAll();save();S.view='list';render()", "runAll();save();S.view='text';S.cur=null;render()")
+IMP = rep(IMP, "if(dest.mode==='new'){const b={id:bid(),course:dest.course,", "if(dest.mode==='new'){const b={id:bid(),course:dest.course,cid:dest.cid||'',")
 IMP = rep(IMP, "value=\"${esc(g.course||(cb&&cb.course)||'')}\"", "value=\"${esc(UI.newCo||g.course||(cb&&cb.course)||'')}\"")
 IMP = rep(IMP, "${cb?`<div class=\"seg\"", "${cb&&!UI.newCo?`<div class=\"seg\"")
 MK = cut('function marks(', 'function gradeCard')
