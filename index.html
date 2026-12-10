@@ -1568,7 +1568,7 @@ function setCo(b,key){const c=key.startsWith('c:')&&idxCo().find(x=>'c:'+x.id===
 function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),iid=new Set(I.map(x=>x.id)),tid=new Set(T.map(x=>x.id));
   const cn=k=>bOfCo(k).length||'';
   /* a course with sections: its row chooses it, its chevron folds them; a section filters the students (roster from Marks) */
-  const co=c=>{const sx=c.secs||[];return sx.length?{id:'c:'+c.id,t:coName(c),n:cn('c:'+c.id),pick:true,kids:sx.map(x=>({id:'s:'+c.id+':'+x,t:x}))}:{id:'c:'+c.id,t:coName(c),ic:'file',n:cn('c:'+c.id)}};
+  const co=c=>{const sx=(c.stu||[]).length?c.secs||[]:[];return sx.length?{id:'c:'+c.id,t:coName(c),n:cn('c:'+c.id),pick:true,kids:sx.map(x=>({id:'s:'+c.id+':'+x,t:x}))}:{id:'c:'+c.id,t:coName(c),ic:'file',n:cn('c:'+c.id)}};
   const term=tm=>({id:'t:'+tm.id,t:tm.name,kids:C.filter(c=>c.term===tm.id).map(co)});
   const out=I.map(i=>({id:'i:'+i.id,t:i.name,logo:i.logo,kids:T.filter(x=>x.inst===i.id).map(term)}));
   out.push(...T.filter(x=>!iid.has(x.inst)).map(term));   /* a term or a course in no institution stands at the top level */
