@@ -982,7 +982,7 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],form
 'use strict';
 /* Check 2 — on Studio Core. The engine (analysis, readers) is unchanged from 1.2.5; the interface follows the Studio layout:
    Navigator (institution › term › course tree → assignment → students), workspace card (text / similarity), Properties (student, pair, assignment), Toolbar. */
-const APP_VER='2.7.0';
+const APP_VER='2.7.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1544,8 +1544,9 @@ const curSt=()=>S.subs.find(x=>x.id===S.cur)||null;
    Marks owns the tree and publishes it in organize-inbox/marks-index.json; Check keeps a copy so it works offline.
    An assignment belongs to a Marks course by b.cid (or its Marks column link, or the same code / name); courses in no term (and terms in no institution) stand at the top level as pages. ---------- */
 const IDXK='check-marks-index';let IDX=null;try{IDX=JSON.parse(localStorage.getItem(IDXK)||'null')}catch(e){}
-async function loadIdx(){if(!navigator.onLine||!Studio.gh().token)return;try{const f=await Studio.ghFile(BUS_IDX);if(!f.text)return;const o=JSON.parse(f.text);
-  if(JSON.stringify(o)===JSON.stringify(IDX))return;IDX=o;try{localStorage.setItem(IDXK,f.text)}catch(e){}if(started)renderAll()}catch(e){}}
+let idxErr='';   /* why the tree from Marks could not be read (shown in the Navigator) */
+async function loadIdx(){if(!navigator.onLine||!Studio.gh().token)return;try{const f=await Studio.ghFile(BUS_IDX);idxErr='';if(!f.text)return;const o=JSON.parse(f.text);
+  if(JSON.stringify(o)===JSON.stringify(IDX))return;IDX=o;try{localStorage.setItem(IDXK,f.text)}catch(e){}if(started)renderAll()}catch(e){idxErr=String(e&&e.message||e);if(started)renderNav()}}
 const nkey=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,'');
 const idxCo=()=>IDX&&IDX.courses||[];
 const coName=c=>c.name||c.code||'';
@@ -1590,7 +1591,12 @@ const addItems=()=>[{t:tr('تكليف','Assignment'),act:()=>{UI.addMode='new';$
 function stListHtml(L2){return L2.map(({s,r})=>{const g=gradeOf(s,r);return `<button class="s-li${s.id===S.cur&&S.view==='text'?' on':''}" data-stu="${s.id}"><i class="dot" style="background:${lvColor(r.level)}"></i><span class="l" dir="auto">${esc(s.name)}</span>${r.disc?`<i class="ds" title="${esc(t('fDisc'))}"></i>`:''}<span class="sc">${r.score??'—'}</span><span class="mk${g.zero?' z':g.m==null?' e':''}">${g.img?Studio.ic('image'):g.m==null?'—':fmt(g.m)}</span></button>`}).join('')||`<div class="s-hint" style="padding-inline:8px">${esc(tr('لا أحد في هذه القائمة','Nobody in this list'))}</div>`}
 function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?keep.scrollTop:0,focusQ=document.activeElement&&document.activeElement.id==='q',nodes=treeNodes();
   /* the tree starts at the top of the card: no title row, no fold (Studio Core rule 9) */
-  let h=`<div class="s-sec" data-sec="n-co">${nodes.length?'<div id="coTree"></div>':`<div class="s-hint">${esc(tr('المساقات تظهر هنا من Marks، أو بعد أول استيراد بزر «إضافة».','Courses come here from Marks, or after the first import with «Add».'))}</div>`}</div>`;
+  /* 2.7.1: an app installed on the home screen keeps its own storage, so Check may lack the GitHub key that Grade has.
+     Without it the tree from Marks never arrives: ask for the key here, where the tree should be */
+  const noKey=!Studio.gh().token,bad=!noKey&&/401|403|404/.test(idxErr);
+  let h=noKey||bad?`<div class="s-sec"><div class="s-hint">${esc(noKey?tr('لتظهر المؤسسات والفصول والمساقات من Marks، الصق مفتاح GitHub (نفس مفتاح Grade وOrganize).','To show the institutions, terms and courses from Marks, paste the GitHub key (the same key as Grade and Organize).'):tr('مفتاح GitHub لا يعمل ('+idxErr+'). الصق مفتاحًا صالحًا.','The GitHub key does not work ('+idxErr+'). Paste a valid key.'))}</div>
+    <div class="prow"><label class="s-field" style="flex:1"><input type="text" id="ghTok" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label><button class="s-btn w f" id="ghOk">${esc(tr('ربط','Link'))}</button></div></div>`:'';
+  h+=`<div class="s-sec" data-sec="n-co">${nodes.length?'<div id="coTree"></div>':`<div class="s-hint">${esc(tr('المساقات تظهر هنا من Marks، أو بعد أول استيراد بزر «إضافة».','Courses come here from Marks, or after the first import with «Add».'))}</div>`}</div>`;
   if(!B0){if(UI.co)h+=SEC(tr('التكليف','Assignment'),'',`<div class="s-hint">${esc(tr('لا تكليفات في هذا المساق بعد. أضفها بزر «إضافة».','No assignments in this course yet. Add them with «Add».'))}</div>`,'n-asg');
     finishNav(nb,h,nodes);return}
   const p=prog(),mk=B0.mk?`${B0.mk.cname||''} · ${B0.mk.colname||''}`:'',sent=B0.mkSent?new Date(B0.mkSent.at):null;
@@ -1632,7 +1638,7 @@ async function asgDelete(id){const b=S.batches.find(x=>x.id===id);if(!b)return;
   S.batches=S.batches.filter(x=>x.id!==id);if(S.b===id){S.b=null;S.cur=null}save();if(!S.batches.length)await wipe();runAll();renderAll();toast(t('deleted'))}
 function moveAsg(id,key){const b=S.batches.find(x=>x.id===id);if(!b||key===coKey(b))return;setCo(b,key);delete b.sec;delete b.secMan;   /* the section is found again in the new course */
   if(b.id===S.b){UI.co=key;UI.sec=null}save();renderAll();toast(tr('نُقل إلى ','Moved to ')+coLabel(key))}
-function finishNav(nb,h,nodes){nb.innerHTML=h;const tr0=$('#coTree',nb);
+function finishNav(nb,h,nodes){nb.innerHTML=h;{const ok=$('#ghOk',nb);if(ok)ok.onclick=async()=>{const v=($('#ghTok',nb).value||'').trim();if(!v)return;Studio.setGh(v);idxErr='';ok.disabled=true;await loadIdx();renderNav();if(!idxErr)toast(tr('تم الربط','Linked'))}}const tr0=$('#coTree',nb);
   if(tr0)Studio.tree(tr0,nodes,{key:'check-co',sel:S.b&&curB()?'b:'+S.b:UI.co,onPick:nd=>{const id=nd.id;
     if(id.startsWith('b:')){UI.sec=null;uiSave();if(id.slice(2)===S.b)renderAll();else openBatch(id.slice(2));return}
     pickCo(id)},
