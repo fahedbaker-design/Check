@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Check</title>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.15.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.16.0">
 <style>
 /* Check 2 on Studio Core. Workspace: one full-width card (text / similarity) between the top band and the toolbar.
    Navigator (start): course → assignments → students. Properties (end): the open student, or the assignment summary. */
@@ -220,6 +220,7 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 .pcol *{min-width:0;overflow-wrap:anywhere}
 .pcol .rs li>span:last-child,.pcol .fil,.pcol .rd,.pcol .meta span{word-break:break-word}
 .s-wbody,.stl,#navPane,.pcol{overscroll-behavior:none}
+.s-vsep[hidden]{display:none}
 
 </style>
 </head>
@@ -229,7 +230,7 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
   <div class="s-stage" id="stage">
     <div class="s-wcard" id="wcard">
       <div class="s-top"><button class="s-btn" id="bNav" data-act="nav" data-tk="nav"></button><button class="s-name" id="cField" data-act="nav"><span class="l" id="cTitle" dir="auto"></span></button><span class="s-title" id="wTitle"></span><span class="sp"></span>
-        <button class="s-btn" data-act="prevSt" data-ic="arrow-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="arrow-down" data-tk="nextSt"></button><span class="s-vsep"></span><button class="s-btn" id="bAdd"></button><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button></div>
+        <button class="s-btn" data-act="prevSt" data-ic="arrow-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="arrow-down" data-tk="nextSt"></button><i class="s-vsep"></i><button class="s-btn" id="bAdd"></button><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button></div>
       <div class="wmain"><aside class="npane" id="navPane"><div id="navBody" class="cbody"></div></aside><div class="s-wbody" id="wbody"></div><aside class="pcol" id="pcol"><div id="panel" class="cbody"></div></aside></div>
     </div>
   </div>
@@ -240,8 +241,8 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
   <input type="file" id="fMoodle" accept=".csv,text/csv" hidden>
   <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pptx,.odp,.key,.pdf,.txt,.csv,.jpg,.jpeg,.png,.heic,.webp,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,text/html,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 </div>
-<script src="../Studio-core/1/icons.js?v=1.15.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.15.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.16.0"></script>
+<script src="../Studio-core/1/studio.js?v=1.16.0"></script>
 <script>
 /* ================= Check — analysis engine (pure; no DOM) =================
    Every score is an indicator that helps the teacher decide whom to review; never proof. */
@@ -1389,7 +1390,8 @@ function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
    <h3>${esc(t('setHz'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${Object.keys(HZ_PTS).map(k=>`<span>${esc(t('HZ')[k])}</span><input type="number" data-h="${k}" data-i="0" value="${SET.hz[k][0]}"><input type="number" data-h="${k}" data-i="1" value="${SET.hz[k][1]}">`).join('')}</div>
    <h3>${esc(t('setT'))}</h3><div class="wgrid" style="grid-template-columns:1fr 84px">${Object.keys(DEF_TECH).map(k=>`<span>${esc(TK[k]||k)}</span><input type="number" data-t="${k}" value="${SET.tech[k]}">`).join('')}</div>
    <div class="row"><button class="btn" id="sReset">${esc(t('reset'))}</button><span class="sp"></span><button class="btn danger" id="sWipe">${ic('trash')}${esc(t('clearData'))}</button></div>
-   <div class="small">${esc(t('ver'))} ${APP_VER}</div>`);
+   ${Studio.keyRow()}<div class="small">${esc(t('ver'))} ${APP_VER}</div>`);
+  Studio.apply(m);m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();Studio.ghKey({onSave:async()=>{idxErr='';const n=k.querySelector('.n');if(n)n.textContent=Studio.t(Studio.gh().token?'ghLinked':'ghNotLinked');await loadIdx();renderNav()}})},true);
   const commit=()=>{const n=(v,d)=>{v=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632));return isNaN(v)?d:v};
     SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.neg=$('#sNeg',m).value;SET.discT=$('#sDiscT',m).value;SET.discV=$('#sDiscV',m).value;SET.phrEn=$('#sPhrEn',m).value;SET.hum=$('#sHum',m).value;
     m.querySelectorAll('[data-w]').forEach(i=>{SET.w[i.dataset.w][+i.dataset.i]=n(i.value,DEF_W[i.dataset.w][+i.dataset.i])});m.querySelectorAll('[data-h]').forEach(i=>{SET.hz[i.dataset.h][+i.dataset.i]=n(i.value,HZ_PTS[i.dataset.h][+i.dataset.i])});m.querySelectorAll('[data-t]').forEach(i=>{SET.tech[i.dataset.t]=n(i.value,DEF_TECH[i.dataset.t])});
@@ -1592,10 +1594,9 @@ function stListHtml(L2){return L2.map(({s,r})=>{const g=gradeOf(s,r);return `<bu
 function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?keep.scrollTop:0,focusQ=document.activeElement&&document.activeElement.id==='q',nodes=treeNodes();
   /* the tree starts at the top of the card: no title row, no fold (Studio Core rule 9) */
   /* 2.7.1: an app installed on the home screen keeps its own storage, so Check may lack the GitHub key that Grade has.
-     Without it the tree from Marks never arrives: ask for the key here, where the tree should be */
+     Without it the tree from Marks never arrives: say where the key goes (≡ → الإعدادات, Studio Core rule 12) */
   const noKey=!Studio.gh().token,bad=!noKey&&/401|403|404/.test(idxErr);
-  let h=noKey||bad?`<div class="s-sec"><div class="s-hint">${esc(noKey?tr('لتظهر المؤسسات والفصول والمساقات من Marks، الصق مفتاح GitHub (نفس مفتاح Grade وOrganize).','To show the institutions, terms and courses from Marks, paste the GitHub key (the same key as Grade and Organize).'):tr('مفتاح GitHub لا يعمل ('+idxErr+'). الصق مفتاحًا صالحًا.','The GitHub key does not work ('+idxErr+'). Paste a valid key.'))}</div>
-    <div class="prow"><label class="s-field" style="flex:1"><input type="password" data-key id="ghTok" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label><button class="s-btn w f" id="ghOk">${esc(tr('ربط','Link'))}</button></div></div>`:'';
+  let h=noKey||bad?`<div class="s-sec"><div class="s-hint">${esc(noKey?tr('لتظهر المؤسسات والفصول والمساقات من Marks، أضف مفتاح GitHub من ≡ ← الإعدادات (نفس مفتاح Grade وOrganize).','To show the institutions, terms and courses from Marks, add the GitHub key in ≡ → Settings (the same key as Grade and Organize).'):tr('مفتاح GitHub لا يعمل ('+idxErr+'). غيّره من ≡ ← الإعدادات.','The GitHub key does not work ('+idxErr+'). Change it in ≡ → Settings.'))}</div></div>`:'';
   h+=`<div class="s-sec" data-sec="n-co">${nodes.length?'<div id="coTree"></div>':`<div class="s-hint">${esc(tr('المساقات تظهر هنا من Marks، أو بعد أول استيراد بزر «إضافة».','Courses come here from Marks, or after the first import with «Add».'))}</div>`}</div>`;
   if(!B0){if(UI.co)h+=SEC(tr('التكليف','Assignment'),'',`<div class="s-hint">${esc(tr('لا تكليفات في هذا المساق بعد. أضفها بزر «إضافة».','No assignments in this course yet. Add them with «Add».'))}</div>`,'n-asg');
     finishNav(nb,h,nodes);return}
@@ -1638,7 +1639,7 @@ async function asgDelete(id){const b=S.batches.find(x=>x.id===id);if(!b)return;
   S.batches=S.batches.filter(x=>x.id!==id);if(S.b===id){S.b=null;S.cur=null}save();if(!S.batches.length)await wipe();runAll();renderAll();toast(t('deleted'))}
 function moveAsg(id,key){const b=S.batches.find(x=>x.id===id);if(!b||key===coKey(b))return;setCo(b,key);delete b.sec;delete b.secMan;   /* the section is found again in the new course */
   if(b.id===S.b){UI.co=key;UI.sec=null}save();renderAll();toast(tr('نُقل إلى ','Moved to ')+coLabel(key))}
-function finishNav(nb,h,nodes){nb.innerHTML=h;{const ok=$('#ghOk',nb);if(ok)Studio.secret($('#ghTok',nb));if(ok)ok.onclick=async()=>{const v=($('#ghTok',nb).value||'').trim();if(!v)return;Studio.setGh(v);idxErr='';ok.disabled=true;await loadIdx();renderNav();if(!idxErr)toast(tr('تم الربط','Linked'))}}const tr0=$('#coTree',nb);
+function finishNav(nb,h,nodes){nb.innerHTML=h;const tr0=$('#coTree',nb);
   if(tr0)Studio.tree(tr0,nodes,{key:'check-co',sel:S.b&&curB()?'b:'+S.b:UI.co,onPick:nd=>{const id=nd.id;
     if(id.startsWith('b:')){UI.sec=null;uiSave();if(id.slice(2)===S.b)renderAll();else openBatch(id.slice(2));return}
     pickCo(id)},
@@ -1694,7 +1695,7 @@ function pairPanel(p){const nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
 
 /* ---------- workspace card: the student's text, or similarity ---------- */
 function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#cTitle').textContent=UI.co?coLabel(UI.co):'Check';$('#wTitle').innerHTML=!B0?'Check':S.view==='text'?(s0?`<span dir="auto">${esc(s0.name)}</span>`:esc(tr('النص','Text'))):esc(tr('التشابه بين الطلاب','Similarity between students'));$('#pcol').hidden=false;
-  const isText=S.view==='text';$$('#wcard [data-act=prevSt],#wcard [data-act=nextSt]').forEach(b=>{b.hidden=!isText||!B0});
+  const isText=S.view==='text';$$('#wcard [data-act=prevSt],#wcard [data-act=nextSt]').forEach(b=>{b.hidden=!isText||!B0});{const v=$('#wcard .s-top .s-vsep');if(v)v.hidden=!isText||!B0}
   if(!B0){w.innerHTML=emptyHtml();wireDrop();return}
   if(S.view==='sim'){w.innerHTML=`<div class="wpad"><div class="wcol">${simHtml()}</div></div>`;return}
   if(S.view==='pair'){w.innerHTML=`<div class="wpad"><div class="wcol">${pairHtml()}</div></div>`;return}
@@ -1754,22 +1755,19 @@ function sendMarks(){const B0=curB();if(!B0){toast(tr('اختر تكليفًا �
    <div dir="auto">${esc((B0.course?B0.course+' · ':'')+B0.name)}</div><div class="small">${esc(tr(`${rows2.length} من ${S.subs.length} طالبًا لهم قرار أو درجة؛ تُرسل درجاتهم فقط (الأصفار تُرسل 0)، من ${fmt(F)}.`,`${rows2.length} of ${S.subs.length} students have a decision or mark; only theirs are sent (zeros as 0), out of ${fmt(F)}.`))}${pr.img?esc(tr(` ${pr.img} تسليم مصوّر يُرسل من Grade.`,` ${pr.img} image-only submissions are sent from Grade.`)):''}</div>
    <div class="fld"><span class="lab">${esc(tr('العمود في Marks','Column in Marks'))} ${INF(tr('يُربط التكليف بعموده مرة واحدة. بلا ربط، يسألك Marks عن العمود عند الاستلام. تصل الدرجات إلى Marks عند فتحه، ولا يكتب فوق درجة أدخلتها بيدك دون أن يسألك.','The assignment is linked to its column once. Without a link, Marks asks for the column when it receives the marks. The marks arrive when you open Marks, and it never writes over a mark you typed without asking.'))}</span><div class="row"><button class="btn" id="kPick" style="flex:1;justify-content:flex-start">${esc(B0.mk?(B0.mk.cname+' · '+B0.mk.colname):tr('اختر المساق والعمود…','Choose the course and column…'))}</button>${B0.mk?`<button class="ib" id="kUnlink"${T(tr('إلغاء الربط','Unlink'),'')}>${ic('close')}</button>`:''}</div>
    <div class="small" id="kHint"></div></div>
-   ${Studio.gh().token?'':`<div class="fld"><span class="lab">${esc(tr('مفتاح GitHub (مرة واحدة، نفس مفتاح Organize)','GitHub key (once; the same key as Organize)'))}</span><label class="s-field"><input type="password" data-key id="kTok" autocomplete="off" spellcheck="false" placeholder="github_pat_…" style="direction:ltr"></label></div>`}
    <div class="row"><span class="sp"></span><button class="btn dark" id="kSend" ${rows2.length?'':'disabled'}>${Studio.ic('send')}${esc(tr('إرسال','Send'))}</button></div>`);
-  if($('#kTok',m))Studio.secret($('#kTok',m));
-  const saveTok=()=>{const x=$('#kTok',m);if(x&&x.value.trim())Studio.setGh(x.value.trim())};
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.id==='kX'){m.remove();return}
     if(b.id==='kUnlink'){delete B0.mk;save();m.remove();renderNav();sendMarks();return}
-    if(b.id==='kPick'){saveTok();if(!Studio.gh().token){toast(tr('الصق مفتاح GitHub أولًا','Paste the GitHub key first'));return}
+    if(b.id==='kPick'){if(!Studio.gh().token){toast(tr('أضف مفتاح GitHub من ≡ ← الإعدادات','Add the GitHub key in ≡ → Settings'));return}
       b.disabled=true;let idx=null;try{const f=await Studio.ghFile(BUS_IDX);idx=f.text?JSON.parse(f.text):null}catch(err){}b.disabled=false;
       const cols=[];(idx&&idx.courses||[]).forEach(c=>(c.cols||[]).forEach(col=>cols.push({v:c.id+'|'+col.id,t:(c.name||c.code||'')+' · '+(col.name||'')+(col.max?' ('+col.max+')':''),c,col})));
       if(!cols.length){$('#kHint',m).textContent=tr('لم تصل قائمة المساقات من Marks بعد. افتح Marks مرة بعد تحديثه لينشرها، أو أرسل بلا ربط.','The course list from Marks has not arrived yet. Open Marks once after its update so it publishes it, or send without a link.');return}
       Studio.select(b,cols,B0.mk?B0.mk.course+'|'+B0.mk.col:'',(v,it)=>{B0.mk={course:it.c.id,col:it.col.id,cname:it.c.name||it.c.code||'',colname:it.col.name||''};save();b.textContent=B0.mk.cname+' · '+B0.mk.colname;renderNav()});return}
-    if(b.id==='kSend'){saveTok();const r=mkRows();if(!r.length)return;
+    if(b.id==='kSend'){const r=mkRows();if(!r.length)return;
       const batch={id:bid()+bid(),from:'Check',ver:APP_VER,at:new Date().toISOString(),course:B0.course||'',ex:{name:B0.name,short:''},link:B0.mk?{course:B0.mk.course,col:B0.mk.col,cname:B0.mk.cname,colname:B0.mk.colname}:null,max:F,rows:r,done:null};
       batch.sig=mkSig(r);
-      if(!Studio.gh().token){toast(tr('الصق مفتاح GitHub أولًا','Paste the GitHub key first'));return}
+      if(!Studio.gh().token){toast(tr('أضف مفتاح GitHub من ≡ ← الإعدادات','Add the GitHub key in ≡ → Settings'));return}
       b.disabled=true;b.textContent=tr('جارٍ الإرسال…','Sending…');
       try{await pushBatch(batch);B0.mkSent={at:batch.at,sig:batch.sig,n:r.length};delete B0.mkPend;save();m.remove();renderNav();toast(tr(`أُرسلت درجات ${r.length} طالبًا إلى Marks`,`Sent ${r.length} marks to Marks`))}
       catch(err){B0.mkPend=batch;save();m.remove();renderNav();toast(tr('تعذّر الإرسال الآن؛ سيُعاد تلقائيًا عند توفر الإنترنت','Could not send now; it will retry when online'))}}})}

@@ -205,3 +205,4 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 .pcol *{min-width:0;overflow-wrap:anywhere}
 .pcol .rs li>span:last-child,.pcol .fil,.pcol .rd,.pcol .meta span{word-break:break-word}
 .s-wbody,.stl,#navPane,.pcol{overscroll-behavior:none}
+.s-vsep[hidden]{display:none}
