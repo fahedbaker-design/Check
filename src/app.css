@@ -212,3 +212,11 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 .pcol>.ppane{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}.pcol>.ppane::-webkit-scrollbar{display:none}
 .pcol>.ppane[hidden]{display:none}
 .pcol>.s-top>#pTabs{flex:1}.pcol>.s-top>#pTabs>button{flex:1}
+/* Settings › القواعد (2.11.0, option C): cards in two columns; items as small chips; weights as small tables */
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.rgrid{grid-template-columns:1fr}}
+.rcard{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.rcard .rh{display:flex;align-items:center;gap:6px;margin-bottom:8px}.rcard .rh .n{font-weight:600}.rcard .rh .c{color:var(--ink3);font-size:var(--fs,13px)}
+.rchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.rchips span{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rchips .m{color:var(--ink3);border-style:dashed}
+.rw{display:grid;grid-template-columns:1fr 40px 40px;gap:3px 8px;font-size:12.5px;max-height:220px;overflow:auto;scrollbar-width:none}.rw.one{grid-template-columns:1fr 40px}.rw i{font-style:normal;text-align:center;border:1px solid var(--line);border-radius:6px;font-variant-numeric:tabular-nums}
+.redw{display:grid;grid-template-columns:1fr 64px 64px;gap:6px 8px;align-items:center}.redw.one{grid-template-columns:1fr 64px}.redw input{height:32px;border:0;border-radius:8px;background:var(--fill,#f3f3f1);text-align:center;font:inherit;color:inherit;width:100%}

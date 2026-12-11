@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Check</title>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.18.1">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.19.2">
 <style>
 /* Check 2 on Studio Core. Workspace: one full-width card (text / similarity) between the top band and the toolbar.
    Navigator (start): course → assignments → students. Properties (end): the open student, or the assignment summary. */
@@ -227,6 +227,14 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 .pcol>.ppane{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}.pcol>.ppane::-webkit-scrollbar{display:none}
 .pcol>.ppane[hidden]{display:none}
 .pcol>.s-top>#pTabs{flex:1}.pcol>.s-top>#pTabs>button{flex:1}
+/* Settings › القواعد (2.11.0, option C): cards in two columns; items as small chips; weights as small tables */
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.rgrid{grid-template-columns:1fr}}
+.rcard{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.rcard .rh{display:flex;align-items:center;gap:6px;margin-bottom:8px}.rcard .rh .n{font-weight:600}.rcard .rh .c{color:var(--ink3);font-size:var(--fs,13px)}
+.rchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.rchips span{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rchips .m{color:var(--ink3);border-style:dashed}
+.rw{display:grid;grid-template-columns:1fr 40px 40px;gap:3px 8px;font-size:12.5px;max-height:220px;overflow:auto;scrollbar-width:none}.rw.one{grid-template-columns:1fr 40px}.rw i{font-style:normal;text-align:center;border:1px solid var(--line);border-radius:6px;font-variant-numeric:tabular-nums}
+.redw{display:grid;grid-template-columns:1fr 64px 64px;gap:6px 8px;align-items:center}.redw.one{grid-template-columns:1fr 64px}.redw input{height:32px;border:0;border-radius:8px;background:var(--fill,#f3f3f1);text-align:center;font:inherit;color:inherit;width:100%}
 
 </style>
 </head>
@@ -237,7 +245,7 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
     <div class="s-wcard" id="wcard">
       <div class="s-top"><button class="s-btn" id="bNav" data-act="nav" data-tk="nav"></button><button class="s-name" id="cField" data-act="nav"><span class="l" id="cTitle" dir="auto"></span></button><button class="s-btn" id="bAdd"></button><span class="s-title" id="wTitle"></span><span class="sp"></span>
         <button class="s-btn" data-act="prevSt" data-ic="arrow-up" data-tk="prevSt"></button><button class="s-btn" data-act="nextSt" data-ic="arrow-down" data-tk="nextSt"></button></div>
-      <div class="wmain"><aside class="npane" id="navPane"><div id="navBody" class="cbody"></div></aside><div class="s-wbody" id="wbody"></div><aside class="pcol" id="pcol"><div class="s-top"><div class="s-seg s-tabs" id="pTabs"><button data-v="props" class="on"></button><button data-v="stu"></button></div><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button></div><div data-pane="props" class="ppane"><div id="panel" class="cbody"></div></div><div data-pane="stu" class="ppane" hidden><div id="stuBody" class="cbody"></div></div></aside></div>
+      <div class="wmain"><aside class="npane" id="navPane"><div id="navBody" class="cbody"></div></aside><div class="s-wbody" id="wbody"></div><aside class="pcol" id="pcol"><div class="s-top"><div class="s-tabs" id="pTabs"><button data-v="props" class="on"></button><button data-v="stu"></button></div><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button></div><div data-pane="props" class="ppane"><div id="panel" class="cbody"></div></div><div data-pane="stu" class="ppane" hidden><div id="stuBody" class="cbody"></div></div></aside></div>
     </div>
   </div>
 
@@ -247,8 +255,8 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
   <input type="file" id="fMoodle" accept=".csv,text/csv" hidden>
   <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pptx,.odp,.key,.pdf,.txt,.csv,.jpg,.jpeg,.png,.heic,.webp,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,text/html,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 </div>
-<script src="../Studio-core/1/icons.js?v=1.18.1"></script>
-<script src="../Studio-core/1/studio.js?v=1.18.1"></script>
+<script src="../Studio-core/1/icons.js?v=1.19.2"></script>
+<script src="../Studio-core/1/studio.js?v=1.19.2"></script>
 <script>
 /* ================= Check — analysis engine (pure; no DOM) =================
    Every score is an indicator that helps the teacher decide whom to review; never proof. */
@@ -989,7 +997,7 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],form
 'use strict';
 /* Check 2 — on Studio Core. The engine (analysis, readers) is unchanged from 1.2.5; the interface follows the Studio layout:
    Navigator (institution › term › course tree → assignment → students), workspace card (text / similarity), Properties (student, pair, assignment), Toolbar. */
-const APP_VER='2.10.0';
+const APP_VER='2.11.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1379,38 +1387,68 @@ function techRows(f){const x=f.tech||{},M=t('M'),R2=[];const add=(k,v)=>{if(v!=n
   return R2.length?`<div class="meta">${R2.join('')}</div>`:''}
 function fileProblem(f){if(f.err)return f.err;if(f.kind==='quiz'&&(!f.paras||!f.paras.length))return t('noAns');if(f.kind==='key')return t('keyNote');if(f.tech&&f.tech.broken)return t('brokenF');if(f.kind==='img')return t('img');if(f.kind==='imgin')return t('imgin');if(f.kind==='doc')return t('doc');if(f.kind==='other')return t('other');if(f.kind==='pdf'&&f.tech&&f.tech.noText)return t('scanned');if(!f.paras||!f.paras.length)return t('noText');return''}
 
-/* ---------- settings ---------- */
-function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
-  const cb=null;
-  const body=(`
-   ${cb?`<h3>${esc(t('curAsg'))}</h3><div class="row" style="align-items:flex-end"><label style="flex:0 1 180px">${esc(t('course'))}<input type="text" id="sCo" value="${esc(cb.course||'')}"></label><label style="flex:1 1 220px">${esc(t('asg'))}<input type="text" id="sNm" value="${esc(cb.name)}" dir="auto"></label><button class="btn danger" id="sDelB">${ic('trash')}${esc(t('delB'))}</button></div>`:''}
-   ${Studio.setRow({label:t('setKeep'),info:t('setKeepD'),end:Studio.sw(SET.keep,'id="sKeep"')})}
-   <h3>${esc(t('setTh'))}</h3><div class="row"><label>${esc(t('thRev'))}<input type="number" id="thR" value="${SET.th.rev}" min="1" max="99" style="width:100px"></label><label>${esc(t('thHigh'))}<input type="number" id="thH" value="${SET.th.high}" min="1" max="100" style="width:100px"></label></div>
-   <label>${esc(t('setPhr'))}<textarea id="sPhr" dir="rtl">${esc(SET.phr)}</textarea></label>
-   <label>${esc(t('setNeg'))}<textarea id="sNeg" dir="rtl" style="min-height:120px">${esc(SET.neg||DEF_NEG)}</textarea></label>
-   <label>${esc(t('setDiscT'))}<textarea id="sDiscT" dir="auto" style="min-height:110px">${esc(SET.discT||DEF_DISC_T)}</textarea></label>
-   <label>${esc(t('setDiscV'))}<textarea id="sDiscV" dir="auto" style="min-height:110px">${esc(SET.discV||DEF_DISC_V)}</textarea></label>
-   <label>${esc(t('setPhrEn'))}<textarea id="sPhrEn" dir="ltr" style="min-height:120px">${esc(SET.phrEn||DEF_PHRASES_EN)}</textarea></label>
-   <label>${esc(t('setHum'))}<textarea id="sHum" dir="rtl" style="min-height:100px">${esc(SET.hum)}</textarea></label>
-   <h3>${esc(t('setW'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${[...SIG_AI,...SIG_HU].filter(k=>DEF_W[k]).map(k=>`<span>${esc(S2[k])}</span><input type="number" data-w="${k}" data-i="0" value="${W[k][0]}"><input type="number" data-w="${k}" data-i="1" value="${W[k][1]}">`).join('')}</div>
-   <h3>${esc(t('setHz'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${Object.keys(HZ_PTS).map(k=>`<span>${esc(t('HZ')[k])}</span><input type="number" data-h="${k}" data-i="0" value="${SET.hz[k][0]}"><input type="number" data-h="${k}" data-i="1" value="${SET.hz[k][1]}">`).join('')}</div>
-   <h3>${esc(t('setT'))}</h3><div class="wgrid" style="grid-template-columns:1fr 84px">${Object.keys(DEF_TECH).map(k=>`<span>${esc(TK[k]||k)}</span><input type="number" data-t="${k}" value="${SET.tech[k]}">`).join('')}</div>
-   <div class="row"><button class="btn" id="sReset">${esc(t('reset'))}</button><span class="sp"></span><button class="btn danger" id="sWipe">${ic('trash')}${esc(t('clearData'))}</button></div>
-   `);
-  Studio.settings({body,onOpen:m=>{let ct=0;const veil=m.closest('.s-veil');
-  veil.addEventListener('click',e=>{if(e.target===veil||e.target.closest('[data-x]'))commit()},true);
-  m.addEventListener('change',()=>commit());m.addEventListener('input',()=>{clearTimeout(ct);ct=setTimeout(commit,500)});
-  m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();commit();Studio.ghKey({back:true,onSave:async()=>{idxErr='';await loadIdx();renderNav()}})},true);
-  const commit=()=>{const n=(v,d)=>{v=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632));return isNaN(v)?d:v};
-    SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.neg=$('#sNeg',m).value;SET.discT=$('#sDiscT',m).value;SET.discV=$('#sDiscV',m).value;SET.phrEn=$('#sPhrEn',m).value;SET.hum=$('#sHum',m).value;
-    m.querySelectorAll('[data-w]').forEach(i=>{SET.w[i.dataset.w][+i.dataset.i]=n(i.value,DEF_W[i.dataset.w][+i.dataset.i])});m.querySelectorAll('[data-h]').forEach(i=>{SET.hz[i.dataset.h][+i.dataset.i]=n(i.value,HZ_PTS[i.dataset.h][+i.dataset.i])});m.querySelectorAll('[data-t]').forEach(i=>{SET.tech[i.dataset.t]=n(i.value,DEF_TECH[i.dataset.t])});
-    if(cb){cb.course=$('#sCo',m).value.trim();cb.name=$('#sNm',m).value.trim()||cb.name;save()}const k=$('#sKeep',m).classList.contains('on');if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave();runAll();render()};
-  m.addEventListener('click',async e=>{const b=e.target.closest('button');if(e.target===m){commit();return}if(!b)return;
-    if(b.id==='sX'){commit();m.remove()}
-    if(b.id==='sReset'){const k=SET.keep;SET=SET_DEF();SET.keep=k;setSave();Studio.closeSheet();runAll();render();openSettings()}
-    if(b.id==='sWipe'){if(await ask(t('confirmClear'),[['y',t('clearData'),'danger']])){await wipe();S.batches=[];S.b=null;R.clear();S.view='empty';Studio.closeSheet();render();toast(t('deleted'))}}
-    if(b.id==='sDelB'){const cb=curB();if(cb&&await ask(t('confirmDelB')+' «'+cb.name+'»',[['y',t('delB'),'danger']])){S.batches=S.batches.filter(x=>x.id!==cb.id);S.b=S.batches[0]?S.batches[0].id:null;save();if(!S.batches.length)await wipe();runAll();Studio.closeSheet();S.view=S.batches.length?'list':'empty';render();toast(t('deleted'))}}})}})}
-
+/* ---------- settings (2.11.0, user 2026-12-11, option C) ----------
+   The core's Settings window with three tabs: «عام | القواعد | اختصارات».
+   عام: the short choices only (keep submissions, the two thresholds, reset, delete saved submissions).
+   القواعد: the long lists and the weights as cards in two columns, for reading; each card's «تعديل» opens
+   an edit window that keeps nothing until «حفظ» (Studio Core rule 20). */
+const numIn=(v,d)=>{v=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632));return isNaN(v)?d:v};
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+/* one rules card: title, count, its items as small chips (the first ones), «تعديل» */
+function ruleCard(id,title,count,chips,more){
+  return `<div class="rcard"><div class="rh"><span class="n">${esc(title)}</span>${count!=null?`<span class="c">${esc(String(count))}</span>`:''}<span class="sp"></span><button class="s-btn w" data-redit="${id}">${esc(tr('تعديل','Edit'))}</button></div>${chips}${more||''}</div>`}
+function chipsOf(L,max){const s=L.slice(0,max).map(x=>`<span dir="auto">${esc(x)}</span>`).join('');return `<div class="rchips">${s}${L.length>max?`<span class="m">+${L.length-max}</span>`:''}</div>`}
+function wTable(rows,two){return `<div class="rw${two?'':' one'}">${rows.map(r=>`<span class="l">${esc(r[0])}</span>${r.slice(1).map(v=>`<i>${esc(String(v))}</i>`).join('')}`).join('')}</div>`}
+const RL=()=>({
+  phr:{t:tr('العبارات الجاهزة','Stock phrases'),info:t('setPhr'),get:()=>SET.phr,set:v=>{SET.phr=v}},
+  neg:{t:tr('أساليب: نفي ثم إثبات','Patterns: negation then affirmation'),info:t('setNeg'),get:()=>SET.neg||DEF_NEG,set:v=>{SET.neg=v}},
+  disc:{t:tr('الإفصاح: الأدوات · الأفعال','Disclosure: tools · verbs'),two:[[t('setDiscT'),()=>SET.discT||DEF_DISC_T,v=>{SET.discT=v}],[t('setDiscV'),()=>SET.discV||DEF_DISC_V,v=>{SET.discV=v}]]},
+  enhum:{t:tr('إنجليزية · عامية','English · colloquial'),two:[[t('setPhrEn'),()=>SET.phrEn||DEF_PHRASES_EN,v=>{SET.phrEn=v}],[t('setHum'),()=>SET.hum,v=>{SET.hum=v}]]}});
+function rulesBody(){const R=RL(),S2=t('S'),TK=t('TK'),W=SET.w;
+  const one=k=>{const L=lines(R[k].get());return ruleCard(k,R[k].t,L.length,chipsOf(L,8))};
+  const two=k=>{const a=lines(R[k].two[0][1]()),b=lines(R[k].two[1][1]());return ruleCard(k,R[k].t,a.length+' · '+b.length,chipsOf(a,5)+chipsOf(b,4))};
+  const wl=[...SIG_AI,...SIG_HU].filter(k=>DEF_W[k]);
+  return `<div class="rgrid">${one('phr')}${one('neg')}${two('disc')}${two('enhum')}
+    ${ruleCard('w',tr('أوزان المؤشرات اللغوية','Linguistic weights'),tr('لكل مرة · الحد','each · cap'),wTable(wl.map(k=>[S2[k],W[k][0],W[k][1]]),true))}
+    ${ruleCard('hz',tr('أوزان آثار الأنسنة','Humanizer weights'),tr('لكل مرة · الحد','each · cap'),wTable(Object.keys(HZ_PTS).map(k=>[t('HZ')[k],SET.hz[k][0],SET.hz[k][1]]),true))}
+    ${ruleCard('t',tr('أوزان مؤشرات الملفات','File weights'),tr('نقاط','points'),wTable(Object.keys(DEF_TECH).map(k=>[TK[k]||k,SET.tech[k]]),false))}</div>`}
+function genBody(){
+  return `<div class="s-sec">${Studio.setRow({label:t('setKeep'),info:t('setKeepD'),end:Studio.sw(SET.keep,'id="sKeep"')})}</div>
+  <div class="s-sec"><div class="s-st"><span class="n">${esc(t('setTh'))}</span></div><div class="s-row">
+    <label class="s-field"><span class="k">${esc(t('thRev'))}</span><input type="number" id="thR" value="${SET.th.rev}" min="1" max="99" inputmode="numeric"></label>
+    <label class="s-field"><span class="k">${esc(t('thHigh'))}</span><input type="number" id="thH" value="${SET.th.high}" min="1" max="100" inputmode="numeric"></label></div></div>
+  <div class="s-sec"><div class="s-row"><button class="s-btn w" id="sReset">${esc(t('reset'))}</button><span class="sp"></span><button class="s-btn w bad" id="sWipe">${Studio.ic('trash-2')}<span>${esc(t('clearData'))}</span></button></div></div>`}
+function applySet(){setSave();runAll();renderAll()}
+function openSettings(tab){let first=tab;   /* the asked tab only on this opening; a window that goes back to Settings keeps the last one */
+  Studio.settings({body:genBody(),tabs:[{v:'rules',t:tr('القواعد','Rules'),body:rulesBody(),wide:true}],onOpen:m=>{
+    if(first){Studio.tab(m,first);first=null}
+    const th=()=>{SET.th.rev=clamp(numIn($('#thR',m).value,40),1,99);SET.th.high=clamp(numIn($('#thH',m).value,65),SET.th.rev+1,100);applySet()};
+    $('#thR',m).addEventListener('change',th);$('#thH',m).addEventListener('change',th);
+    m.addEventListener('change',e=>{if(e.target.id!=='sKeep')return;const k=!!(e.detail&&e.detail.value);if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave()});
+    /* the key window goes back to Settings; saving the key loads the tree from Marks */
+    m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();Studio.ghKey({back:true,onSave:async()=>{idxErr='';await loadIdx();renderNav()}})},true);
+    m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.redit){ruleEdit(b.dataset.redit);return}
+      if(b.id==='sReset'){if(!await ask(t('reset')+'?',[['y',t('reset'),'danger']]))return;const k=SET.keep;SET=SET_DEF();SET.keep=k;applySet();openSettings('gen');return}
+      if(b.id==='sWipe'){if(await ask(t('confirmClear'),[['y',t('clearData'),'danger']])){await wipe();S.batches=[];S.b=null;R.clear();S.view='empty';Studio.closeSheet();renderAll();toast(t('deleted'))}}})}})}
+/* the edit window of one card: one item per line, «حفظ» keeps it (rule 20); it goes back to Settings on «القواعد» */
+function ruleEdit(k){const R=RL(),back=()=>openSettings('rules');
+  const ta=(id,v,lab)=>`<div class="s-sec">${lab?`<div class="s-hint">${esc(lab)}</div>`:''}<textarea class="s-text" id="${id}" dir="auto" rows="12">${esc(v)}</textarea></div>`;
+  const num=(id,v)=>`<input type="number" data-n="${id}" value="${v}" inputmode="numeric">`;
+  let title,body,save;
+  if(R[k]&&R[k].get){title=R[k].t;body=ta('rT',R[k].get(),R[k].info);save=d=>{R[k].set($('#rT',d).value)}}
+  else if(R[k]&&R[k].two){title=R[k].t;body=ta('rA',R[k].two[0][1](),R[k].two[0][0])+ta('rB',R[k].two[1][1](),R[k].two[1][0]);save=d=>{R[k].two[0][2]($('#rA',d).value);R[k].two[1][2]($('#rB',d).value)}}
+  else{const S2=t('S'),TK=t('TK');
+    const rows=k==='w'?[...SIG_AI,...SIG_HU].filter(x=>DEF_W[x]).map(x=>[S2[x],num('w0'+x,SET.w[x][0]),num('w1'+x,SET.w[x][1])])
+      :k==='hz'?Object.keys(HZ_PTS).map(x=>[t('HZ')[x],num('w0'+x,SET.hz[x][0]),num('w1'+x,SET.hz[x][1])])
+      :Object.keys(DEF_TECH).map(x=>[TK[x]||x,num('w0'+x,SET.tech[x])]);
+    title=k==='w'?tr('أوزان المؤشرات اللغوية','Linguistic weights'):k==='hz'?tr('أوزان آثار الأنسنة','Humanizer weights'):tr('أوزان مؤشرات الملفات','File weights');
+    body=`<div class="s-sec"><div class="s-hint">${esc(k==='t'?t('setT'):k==='hz'?t('setHz'):t('setW'))}</div><div class="redw${k==='t'?' one':''}">${rows.map(r=>`<span class="l">${esc(r[0])}</span>${r.slice(1).join('')}`).join('')}</div></div>`;
+    save=d=>{const g=(id,def)=>{const i=d.querySelector(`[data-n="${id}"]`);return i?numIn(i.value,def):def};
+      if(k==='w')Object.keys(SET.w).forEach(x=>{if(DEF_W[x])SET.w[x]=[g('w0'+x,SET.w[x][0]),g('w1'+x,SET.w[x][1])]});
+      else if(k==='hz')Object.keys(HZ_PTS).forEach(x=>{SET.hz[x]=[g('w0'+x,SET.hz[x][0]),g('w1'+x,SET.hz[x][1])]});
+      else Object.keys(DEF_TECH).forEach(x=>{SET.tech[x]=g('w0'+x,SET.tech[x])})}}
+  Studio.sheet({title,body,back,onSave:d=>{save(d);applySet()}})}
 
 /* ---------- export ---------- */
 function csvEsc(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
@@ -1638,13 +1676,14 @@ function coSettings(key){const c=key.startsWith('c:')&&idxCo().find(x=>'c:'+x.id
     <div class="s-hint">${esc(tr('اسم المساق وفصله وشعبه تُعدَّل في Marks.','The course name, term and sections are edited in Marks.'))}</div></div>`});return}
   /* a course only Check knows: its name is the one setting */
   Studio.sheet({title:tr('إعدادات المساق','Course settings'),body:`<div class="s-sec"><label class="s-field"><span class="k">${esc(tr('الاسم','Name'))}</span><input type="text" id="coNm" value="${esc(key.slice(2))}" dir="auto"></label>${V(tr('التكليفات','Assignments'),L.length)}</div>`,
-    foot:`<span class="sp"></span><button class="s-btn w f" id="coOk">${esc(tr('حفظ','Save'))}</button>`});
-  const ok=$('#coOk');if(ok)ok.onclick=()=>{const n=($('#coNm').value||'').trim();if(n&&n!==key.slice(2)){L.forEach(b=>setCo(b,'x:'+n));if(UI.co===key)UI.co='x:'+n;save()}Studio.closeSheet();renderAll()}}
-async function coDelete(key){const L=bOfCo(key),fromMarks=key.startsWith('c:');
+    /* rule 20 (core 1.19.0): «إلغاء · حفظ» and the delete button in the window's footer */
+    onSave:d=>{const n=($('#coNm',d).value||'').trim();if(n&&n!==key.slice(2)){L.forEach(b=>setCo(b,'x:'+n));if(UI.co===key)UI.co='x:'+n;save()}renderAll()},
+    del:{t:tr('حذف المساق','Delete the course'),act:()=>coDelete(key,true)}})}
+async function coDelete(key,sure){const L=bOfCo(key),fromMarks=key.startsWith('c:');
   const q=fromMarks?tr(`حذف تكليفات «${coLabel(key)}» من Check (${L.length})؟ المساق نفسه يبقى، لأنه من Marks.`,`Delete the assignments of «${coLabel(key)}» from Check (${L.length})? The course itself stays: it comes from Marks.`)
     :tr(`حذف المساق «${coLabel(key)}» وتكليفاته (${L.length}) من Check؟`,`Delete the course «${coLabel(key)}» and its assignments (${L.length}) from Check?`);
   if(fromMarks&&!L.length){toast(tr('لا تكليفات في هذا المساق. المساق نفسه يُحذف من Marks.','No assignments in this course. The course itself is deleted in Marks.'));return}
-  if(!await ask(q,[['y',tr('حذف','Delete'),'danger']]))return;
+  if(!sure&&!await ask(q,[['y',tr('حذف','Delete'),'danger']]))return;
   const ids=new Set(L.map(b=>b.id));S.batches=S.batches.filter(b=>!ids.has(b.id));if(ids.has(S.b)){S.b=null;S.cur=null}if(UI.co===key&&!fromMarks)UI.co=null;
   save();if(!S.batches.length)await wipe();runAll();renderAll();toast(t('deleted'))}
 async function asgDelete(id){const b=S.batches.find(x=>x.id===id);if(!b)return;
@@ -1847,7 +1886,7 @@ async function openImg(i){const s=curSt();if(!s)return;const L2=imgsOf(s).filter
 function openMenu(btn){openSettings()}
 /* the shortcuts are a tab of Settings (core 1.18.0, rule 17), given once to Studio.init({keys}) */
 const KEYS=()=>[['↑ ↓',tr('الطالب السابق / التالي','Previous / next student')],['1 – 5',tr('مستوى الجودة','Quality level')],['0',tr('صفر للطالب','Zero for the student')],['⌫',tr('مسح القرار','Clear the decision')],['/',tr('البحث في الطلاب','Search the students')],['⌘\\',Studio.t('hideUI')],['Esc',tr('رجوع / إغلاق','Back / close')]];
-function showKeys(){openSettings();const sh=$('.s-sheet');if(sh)Studio.tab(sh,'keys')}
+function showKeys(){openSettings('keys')}
 
 /* ---------- wiring ---------- */
 document.addEventListener('click',e=>{
