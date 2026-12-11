@@ -2,7 +2,7 @@
 """Assemble Check 2.x index.html: Studio Core shell + unchanged engine (1.2.5) + reused 1.2.5 app blocks + new interface."""
 import re, sys, pathlib
 H = pathlib.Path(__file__).parent
-CORE = '1.17.0'
+CORE = '1.18.0'
 old = (H / 'base-1.2.5.html').read_text()
 sc = re.findall(r'<script[^>]*>([\s\S]*?)</script>', old)
 eng, app = sc[0], sc[1]
@@ -43,8 +43,15 @@ SETT = rep(SETT, "const cb=curB();\n  const m=modal(", "const cb=null;\n  const 
 # rule 16 (1.17.0): the keep-submissions setting is a switch row, not a checkbox
 SETT = rep(SETT, "<label class=\"chk\"><input type=\"checkbox\" id=\"sKeep\" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label><div class=\"small\">${esc(t('setKeepD'))}</div>", "${Studio.setRow({label:t('setKeep'),info:t('setKeepD'),end:Studio.sw(SET.keep,'id=\"sKeep\"')})}")
 SETT = rep(SETT, "const k=$('#sKeep',m).checked;", "const k=$('#sKeep',m).classList.contains('on');")
-# Studio Core rule 12 (1.16.0): the GitHub key row at the bottom of Settings; saving it reloads the tree from Marks
-SETT = rep(SETT, "<div class=\"small\">${esc(t('ver'))} ${APP_VER}</div>`);", "${Studio.keyRow()}<div class=\"small\">${esc(t('ver'))} ${APP_VER}</div>`);\n  Studio.apply(m);m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();Studio.ghKey({onSave:async()=>{idxErr='';const r=k.closest('.s-keyrow');if(r){r.outerHTML=Studio.keyRow()}await loadIdx();renderNav()}})},true);")
+# core 1.18.0 (rules 12, 16, 17): Settings is the core's Studio.settings window: «عام | اختصارات» tabs, the language row,
+# the GitHub key row and the about block come from the core. Its handlers are wired in onOpen, so a window that goes back
+# to Settings (the key window) wires them again. Changes are kept as they are made (no Save button).
+SETT = rep(SETT, "const m=modal(`<div class=\"mh\"><h2>${esc(t('setH'))}</h2><button class=\"ib\" id=\"sX\"${T(t('saveClose'),'')}>${ic('close')}</button></div>", "const body=(`")
+SETT = rep(SETT, "<div class=\"small\">${esc(t('ver'))} ${APP_VER}</div>`);", "`);\n  Studio.settings({body,onOpen:m=>{let ct=0;const veil=m.closest('.s-veil');\n  veil.addEventListener('click',e=>{if(e.target===veil||e.target.closest('[data-x]'))commit()},true);\n  m.addEventListener('change',()=>commit());m.addEventListener('input',()=>{clearTimeout(ct);ct=setTimeout(commit,500)});\n  m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();commit();Studio.ghKey({back:true,onSave:async()=>{idxErr='';await loadIdx();renderNav()}})},true);")
+SETT = SETT.replace("m.remove();", "Studio.closeSheet();")
+SETT = SETT.rstrip()
+assert SETT.endswith('}')
+SETT = SETT[:-1] + "}})}\n\n"
 EXP = cut('/* ---------- export', '/* ---------- wiring')
 EXP = rep(EXP, "if(g.m===0){row[grC]='0';ok++}", "if(g.m!=null){row[grC]=String(g.m);ok++}")
 EXP = rep(EXP, "if(g.m===0)out.push", "if(g.zero)out.push")

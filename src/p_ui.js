@@ -333,11 +333,10 @@ async function openImg(i){const s=curSt();if(!s)return;const L2=imgsOf(s).filter
 /* ---------- menu, shortcuts ---------- */
 function openMenu(btn){const dark=Studio.theme()==='dark',en=Studio.lang()==='en';
   Studio.pop(btn,[{ic:'settings',t:t('settings'),act:openSettings},'-',
-    {ic:dark?'sun':'moon',t:dark?tr('المظهر الفاتح','Light appearance'):tr('المظهر الداكن','Dark appearance'),act:()=>Studio.setTheme(dark?'light':'dark')},
-    {ic:'languages',t:en?'العربية':'English',act:()=>Studio.setLang(en?'ar':'en')},
-    {ic:'keyboard',t:tr('اختصارات لوحة المفاتيح','Keyboard shortcuts'),kbd:'?',act:showKeys}])}
-function showKeys(){const K=[['↑ ↓',tr('الطالب السابق / التالي','Previous / next student')],['1 – 5',tr('مستوى الجودة','Quality level')],['0',tr('صفر للطالب','Zero for the student')],['⌫',tr('مسح القرار','Clear the decision')],['/',tr('البحث في الطلاب','Search the students')],['⌘\\',Studio.t('hideUI')],['Esc',tr('رجوع / إغلاق','Back / close')]];
-  modal(`<div class="mh"><h2>${esc(tr('اختصارات لوحة المفاتيح','Keyboard shortcuts'))}</h2><button class="ib" data-x>${ic('close')}</button></div><table class="keys">${K.map(k=>`<tr><td><kbd>${esc(k[0])}</kbd></td><td>${esc(k[1])}</td></tr>`).join('')}</table>`).addEventListener('click',e=>{if(e.target.closest('[data-x]'))e.currentTarget.remove()})}
+    {ic:dark?'sun':'moon',t:dark?tr('المظهر الفاتح','Light appearance'):tr('المظهر الداكن','Dark appearance'),act:()=>Studio.setTheme(dark?'light':'dark')}])}
+/* the shortcuts are a tab of Settings (core 1.18.0, rule 17), given once to Studio.init({keys}) */
+const KEYS=()=>[['↑ ↓',tr('الطالب السابق / التالي','Previous / next student')],['1 – 5',tr('مستوى الجودة','Quality level')],['0',tr('صفر للطالب','Zero for the student')],['⌫',tr('مسح القرار','Clear the decision')],['/',tr('البحث في الطلاب','Search the students')],['⌘\\',Studio.t('hideUI')],['Esc',tr('رجوع / إغلاق','Back / close')]];
+function showKeys(){openSettings();const sh=$('.s-sheet');if(sh)Studio.tab(sh,'keys')}
 
 /* ---------- wiring ---------- */
 document.addEventListener('click',e=>{
@@ -382,7 +381,7 @@ let started=false;
 (function(){let had=false;try{had=!!localStorage.getItem('studio-ui')}catch(e){}
   setLoad();
   /* language and theme are now shared by all Studio apps (studio-ui); the first time, Check's own choice moves there */
-  Studio.init({app:'Check',ver:APP_VER,strings:STR,lang:UI.lang||'ar',sw:'./sw.js',beforeReload:()=>{try{clearTimeout(saveT);if(SET.keep)idb('readwrite',s=>s.put(JSON.stringify({v:2,batches:S.batches,b:S.b}),'state'))}catch(e){}},
+  Studio.init({app:'Check',ver:APP_VER,keys:KEYS,strings:STR,lang:UI.lang||'ar',sw:'./sw.js',beforeReload:()=>{try{clearTimeout(saveT);if(SET.keep)idb('readwrite',s=>s.put(JSON.stringify({v:2,batches:S.batches,b:S.b}),'state'))}catch(e){}},
     onLang:l=>{UI.lang=l;L=TX[l]||TX.ar;if(started)renderAll()}});
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
