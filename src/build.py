@@ -2,7 +2,7 @@
 """Assemble Check 2.x index.html: Studio Core shell + unchanged engine (1.2.5) + reused 1.2.5 app blocks + new interface."""
 import re, sys, pathlib
 H = pathlib.Path(__file__).parent
-CORE = '1.18.1'
+CORE = '1.19.2'
 old = (H / 'base-1.2.5.html').read_text()
 sc = re.findall(r'<script[^>]*>([\s\S]*?)</script>', old)
 eng, app = sc[0], sc[1]
@@ -38,20 +38,7 @@ IMP = rep(IMP, "value=\"${esc(g.course||(cb&&cb.course)||'')}\"", "value=\"${esc
 IMP = rep(IMP, "${cb?`<div class=\"seg\"", "${cb&&!UI.newCo?`<div class=\"seg\"")
 MK = cut('function marks(', 'function gradeCard')
 RD = cut('/* plain-language reading of a PowerPoint', 'function vStu')
-SETT = cut('/* ---------- settings ----------', '/* ---------- export')
-SETT = rep(SETT, "const cb=curB();\n  const m=modal(", "const cb=null;\n  const m=modal(")
-# rule 16 (1.17.0): the keep-submissions setting is a switch row, not a checkbox
-SETT = rep(SETT, "<label class=\"chk\"><input type=\"checkbox\" id=\"sKeep\" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label><div class=\"small\">${esc(t('setKeepD'))}</div>", "${Studio.setRow({label:t('setKeep'),info:t('setKeepD'),end:Studio.sw(SET.keep,'id=\"sKeep\"')})}")
-SETT = rep(SETT, "const k=$('#sKeep',m).checked;", "const k=$('#sKeep',m).classList.contains('on');")
-# core 1.18.0 (rules 12, 16, 17): Settings is the core's Studio.settings window: «عام | اختصارات» tabs, the language row,
-# the GitHub key row and the about block come from the core. Its handlers are wired in onOpen, so a window that goes back
-# to Settings (the key window) wires them again. Changes are kept as they are made (no Save button).
-SETT = rep(SETT, "const m=modal(`<div class=\"mh\"><h2>${esc(t('setH'))}</h2><button class=\"ib\" id=\"sX\"${T(t('saveClose'),'')}>${ic('close')}</button></div>", "const body=(`")
-SETT = rep(SETT, "<div class=\"small\">${esc(t('ver'))} ${APP_VER}</div>`);", "`);\n  Studio.settings({body,onOpen:m=>{let ct=0;const veil=m.closest('.s-veil');\n  veil.addEventListener('click',e=>{if(e.target===veil||e.target.closest('[data-x]'))commit()},true);\n  m.addEventListener('change',()=>commit());m.addEventListener('input',()=>{clearTimeout(ct);ct=setTimeout(commit,500)});\n  m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();commit();Studio.ghKey({back:true,onSave:async()=>{idxErr='';await loadIdx();renderNav()}})},true);")
-SETT = SETT.replace("m.remove();", "Studio.closeSheet();")
-SETT = SETT.rstrip()
-assert SETT.endswith('}')
-SETT = SETT[:-1] + "}})}\n\n"
+# 2.11.0: Settings is written in src/p_set.js (option C: «عام | القواعد | اختصارات»); the base's settings block is not used
 EXP = cut('/* ---------- export', '/* ---------- wiring')
 EXP = rep(EXP, "if(g.m===0){row[grC]='0';ok++}", "if(g.m!=null){row[grC]=String(g.m);ok++}")
 EXP = rep(EXP, "if(g.m===0)out.push", "if(g.zero)out.push")
@@ -66,7 +53,7 @@ EXP = rep(EXP, "${s.sid?s.sid+' · ':''}${r.words}", "${r.words}")
 EXP += "\n/* the PDF report is drawn with Inter + IBM Plex Sans Arabic; they load only when a report is made */\nfunction pdfFonts(){if($('#pdfFonts'))return;const l=document.createElement('link');l.id='pdfFonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap';document.head.appendChild(l)}\n"
 
 r = lambda n: (H / n).read_text()
-APP = '\n'.join([r('p_head.js'), K1a, r('p_dec.js'), K1b, r('p_help.js'), BUB, IMP, MK, RD, SETT, EXP, r('p_ui.js')])
+APP = '\n'.join([r('p_head.js'), K1a, r('p_dec.js'), K1b, r('p_help.js'), BUB, IMP, MK, RD, r('p_set.js'), EXP, r('p_ui.js')])
 ver = re.search(r"const APP_VER='([^']+)'", APP).group(1)
 out = r('shell.html').replace('{{CORE}}', CORE).replace('{{CSS}}', r('app.css')).replace('{{ENGINE}}', eng.strip()).replace('{{APP}}', APP)
 dst = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else H.parent / 'index.html')  # default: the repo root (the published page), never src/

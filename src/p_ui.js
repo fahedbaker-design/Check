@@ -130,13 +130,14 @@ function coSettings(key){const c=key.startsWith('c:')&&idxCo().find(x=>'c:'+x.id
     <div class="s-hint">${esc(tr('اسم المساق وفصله وشعبه تُعدَّل في Marks.','The course name, term and sections are edited in Marks.'))}</div></div>`});return}
   /* a course only Check knows: its name is the one setting */
   Studio.sheet({title:tr('إعدادات المساق','Course settings'),body:`<div class="s-sec"><label class="s-field"><span class="k">${esc(tr('الاسم','Name'))}</span><input type="text" id="coNm" value="${esc(key.slice(2))}" dir="auto"></label>${V(tr('التكليفات','Assignments'),L.length)}</div>`,
-    foot:`<span class="sp"></span><button class="s-btn w f" id="coOk">${esc(tr('حفظ','Save'))}</button>`});
-  const ok=$('#coOk');if(ok)ok.onclick=()=>{const n=($('#coNm').value||'').trim();if(n&&n!==key.slice(2)){L.forEach(b=>setCo(b,'x:'+n));if(UI.co===key)UI.co='x:'+n;save()}Studio.closeSheet();renderAll()}}
-async function coDelete(key){const L=bOfCo(key),fromMarks=key.startsWith('c:');
+    /* rule 20 (core 1.19.0): «إلغاء · حفظ» and the delete button in the window's footer */
+    onSave:d=>{const n=($('#coNm',d).value||'').trim();if(n&&n!==key.slice(2)){L.forEach(b=>setCo(b,'x:'+n));if(UI.co===key)UI.co='x:'+n;save()}renderAll()},
+    del:{t:tr('حذف المساق','Delete the course'),act:()=>coDelete(key,true)}})}
+async function coDelete(key,sure){const L=bOfCo(key),fromMarks=key.startsWith('c:');
   const q=fromMarks?tr(`حذف تكليفات «${coLabel(key)}» من Check (${L.length})؟ المساق نفسه يبقى، لأنه من Marks.`,`Delete the assignments of «${coLabel(key)}» from Check (${L.length})? The course itself stays: it comes from Marks.`)
     :tr(`حذف المساق «${coLabel(key)}» وتكليفاته (${L.length}) من Check؟`,`Delete the course «${coLabel(key)}» and its assignments (${L.length}) from Check?`);
   if(fromMarks&&!L.length){toast(tr('لا تكليفات في هذا المساق. المساق نفسه يُحذف من Marks.','No assignments in this course. The course itself is deleted in Marks.'));return}
-  if(!await ask(q,[['y',tr('حذف','Delete'),'danger']]))return;
+  if(!sure&&!await ask(q,[['y',tr('حذف','Delete'),'danger']]))return;
   const ids=new Set(L.map(b=>b.id));S.batches=S.batches.filter(b=>!ids.has(b.id));if(ids.has(S.b)){S.b=null;S.cur=null}if(UI.co===key&&!fromMarks)UI.co=null;
   save();if(!S.batches.length)await wipe();runAll();renderAll();toast(t('deleted'))}
 async function asgDelete(id){const b=S.batches.find(x=>x.id===id);if(!b)return;
@@ -339,7 +340,7 @@ async function openImg(i){const s=curSt();if(!s)return;const L2=imgsOf(s).filter
 function openMenu(btn){openSettings()}
 /* the shortcuts are a tab of Settings (core 1.18.0, rule 17), given once to Studio.init({keys}) */
 const KEYS=()=>[['↑ ↓',tr('الطالب السابق / التالي','Previous / next student')],['1 – 5',tr('مستوى الجودة','Quality level')],['0',tr('صفر للطالب','Zero for the student')],['⌫',tr('مسح القرار','Clear the decision')],['/',tr('البحث في الطلاب','Search the students')],['⌘\\',Studio.t('hideUI')],['Esc',tr('رجوع / إغلاق','Back / close')]];
-function showKeys(){openSettings();const sh=$('.s-sheet');if(sh)Studio.tab(sh,'keys')}
+function showKeys(){openSettings('keys')}
 
 /* ---------- wiring ---------- */
 document.addEventListener('click',e=>{
