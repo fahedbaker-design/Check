@@ -206,3 +206,9 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 .pcol .rs li>span:last-child,.pcol .fil,.pcol .rd,.pcol .meta span{word-break:break-word}
 .s-wbody,.stl,#navPane,.pcol{overscroll-behavior:none}
 .s-vsep[hidden]{display:none}
+/* Properties: its own top (tabs · ≡, rule 18) stays, each tab scrolls */
+.pcol{display:flex;flex-direction:column;overflow:hidden}
+.pcol>.s-top{flex:none}
+.pcol>.ppane{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}.pcol>.ppane::-webkit-scrollbar{display:none}
+.pcol>.ppane[hidden]{display:none}
+.pcol>.s-top>#pTabs{flex:1}.pcol>.s-top>#pTabs>button{flex:1}

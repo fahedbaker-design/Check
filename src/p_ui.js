@@ -3,7 +3,7 @@
    ====================================================================== */
 const STR={
   nav:['التنقل','Navigator'],navD:['إظهار لوحة المساقات والطلاب أو إخفاؤها','Show or hide the courses and students panel'],
-  menu:['القائمة','Menu'],menuD:['الإعدادات، المظهر، اللغة، الاختصارات','Settings, appearance, language, shortcuts'],
+  menu:['القائمة','Menu'],menuD:['الإعدادات: المظهر، اللغة، الاختصارات، مفتاح GitHub','Settings: appearance, language, shortcuts, GitHub key'],
   tText:['النص','Text'],tSim:['التشابه','Similarity'],
   prevSt:['الطالب السابق','Previous student'],prevStD:['↑','↑'],nextSt:['الطالب التالي','Next student'],nextStD:['↓','↓'],
   import:['استيراد','Import'],importD:['ملف ZIP من المودل (تنزيل جميع التسليمات) أو ملفات منفردة؛ ثم تختار المساق والتكليف','A Moodle ZIP (Download all submissions) or single files; then choose the course and assignment'],importW:['استيراد','Import'],
@@ -107,12 +107,16 @@ function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?
     `<div class="prog"><i style="width:${p.pc}%"></i></div>
      <div class="s-list"><button class="s-li${S.view==='sim'||S.view==='pair'?' on':''}" data-act="simView"><span class="l">${esc(tr('التشابه بين الطلاب','Similarity between students'))}</span><span class="n">${SIM.pairs.length}</span></button></div>
      <div class="mkrow"><span class="s-hint">${esc(mk?'Marks: '+mk:tr('غير مرتبط بعمود في Marks','Not linked to a Marks column'))}${sent?esc(tr(' · أُرسل ',' · sent ')+sent.toLocaleDateString('en-GB')+(B0.mkSent.n?` (${B0.mkSent.n})`:'')):''}${B0.mkPend?esc(tr(' · بانتظار الإنترنت',' · waiting to go online')):''}</span>${B('send','toMarks','marks','',' id="bMarks"')}</div>`,'n-asg');
+  finishNav(nb,h,nodes);updMarksBtn();renderStu()}
+/* the students: a tab of Properties (rule 18, user 2026-12-11), not the Navigator */
+function renderStu(){const nb=$('#stuBody'),B0=curB(),keep=$('.stl',nb),sy=keep?keep.scrollTop:0,focusQ=document.activeElement&&document.activeElement.id==='q';let h='';
+  if(!B0){nb.innerHTML=`<div class="s-sec"><div class="s-hint">${esc(tr('اختر تكليفاً من المتصفح.','Choose an assignment in the Navigator.'))}</div></div>`;return}
   const{L2,cnt}=rows();
   h+=SEC(tr('الطلاب','Students')+' · '+(L2.length!==S.subs.length?L2.length+'/':'')+S.subs.length,B('arrow-down-wide-narrow','sortBy','sort')+B('filter','filterBy','filter',UI.filter!=='all'?'on':''),
     `${secSeg(B0)}<label class="s-field"><span class="k">${Studio.ic('search')}</span><input type="search" id="q" value="${esc(UI.q||'')}" placeholder="${esc(t('search'))}" autocomplete="off" enterkeyhint="search"></label>
      ${UI.filter!=='all'?`<div class="fl"><button data-filter="all"${T(tr('إلغاء التصفية','Clear the filter'),'')}>${esc(fName(UI.filter))}<i>${cnt[UI.filter]??''}</i> ✕</button></div>`:''}
      <div class="s-list stl" id="stl">${stListHtml(L2)}</div>`,'n-st');
-  finishNav(nb,h,nodes);updMarksBtn();
+  nb.innerHTML=h;Studio.icons&&Studio.icons(nb);Studio.apply(nb);
   const st=$('.stl',nb);if(st){st.scrollTop=sy;const on=$('.s-li.on',st);if(on&&!keep)on.scrollIntoView({block:'nearest'})}
   if(focusQ){const q=$('#q');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}}
 /* the section filter above the students (core .s-seg): only when the assignment is for more than one section */
@@ -196,7 +200,7 @@ function pairPanel(p){const nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
 
 /* ---------- workspace card: the student's text, or similarity ---------- */
 function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#cTitle').textContent=UI.co?coLabel(UI.co):'Check';$('#wTitle').innerHTML=!B0?'Check':S.view==='text'?(s0?`<span dir="auto">${esc(s0.name)}</span>`:esc(tr('النص','Text'))):esc(tr('التشابه بين الطلاب','Similarity between students'));$('#pcol').hidden=false;
-  const isText=S.view==='text';$$('#wcard [data-act=prevSt],#wcard [data-act=nextSt]').forEach(b=>{b.hidden=!isText||!B0});{const v=$('#wcard .s-top .s-vsep');if(v)v.hidden=!isText||!B0}
+  const isText=S.view==='text';$$('#wcard [data-act=prevSt],#wcard [data-act=nextSt]').forEach(b=>{b.hidden=!isText||!B0});
   if(!B0){w.innerHTML=emptyHtml();wireDrop();return}
   if(S.view==='sim'){w.innerHTML=`<div class="wpad"><div class="wcol">${simHtml()}</div></div>`;return}
   if(S.view==='pair'){w.innerHTML=`<div class="wpad"><div class="wcol">${pairHtml()}</div></div>`;return}
@@ -217,7 +221,7 @@ function pairHtml(){const p=SIM.pairs[S.pair];if(!p){S.view='sim';return simHtml
 
 /* ---------- toolbar, info, everything ---------- */
 function updInfo(){const L2=[];if(S.subs.length){const z=S.subs.filter(s=>s.g&&s.g.zero).length,p=prog();L2.push(t('students')(S.subs.length));if(z)L2.push(tr(z+' صفرًا',z+' zeros').replace(/^1 صفرًا/,'صفر واحد'));L2.push(tr(`بقرار ${p.done}/${p.all}`,`decided ${p.done}/${p.all}`));L2.push(SET.keep?t('saved'):t('notSaved'))}Studio.info(L2.length?[L2.join(' · ')]:[])}
-function renderAll(){hideTip();const b=$('#bub');if(b)b.remove();
+function renderAll(){hideTip();{const tb=$('#pTabs');if(tb){tb.children[0].textContent=tr('الخصائص','Properties');tb.children[1].textContent=tr('الطلاب','Students')}}const b=$('#bub');if(b)b.remove();
   if(!curB()){const L=UI.co?bOfCo(UI.co):S.batches,nb=L[L.length-1]||(!UI.co&&S.batches[0]);if(nb){S.b=nb.id;runAll()}}
   {const cb=curB();secAuto(cb);if(cb){if(UI.co!==coKey(cb))UI.sec=null;UI.co=coKey(cb);(UI.lastB||(UI.lastB={}))[UI.co]=cb.id;uiSave()}}
   if(!curB()){S.view='text';S.cur=null}
@@ -331,9 +335,8 @@ async function openImg(i){const s=curSt();if(!s)return;const L2=imgsOf(s).filter
   v.onclick=e=>{const b=e.target.closest('[data-iv]');if(b){if(b.dataset.iv==='x')v.remove();else{const n=L2[+b.dataset.iv];if(n)openImg(all.indexOf(n))}return}if(!e.target.closest('img,.ivtop'))v.remove()}}
 
 /* ---------- menu, shortcuts ---------- */
-function openMenu(btn){const dark=Studio.theme()==='dark',en=Studio.lang()==='en';
-  Studio.pop(btn,[{ic:'settings',t:t('settings'),act:openSettings},'-',
-    {ic:dark?'sun':'moon',t:dark?tr('المظهر الفاتح','Light appearance'):tr('المظهر الداكن','Dark appearance'),act:()=>Studio.setTheme(dark?'light':'dark')}])}
+/* ≡ opens Settings (theme and language are rows there, rules 17–18; nothing else was left in the menu) */
+function openMenu(btn){openSettings()}
 /* the shortcuts are a tab of Settings (core 1.18.0, rule 17), given once to Studio.init({keys}) */
 const KEYS=()=>[['↑ ↓',tr('الطالب السابق / التالي','Previous / next student')],['1 – 5',tr('مستوى الجودة','Quality level')],['0',tr('صفر للطالب','Zero for the student')],['⌫',tr('مسح القرار','Clear the decision')],['/',tr('البحث في الطلاب','Search the students')],['⌘\\',Studio.t('hideUI')],['Esc',tr('رجوع / إغلاق','Back / close')]];
 function showKeys(){openSettings();const sh=$('.s-sheet');if(sh)Studio.tab(sh,'keys')}
@@ -367,7 +370,7 @@ document.addEventListener('keydown',e=>{const tg=e.target;
   if(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||$('.modal')||$('.s-veil'))return;
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='?'){showKeys();return}
-  if(e.key==='/'){const q=$('#q');if(q){e.preventDefault();q.focus()}return}
+  if(e.key==='/'){Studio.tab($('#wcard'),'stu');const q=$('#q');if(q){e.preventDefault();q.focus()}return}
   if(S.view!=='text'||!curSt())return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();step(e.key==='ArrowDown'?1:-1);return}
   const k=/^Digit([0-5])$/.exec(e.code);if(k){e.preventDefault();if(k[1]==='0')setZero(true);else setQuick(+k[1]-1);return}
@@ -386,7 +389,7 @@ let started=false;
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
   /* ≡ and the one «إضافة» start the big card's top row (Studio Core rule 9); the Navigator column starts as last left, hidden in portrait */
-  Studio.addMenu($('#bAdd'),addItems);$('#bNav').innerHTML=Studio.ic('panel-left','flip');navOpen(UI.navOn!==false&&innerHeight<=innerWidth,true);
+  Studio.addMenu($('#bAdd'),addItems);Studio.tab($('#wcard'));$('#bNav').innerHTML=Studio.ic('panel-left','flip');navOpen(UI.navOn!==false&&innerHeight<=innerWidth,true);
 })();
 (async()=>{db=await idbOpen();await load();
   /* no sample course any more (user 2026-12-10): drop the one an older version made (course «عيّنة», students 90001…) */
