@@ -11,24 +11,24 @@ const STR={
   legA:['المؤشرات الآلية','Machine signs'],legAD:['إظهار أو إخفاء التلوين الأحمر في النص','Show or hide the red highlights in the text'],legAw:['آلي','Machine'],
   legH:['المؤشرات البشرية','Human signs'],legHD:['إظهار أو إخفاء التلوين الأخضر في النص','Show or hide the green highlights in the text'],legHw:['بشري','Human'],
   asgSet:['إعدادات التكليف','Assignment settings'],asgSetD:['الاسم والمساق، شروط التسليم، التصحيح والخصومات','Name and course, hand-in rules, marking and deductions'],
-  toMarks:['إرسال إلى Marks','Send to Marks'],toMarksD:['يرسل درجات من اكتمل قرارهم إلى عمود في Marks','Sends the marks of the students with a decision to a Marks column'],
+  toMarks:['إرسال إلى Grade','Send to Grade'],toMarksD:['يرسل درجات من اكتمل قرارهم إلى عمود في Grade','Sends the marks of the students with a decision to a Grade column'],
   sortBy:['الترتيب','Sort'],sortByD:['حسب المؤشر أو الاسم أو الكلمات أو الدرجة','By score, name, words or mark'],
   filterBy:['التصفية','Filter'],filterByD:['حسب المستوى أو الإفصاح أو التصحيح','By level, disclosure or marking'],
   zHighK:['صفر للمرتفعين','Zero the high ones'],zHighKD:['صفر لكل من مؤشره مرتفع، بعد التأكيد','Zero for everyone with a high score, after confirming'],
-  zUnK:['صفر لغير المقروءة','Zero the unreadable'],zUnKD:['بلا نص، أو PDF تالف، أو بالإنجليزية (لا يشمل الصور: تُصحَّح في Grade)','No text, broken PDF or English (images are graded in Grade)']
+  zUnK:['صفر لغير المقروءة','Zero the unreadable'],zUnKD:['بلا نص، أو PDF تالف، أو بالإنجليزية (لا يشمل الصور: تُصحَّح في Draw)','No text, broken PDF or English (images are graded in Draw)']
 };
 /* guidance behind a small info icon: tap → bubble (user rule 2026-12-08) */
 const INF=txt=>Studio.inf(txt);   /* ⓘ from the core (rule 16) */
 function infoBub(el){const old=$('#bub');if(old){const same=old.dataset.for===el.dataset.info;old.remove();if(same)return}const b=document.createElement('div');b.id='bub';b.className='bub txt';b.dataset.for=el.dataset.info;b.dir=L.dir;b.textContent=el.dataset.info;document.body.appendChild(b);
   const r=el.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;let x=r.left+r.width/2-w/2;x=clamp(x,8,innerWidth-w-8);let y=r.bottom+6;if(y+h>innerHeight-8)y=r.top-h-6;b.style.left=x+'px';b.style.top=y+'px'}
 const S_SORT={score:['المؤشر','Score'],name:['الاسم','Name'],words:['الكلمات','Words'],mark:['الدرجة','Mark']};
-const fName=k=>k==='disc'?t('fDisc'):k==='todo'?tr('بلا قرار','No decision'):k==='done'?tr('بقرار','With a decision'):k==='img'?tr('مصوّر (Grade)','Images (Grade)'):(t('lv')[k]||k);
+const fName=k=>k==='disc'?t('fDisc'):k==='todo'?tr('بلا قرار','No decision'):k==='done'?tr('بقرار','With a decision'):k==='img'?tr('مصوّر (Draw)','Images (Draw)'):(t('lv')[k]||k);
 
 /* rows of the Navigator's student list: search, filter, sort */
-/* 2.3.0: the chosen section (Marks roster: courses[].stu [{sid,name,sec}]) — a student is matched by university id, then by name */
+/* 2.3.0: the chosen section (Grade roster: courses[].stu [{sid,name,sec}]) — a student is matched by university id, then by name */
 const nName=x=>String(x||'').normalize('NFKD').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();
 function secOf(s){return secOfB(curB(),s)}
-/* the sections the assignment's students are in (Marks roster); one section → the assignment is that section's, else all (''),
+/* the sections the assignment's students are in (Grade roster); one section → the assignment is that section's, else all (''),
    unless set by hand in the assignment settings (b.secMan) */
 function secsIn(b){const set=new Set();if(!b)return[];for(const s of b.subs){const x=secOfB(b,s);if(x)set.add(x)}return[...set].sort((a,c)=>a.localeCompare(c,'en',{numeric:true}))}
 function secOfB(b,s){const c=coMatch(b),R=c&&c.stu||[];if(!R.length)return null;const sid=String(s.sid||'').trim(),n=nName(s.name),m=(sid&&R.find(x=>String(x.sid)===sid))||R.find(x=>nName(x.name)===n);return m?String(m.sec||''):null}
@@ -43,11 +43,11 @@ function rows(){let L2=S.subs.map(s=>({s,r:res(s.id)})).filter(x=>x.r);if(UI.sec
   return{L2,cnt}}
 const curSt=()=>S.subs.find(x=>x.id===S.cur)||null;
 
-/* ---------- 2.3.0: institution › term › course, the one tree of Grade, Check and Marks (Studio Core 1.14.0).
-   Marks owns the tree and publishes it in organize-inbox/marks-index.json; Check keeps a copy so it works offline.
-   An assignment belongs to a Marks course by b.cid (or its Marks column link, or the same code / name); courses in no term (and terms in no institution) stand at the top level as pages. ---------- */
+/* ---------- 2.3.0: institution › term › course, the one tree of Draw, Check and Grade (Studio Core 1.14.0).
+   Grade owns the tree and publishes it in organize-inbox/marks-index.json; Check keeps a copy so it works offline.
+   An assignment belongs to a Grade course by b.cid (or its Grade column link, or the same code / name); courses in no term (and terms in no institution) stand at the top level as pages. ---------- */
 const IDXK='check-marks-index';let IDX=null;try{IDX=JSON.parse(localStorage.getItem(IDXK)||'null')}catch(e){}
-let idxErr='';   /* why the tree from Marks could not be read (shown in the Navigator) */
+let idxErr='';   /* why the tree from Grade could not be read (shown in the Navigator) */
 async function loadIdx(){if(!navigator.onLine||!Studio.gh().token)return;try{const f=await Studio.ghFile(BUS_IDX);idxErr='';if(!f.text)return;const o=JSON.parse(f.text);
   if(JSON.stringify(o)===JSON.stringify(IDX))return;IDX=o;try{localStorage.setItem(IDXK,f.text)}catch(e){}if(started)renderAll()}catch(e){idxErr=String(e&&e.message||e);if(started)renderNav()}}
 const nkey=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,'');
@@ -59,12 +59,12 @@ const coKey=b=>{const c=coMatch(b);return c?'c:'+c.id:'x:'+(b&&b.course||'')};
 const coOf=b=>b?coKey(b):'';
 function coLabel(key){if(!key)return t('noCourse');if(key.startsWith('c:')){const c=idxCo().find(x=>'c:'+x.id===key);if(c)return coName(c)}return key.slice(2)||t('noCourse')}
 const bOfCo=key=>S.batches.filter(b=>coKey(b)===key);
-/* every course: Marks' first (with its term), then the ones only Check knows */
+/* every course: Grade' first (with its term), then the ones only Check knows */
 function coList(){const T=IDX&&IDX.terms||[],L=[],seen=new Set();
   for(const c of idxCo()){const tm=T.find(x=>x.id===c.term);L.push({v:'c:'+c.id,t:coName(c)+(tm?' · '+tm.name:'')});seen.add('c:'+c.id)}
   for(const b of S.batches){const k=coKey(b);if(!seen.has(k)){seen.add(k);L.push({v:k,t:coLabel(k)})}}
   return L}
-/* the assignment takes the course: a Marks course by its id, otherwise the typed name */
+/* the assignment takes the course: a Grade course by its id, otherwise the typed name */
 function setCo(b,key){const c=key.startsWith('c:')&&idxCo().find(x=>'c:'+x.id===key);if(c){b.course=c.code||c.name;b.cid=c.id}else{b.course=key.slice(2);delete b.cid}}
 function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),iid=new Set(I.map(x=>x.id)),tid=new Set(T.map(x=>x.id));
     /* 2.5.0 (user 2026-12-10): course › assignment. A course row chooses the course, its chevron folds its assignments; an assignment row opens it.
@@ -82,7 +82,7 @@ function treeNodes(){const I=IDX&&IDX.insts||[],T=IDX&&IDX.terms||[],C=idxCo(),i
   return out}
 function pickCo(key){UI.co=key;UI.sec=null;uiSave();const L=bOfCo(key),last=(UI.lastB||{})[key],b=L.find(x=>x.id===last)||L[L.length-1];
   S.b=b?b.id:null;S.cur=null;S.pair=null;S.view='text';UI.filter='all';UI.q='';runAll();save();renderAll()}
-/* institution and term have only a name, renamed in Marks; in Check their rows only fold */
+/* institution and term have only a name, renamed in Grade; in Check their rows only fold */
 /* the panel button shows or hides the Navigator column (remembered; in portrait it opens over the text) */
 /* progress of any assignment (prog() counts the open one) */
 function progOf(b){const all=b.subs.filter(s=>!imgOnly(s));return{done:all.filter(s=>s.g&&(s.g.zero||num(s.g.q)&&s.g.q>=0&&s.g.q<=4)).length,all:all.length}}
@@ -94,11 +94,11 @@ const addItems=()=>[{t:tr('تكليف','Assignment'),act:()=>{UI.addMode='new';$
 function stListHtml(L2){return L2.map(({s,r})=>{const g=gradeOf(s,r);return `<button class="s-li${s.id===S.cur&&S.view==='text'?' on':''}" data-stu="${s.id}"><i class="dot" style="background:${lvColor(r.level)}"></i><span class="l" dir="auto">${esc(s.name)}</span>${r.disc?`<i class="ds" title="${esc(t('fDisc'))}"></i>`:''}<span class="sc">${r.score??'—'}</span><span class="mk${g.zero?' z':g.m==null?' e':''}">${g.img?Studio.ic('image'):g.m==null?'—':fmt(g.m)}</span></button>`}).join('')||`<div class="s-hint" style="padding-inline:8px">${esc(tr('لا أحد في هذه القائمة','Nobody in this list'))}</div>`}
 function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?keep.scrollTop:0,focusQ=document.activeElement&&document.activeElement.id==='q',nodes=treeNodes();
   /* the tree starts at the top of the card: no title row, no fold (Studio Core rule 9) */
-  /* 2.7.1: an app installed on the home screen keeps its own storage, so Check may lack the GitHub key that Grade has.
-     Without it the tree from Marks never arrives: say where the key goes (≡ → الإعدادات, Studio Core rule 12) */
+  /* 2.7.1: an app installed on the home screen keeps its own storage, so Check may lack the GitHub key that Draw has.
+     Without it the tree from Grade never arrives: say where the key goes (≡ → الإعدادات, Studio Core rule 12) */
   const noKey=!Studio.gh().token,bad=!noKey&&/401|403|404/.test(idxErr);
-  let h=noKey||bad?`<div class="s-sec"><div class="s-hint">${esc(noKey?tr('لتظهر المؤسسات والفصول والمساقات من Marks، أضف مفتاح GitHub من ≡ ← الإعدادات (نفس مفتاح Grade وOrganize).','To show the institutions, terms and courses from Marks, add the GitHub key in ≡ → Settings (the same key as Grade and Organize).'):tr('مفتاح GitHub لا يعمل ('+idxErr+'). غيّره من ≡ ← الإعدادات.','The GitHub key does not work ('+idxErr+'). Change it in ≡ → Settings.'))}</div></div>`:'';
-  h+=`<div class="s-sec" data-sec="n-co">${nodes.length?'<div id="coTree"></div>':`<div class="s-hint">${esc(tr('المساقات تظهر هنا من Marks، أو بعد أول استيراد بزر «إضافة».','Courses come here from Marks, or after the first import with «Add».'))}</div>`}</div>`;
+  let h=noKey||bad?`<div class="s-sec"><div class="s-hint">${esc(noKey?tr('لتظهر المؤسسات والفصول والمساقات من Grade، أضف مفتاح GitHub من ≡ ← الإعدادات (نفس مفتاح Draw وOrganize).','To show the institutions, terms and courses from Grade, add the GitHub key in ≡ → Settings (the same key as Draw and Organize).'):tr('مفتاح GitHub لا يعمل ('+idxErr+'). غيّره من ≡ ← الإعدادات.','The GitHub key does not work ('+idxErr+'). Change it in ≡ → Settings.'))}</div></div>`:'';
+  h+=`<div class="s-sec" data-sec="n-co">${nodes.length?'<div id="coTree"></div>':`<div class="s-hint">${esc(tr('المساقات تظهر هنا من Grade، أو بعد أول استيراد بزر «إضافة».','Courses come here from Grade, or after the first import with «Add».'))}</div>`}</div>`;
   if(!B0){if(UI.co)h+=SEC(tr('التكليف','Assignment'),'',`<div class="s-hint">${esc(tr('لا تكليفات في هذا المساق بعد. أضفها بزر «إضافة».','No assignments in this course yet. Add them with «Add».'))}</div>`,'n-asg');
     finishNav(nb,h,nodes);return}
   const p=prog(),mk=B0.mk?`${B0.mk.cname||''} · ${B0.mk.colname||''}`:'',sent=B0.mkSent?new Date(B0.mkSent.at):null;
@@ -106,7 +106,7 @@ function renderNav(){const nb=$('#navBody'),B0=curB(),keep=$('.stl',nb),sy=keep?
   h+=SEC(B0.name+(B0.sec?' · '+tr('شعبة ','Section ')+B0.sec:'')+' · '+p.done+'/'+p.all,B('sliders-horizontal','asgSet','asgSet')+B('upload','export','export'),
     `<div class="prog"><i style="width:${p.pc}%"></i></div>
      <div class="s-list"><button class="s-li${S.view==='sim'||S.view==='pair'?' on':''}" data-act="simView"><span class="l">${esc(tr('التشابه بين الطلاب','Similarity between students'))}</span><span class="n">${SIM.pairs.length}</span></button></div>
-     <div class="mkrow"><span class="s-hint">${esc(mk?'Marks: '+mk:tr('غير مرتبط بعمود في Marks','Not linked to a Marks column'))}${sent?esc(tr(' · أُرسل ',' · sent ')+sent.toLocaleDateString('en-GB')+(B0.mkSent.n?` (${B0.mkSent.n})`:'')):''}${B0.mkPend?esc(tr(' · بانتظار الإنترنت',' · waiting to go online')):''}</span>${B('send','toMarks','marks','',' id="bMarks"')}</div>`,'n-asg');
+     <div class="mkrow"><span class="s-hint">${esc(mk?'Grade: '+mk:tr('غير مرتبط بعمود في Grade','Not linked to a Grade column'))}${sent?esc(tr(' · أُرسل ',' · sent ')+sent.toLocaleDateString('en-GB')+(B0.mkSent.n?` (${B0.mkSent.n})`:'')):''}${B0.mkPend?esc(tr(' · بانتظار الإنترنت',' · waiting to go online')):''}</span>${B('send','toMarks','marks','',' id="bMarks"')}</div>`,'n-asg');
   finishNav(nb,h,nodes);updMarksBtn();renderStu()}
 /* the students: a tab of Properties (rule 18, user 2026-12-11), not the Navigator */
 function renderStu(){const nb=$('#stuBody'),B0=curB(),keep=$('.stl',nb),sy=keep?keep.scrollTop:0,focusQ=document.activeElement&&document.activeElement.id==='q';let h='';
@@ -127,16 +127,16 @@ document.addEventListener('change',e=>{if(e.target.id==='secSeg'){UI.sec=(e.deta
 function coSettings(key){const c=key.startsWith('c:')&&idxCo().find(x=>'c:'+x.id===key),L=bOfCo(key),T=IDX&&IDX.terms||[],tm=c&&T.find(x=>x.id===c.term);
   const V=(l,v)=>`<div class="s-val"><span class="l">${esc(l)}</span><span class="v" dir="auto">${esc(v)}</span></div>`;
   if(c){Studio.sheet({title:tr('إعدادات المساق','Course settings'),body:`<div class="s-sec">${V(tr('الاسم','Name'),coName(c))}${c.code?V(tr('الرمز','Code'),c.code):''}${V(tr('الفصل','Term'),tm?tm.name:tr('بلا فصل','No term'))}${(c.secs||[]).length?V(tr('الشعب','Sections'),c.secs.join(' · ')):''}${V(tr('التكليفات','Assignments'),L.length)}
-    <div class="s-hint">${esc(tr('اسم المساق وفصله وشعبه تُعدَّل في Marks.','The course name, term and sections are edited in Marks.'))}</div></div>`});return}
+    <div class="s-hint">${esc(tr('اسم المساق وفصله وشعبه تُعدَّل في Grade.','The course name, term and sections are edited in Grade.'))}</div></div>`});return}
   /* a course only Check knows: its name is the one setting */
   Studio.sheet({title:tr('إعدادات المساق','Course settings'),body:`<div class="s-sec"><label class="s-field"><span class="k">${esc(tr('الاسم','Name'))}</span><input type="text" id="coNm" value="${esc(key.slice(2))}" dir="auto"></label>${V(tr('التكليفات','Assignments'),L.length)}</div>`,
     /* rule 20 (core 1.19.0): «إلغاء · حفظ» and the delete button in the window's footer */
     onSave:d=>{const n=($('#coNm',d).value||'').trim();if(n&&n!==key.slice(2)){L.forEach(b=>setCo(b,'x:'+n));if(UI.co===key)UI.co='x:'+n;save()}renderAll()},
     del:{t:tr('حذف المساق','Delete the course'),act:()=>coDelete(key,true)}})}
 async function coDelete(key,sure){const L=bOfCo(key),fromMarks=key.startsWith('c:');
-  const q=fromMarks?tr(`حذف تكليفات «${coLabel(key)}» من Check (${L.length})؟ المساق نفسه يبقى، لأنه من Marks.`,`Delete the assignments of «${coLabel(key)}» from Check (${L.length})? The course itself stays: it comes from Marks.`)
+  const q=fromMarks?tr(`حذف تكليفات «${coLabel(key)}» من Check (${L.length})؟ المساق نفسه يبقى، لأنه من Grade.`,`Delete the assignments of «${coLabel(key)}» from Check (${L.length})? The course itself stays: it comes from Grade.`)
     :tr(`حذف المساق «${coLabel(key)}» وتكليفاته (${L.length}) من Check؟`,`Delete the course «${coLabel(key)}» and its assignments (${L.length}) from Check?`);
-  if(fromMarks&&!L.length){toast(tr('لا تكليفات في هذا المساق. المساق نفسه يُحذف من Marks.','No assignments in this course. The course itself is deleted in Marks.'));return}
+  if(fromMarks&&!L.length){toast(tr('لا تكليفات في هذا المساق. المساق نفسه يُحذف من Grade.','No assignments in this course. The course itself is deleted in Grade.'));return}
   if(!sure&&!await ask(q,[['y',tr('حذف','Delete'),'danger']]))return;
   const ids=new Set(L.map(b=>b.id));S.batches=S.batches.filter(b=>!ids.has(b.id));if(ids.has(S.b)){S.b=null;S.cur=null}if(UI.co===key&&!fromMarks)UI.co=null;
   save();if(!S.batches.length)await wipe();runAll();renderAll();toast(t('deleted'))}
@@ -171,7 +171,7 @@ function renderPanel(){const p=$('#panel'),B0=curB(),s=curSt(),sp=S.pair!=null&&
 function asgPanel(b){const{cnt}=rows(),all=S.subs.length,zeros=S.subs.filter(s=>s.g&&s.g.zero).length,pr=prog(),nHigh=S.subs.filter(s=>res(s.id).level==='high').length,nUn=S.subs.filter(s=>isUnread(res(s.id))&&!imgOnly(s)).length;
   const lvl=['high','rev','low','none'].filter(k=>k!=='none'||cnt.none).map(k=>`<span><i style="background:${LVC[k]}"></i>${esc(t('lv')[k])}</span><span>${S.subs.filter(s=>res(s.id).level===k).length}</span>`).join('');
   let h=SEC((b.course?b.course+' · ':'')+b.name,INF(t('disc')),`<div class="cnts">${lvl}${S.subs.some(s=>res(s.id).disc)?`<span><i style="background:#b07800"></i>${esc(t('fDisc'))}</span><span>${S.subs.filter(s=>res(s.id).disc).length}</span>`:''}</div>
-    <div class="cnts" style="border-top:1px solid var(--line);padding-top:8px"><span>${esc(tr('بقرار أو درجة','With a decision or mark'))}</span><span>${pr.done}/${pr.all}</span><span>${esc(t('zerosN'))}</span><span>${zeros}</span>${pr.img?`<span>${esc(tr('مصوّر، يُصحَّح في Grade','Images, graded in Grade'))}</span><span>${pr.img}</span>`:''}</div>`,'a-sum');
+    <div class="cnts" style="border-top:1px solid var(--line);padding-top:8px"><span>${esc(tr('بقرار أو درجة','With a decision or mark'))}</span><span>${pr.done}/${pr.all}</span><span>${esc(t('zerosN'))}</span><span>${zeros}</span>${pr.img?`<span>${esc(tr('مصوّر، يُصحَّح في Draw','Images, graded in Draw'))}</span><span>${pr.img}</span>`:''}</div>`,'a-sum');
   h+=SEC(tr('الأصفار','Zeros'),INF(tr('ترجع أي طالب من لوحته: «مسح القرار».','Undo any student from their panel: “Clear decision”.')),`<div class="acts"><button class="s-btn w" data-act="zHigh" data-tk="zHighK"><span>${esc(t('zHigh'))}</span><span class="n">${nHigh}</span></button><button class="s-btn w" data-act="zUn" data-tk="zUnK"><span>${esc(t('zUn'))}</span><span class="n">${nUn}</span></button></div>`,'a-zero');
   h+=SEC(tr('التصحيح','Marking'),INF(tr(`اختر طالبًا من لوحة التنقل، ثم مستوى الجودة (أو الأرقام 1–5). العلامة من ${fmt(gF(gcfg(b)))}؛ القيم والخصومات وبنود التعليمات في إعدادات التكليف.`,`Choose a student in the Navigator, then a quality level (or keys 1–5). Out of ${fmt(gF(gcfg(b)))}; values, deductions and instruction items are in the assignment settings.`)),'','a-mark');
   return h}
@@ -208,7 +208,7 @@ function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#cTitle').text
   const s=curSt();if(!s){w.innerHTML=`<div class="wpad wempty"><div class="s-hint">${esc(tr('اختر طالبًا من لوحة التنقل.','Choose a student in the Navigator.'))}</div></div>`;return}
   const r=res(s.id);let pi=0;
   w.innerHTML=`<div class="wpad"><div class="wcol"><div class="whead"><span class="small">${r.words} ${esc(t('words'))}</span></div>
-    <div class="txt ${UI.showA?'':'hideA'} ${UI.showH?'':'hideH'}" id="txt">${r.paras.map(p=>{pi++;return`<div class="para ${p.short?'short':''}"><div class="ps"${T(t('paraScore'),'')}><b>${p.score??'—'}</b><div class="bar"><i style="width:${p.score||0}%;background:${lvColor(p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low')}"></i></div></div><div class="pt" dir="auto"><span class="fn">${esc(t('para'))} ${pi}${s.files.length>1||s.quiz?' · '+esc(p.f):''}${p.lang==='en'?' · English':p.short?' · '+esc(t('short')):''}${p.hzOff?' · '+esc(t('hzP')):''}</span>${marks(p.t,p.hits)}</div></div>`}).join('')||`<div class="s-hint" style="padding:24px 0">${esc(imgOnly(s)?tr('لا نص: الملفات صور أو PDF ممسوح. صحّحه في Grade.','No text: the files are images or a scanned PDF. Grade it in Grade.'):t('noText'))}</div>`}</div>${galHtml(s)}</div></div>`;fillThumbs(w)}
+    <div class="txt ${UI.showA?'':'hideA'} ${UI.showH?'':'hideH'}" id="txt">${r.paras.map(p=>{pi++;return`<div class="para ${p.short?'short':''}"><div class="ps"${T(t('paraScore'),'')}><b>${p.score??'—'}</b><div class="bar"><i style="width:${p.score||0}%;background:${lvColor(p.score>=SET.th.high?'high':p.score>=SET.th.rev?'rev':'low')}"></i></div></div><div class="pt" dir="auto"><span class="fn">${esc(t('para'))} ${pi}${s.files.length>1||s.quiz?' · '+esc(p.f):''}${p.lang==='en'?' · English':p.short?' · '+esc(t('short')):''}${p.hzOff?' · '+esc(t('hzP')):''}</span>${marks(p.t,p.hits)}</div></div>`}).join('')||`<div class="s-hint" style="padding:24px 0">${esc(imgOnly(s)?tr('لا نص: الملفات صور أو PDF ممسوح. صحّحه في Draw.','No text: the files are images or a scanned PDF. Grade it in Draw.'):t('noText'))}</div>`}</div>${galHtml(s)}</div></div>`;fillThumbs(w)}
 function emptyHtml(){return `<div class="wpad wempty"><div class="drop" id="drop"><div class="row" style="gap:4px"><h2>${esc(t('emptyH'))}</h2>${INF(t('emptyD')+' — '+t('tDocx')+': '+t('tDocxD')+' · '+t('tHtml')+': '+t('tHtmlD')+' · '+t('tPdf')+': '+t('tPdfD')+' · '+t('tTxt')+': '+t('tTxtD')+'. '+t('tip'))}</div>
   <div class="row"><button class="btn dark" data-act="import">${Studio.ic('download')}${esc(t('choose'))}</button></div>
   <label class="chk"><input type="checkbox" id="keepQ" ${SET.keep?'checked':''}> ${esc(t('setKeep'))}</label></div></div>`}
@@ -237,7 +237,7 @@ function setQuick(i){const s=curSt(),B0=curB();if(!s||!B0||imgOnly(s))return;con
   if(g.q===i)delete g.q;else g.q=i;save();renderNav();renderPanel();updInfo();remindMarks();
   if(g.q===i&&gcfg(B0).qNext!==false){const{L2}=rows(),k=L2.findIndex(x=>x.s.id===s.id),nx=L2.slice(k+1).find(x=>!imgOnly(x.s));if(nx)setTimeout(()=>{if(curSt()===s)openStudent(nx.s.id)},260)}}
 function setZero(on){const s=curSt();if(!s)return;if(on)s.g=Object.assign({},s.g,{zero:'manual',why:''});else s.g={};save();renderNav();renderPanel();updInfo();remindMarks()}
-/* ---------- Studio bus: marks to Marks (organize-inbox/marks-in.json; see handoff/STUDIO_BUS_v1.md) ---------- */
+/* ---------- Studio bus: marks to Grade (organize-inbox/marks-in.json; see handoff/STUDIO_BUS_v1.md) ---------- */
 const BUS_IN='marks-in.json',BUS_IDX='marks-index.json';
 const mkRows=()=>S.subs.filter(s=>!imgOnly(s)||(s.g&&s.g.zero)).map(s=>({s,g:gradeOf(s)})).filter(x=>x.g.m!=null).map(({s,g})=>({sid:s.sid||'',name:s.name,mark:g.m}));
 const mkSig=rows=>rows.map(r=>r.sid+':'+r.name+':'+r.mark).join('|');
@@ -249,17 +249,17 @@ function remindMarks(){updMarksBtn();const B0=curB();if(!B0||reminded.has(B0.id)
   toast(tr('اكتمل قرار كل الطلاب في التكليف','Every student in the assignment has a decision'),[[Studio.t('toMarks'),sendMarks]])}
 async function ghTry(fn){for(let k=0;k<3;k++){try{return await fn()}catch(e){if((e.status!==409&&e.status!==422)||k===2)throw e}}}
 async function pushBatch(b){await ghTry(async()=>{const f=await Studio.ghFile(BUS_IN);let o={batches:[]};try{if(f.text)o=JSON.parse(f.text)}catch(e){}o.batches=(o.batches||[]).filter(x=>x.id!==b.id);
-  /* a newer batch for the same assignment supersedes older ones Marks has not applied yet */
+  /* a newer batch for the same assignment supersedes older ones Grade has not applied yet */
   o.batches=o.batches.filter(x=>!(x.done==null&&x.from==='Check'&&x.ex&&b.ex&&x.ex.name===b.ex.name&&x.course===b.course&&JSON.stringify(x.link||null)===JSON.stringify(b.link||null)));
   const old=Date.now()-30*864e5;o.batches=o.batches.filter(x=>!(x.done&&Date.parse(x.done.at||0)<old));o.batches.push(b);
-  return Studio.ghPut(BUS_IN,JSON.stringify(o,null,1),f.sha,'Check → Marks: '+(b.ex&&b.ex.name||''))})}
+  return Studio.ghPut(BUS_IN,JSON.stringify(o,null,1),f.sha,'Check → Grade: '+(b.ex&&b.ex.name||''))})}
 async function retryPending(){if(!navigator.onLine||!Studio.gh().token)return;let ch=false;for(const b of S.batches){if(!b.mkPend)continue;try{await pushBatch(b.mkPend);b.mkSent={at:b.mkPend.at,sig:b.mkPend.sig,n:b.mkPend.rows.length};delete b.mkPend;ch=true}catch(e){}}if(ch){save();renderNav()}}
 addEventListener('online',()=>setTimeout(retryPending,1500));
 function sendMarks(){const B0=curB();if(!B0){toast(tr('اختر تكليفًا أولًا','Choose an assignment first'));return}
   const rows2=mkRows(),pr=prog(),F=gF(gcfg(B0));
   const m=modal(`<div class="mh"><h2>${esc(Studio.t('toMarks'))}</h2><button class="ib" id="kX"${T(t('close'),'')}>${ic('close')}</button></div>
-   <div dir="auto">${esc((B0.course?B0.course+' · ':'')+B0.name)}</div><div class="small">${esc(tr(`${rows2.length} من ${S.subs.length} طالبًا لهم قرار أو درجة؛ تُرسل درجاتهم فقط (الأصفار تُرسل 0)، من ${fmt(F)}.`,`${rows2.length} of ${S.subs.length} students have a decision or mark; only theirs are sent (zeros as 0), out of ${fmt(F)}.`))}${pr.img?esc(tr(` ${pr.img} تسليم مصوّر يُرسل من Grade.`,` ${pr.img} image-only submissions are sent from Grade.`)):''}</div>
-   <div class="fld"><span class="lab">${esc(tr('العمود في Marks','Column in Marks'))} ${INF(tr('يُربط التكليف بعموده مرة واحدة. بلا ربط، يسألك Marks عن العمود عند الاستلام. تصل الدرجات إلى Marks عند فتحه، ولا يكتب فوق درجة أدخلتها بيدك دون أن يسألك.','The assignment is linked to its column once. Without a link, Marks asks for the column when it receives the marks. The marks arrive when you open Marks, and it never writes over a mark you typed without asking.'))}</span><div class="row"><button class="btn" id="kPick" style="flex:1;justify-content:flex-start">${esc(B0.mk?(B0.mk.cname+' · '+B0.mk.colname):tr('اختر المساق والعمود…','Choose the course and column…'))}</button>${B0.mk?`<button class="ib" id="kUnlink"${T(tr('إلغاء الربط','Unlink'),'')}>${ic('close')}</button>`:''}</div>
+   <div dir="auto">${esc((B0.course?B0.course+' · ':'')+B0.name)}</div><div class="small">${esc(tr(`${rows2.length} من ${S.subs.length} طالبًا لهم قرار أو درجة؛ تُرسل درجاتهم فقط (الأصفار تُرسل 0)، من ${fmt(F)}.`,`${rows2.length} of ${S.subs.length} students have a decision or mark; only theirs are sent (zeros as 0), out of ${fmt(F)}.`))}${pr.img?esc(tr(` ${pr.img} تسليم مصوّر يُرسل من Draw.`,` ${pr.img} image-only submissions are sent from Draw.`)):''}</div>
+   <div class="fld"><span class="lab">${esc(tr('العمود في Grade','Column in Grade'))} ${INF(tr('يُربط التكليف بعموده مرة واحدة. بلا ربط، يسألك Grade عن العمود عند الاستلام. تصل الدرجات إلى Grade عند فتحه، ولا يكتب فوق درجة أدخلتها بيدك دون أن يسألك.','The assignment is linked to its column once. Without a link, Grade asks for the column when it receives the marks. The marks arrive when you open Grade, and it never writes over a mark you typed without asking.'))}</span><div class="row"><button class="btn" id="kPick" style="flex:1;justify-content:flex-start">${esc(B0.mk?(B0.mk.cname+' · '+B0.mk.colname):tr('اختر المساق والعمود…','Choose the course and column…'))}</button>${B0.mk?`<button class="ib" id="kUnlink"${T(tr('إلغاء الربط','Unlink'),'')}>${ic('close')}</button>`:''}</div>
    <div class="small" id="kHint"></div></div>
    <div class="row"><span class="sp"></span><button class="btn dark" id="kSend" ${rows2.length?'':'disabled'}>${Studio.ic('send')}${esc(tr('إرسال','Send'))}</button></div>`);
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -268,14 +268,14 @@ function sendMarks(){const B0=curB();if(!B0){toast(tr('اختر تكليفًا �
     if(b.id==='kPick'){if(!Studio.gh().token){toast(tr('أضف مفتاح GitHub من ≡ ← الإعدادات','Add the GitHub key in ≡ → Settings'));return}
       b.disabled=true;let idx=null;try{const f=await Studio.ghFile(BUS_IDX);idx=f.text?JSON.parse(f.text):null}catch(err){}b.disabled=false;
       const cols=[];(idx&&idx.courses||[]).forEach(c=>(c.cols||[]).forEach(col=>cols.push({v:c.id+'|'+col.id,t:(c.name||c.code||'')+' · '+(col.name||'')+(col.max?' ('+col.max+')':''),c,col})));
-      if(!cols.length){$('#kHint',m).textContent=tr('لم تصل قائمة المساقات من Marks بعد. افتح Marks مرة بعد تحديثه لينشرها، أو أرسل بلا ربط.','The course list from Marks has not arrived yet. Open Marks once after its update so it publishes it, or send without a link.');return}
+      if(!cols.length){$('#kHint',m).textContent=tr('لم تصل قائمة المساقات من Grade بعد. افتح Grade مرة بعد تحديثه لينشرها، أو أرسل بلا ربط.','The course list from Grade has not arrived yet. Open Grade once after its update so it publishes it, or send without a link.');return}
       Studio.select(b,cols,B0.mk?B0.mk.course+'|'+B0.mk.col:'',(v,it)=>{B0.mk={course:it.c.id,col:it.col.id,cname:it.c.name||it.c.code||'',colname:it.col.name||''};save();b.textContent=B0.mk.cname+' · '+B0.mk.colname;renderNav()});return}
     if(b.id==='kSend'){const r=mkRows();if(!r.length)return;
       const batch={id:bid()+bid(),from:'Check',ver:APP_VER,at:new Date().toISOString(),course:B0.course||'',ex:{name:B0.name,short:''},link:B0.mk?{course:B0.mk.course,col:B0.mk.col,cname:B0.mk.cname,colname:B0.mk.colname}:null,max:F,rows:r,done:null};
       batch.sig=mkSig(r);
       if(!Studio.gh().token){toast(tr('أضف مفتاح GitHub من ≡ ← الإعدادات','Add the GitHub key in ≡ → Settings'));return}
       b.disabled=true;b.textContent=tr('جارٍ الإرسال…','Sending…');
-      try{await pushBatch(batch);B0.mkSent={at:batch.at,sig:batch.sig,n:r.length};delete B0.mkPend;save();m.remove();renderNav();toast(tr(`أُرسلت درجات ${r.length} طالبًا إلى Marks`,`Sent ${r.length} marks to Marks`))}
+      try{await pushBatch(batch);B0.mkSent={at:batch.at,sig:batch.sig,n:r.length};delete B0.mkPend;save();m.remove();renderNav();toast(tr(`أُرسلت درجات ${r.length} طالبًا إلى Grade`,`Sent ${r.length} marks to Grade`))}
       catch(err){B0.mkPend=batch;save();m.remove();renderNav();toast(tr('تعذّر الإرسال الآن؛ سيُعاد تلقائيًا عند توفر الإنترنت','Could not send now; it will retry when online'))}}})}
 
 /* ---------- assignment settings: name, course, hand-in rules, release date, marking ---------- */

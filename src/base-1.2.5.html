@@ -2,7 +2,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Check — same design system as Grade: control height 40, radius 8, sizes 24/15/12, Inter + IBM Plex Sans Arabic, Lucide 18 px icons.
+/* Check — same design system as Draw: control height 40, radius 8, sizes 24/15/12, Inter + IBM Plex Sans Arabic, Lucide 18 px icons.
    Two faces: Arabic (RTL) and English (LTR); the whole layout mirrors. */
 :root{--bg:#e8e8e6;--ink:#222224;--mute:#6b6b6e;--line:#d1d1ce;--card:#f1f1ef;--field:#f1f1ef;--p3:#dce6dc;--btn:#2c2c2e;--btnink:#f1f1ef;--ok:#2f8a4a;--warn:#b4691b;--bad:#c0392b;
   --ai:rgba(214,58,46,.16);--aiu:#d63a2e;--hu:rgba(47,138,74,.16);--huu:#2f8a4a;--sim:rgba(31,91,216,.14);--simu:#1f5bd8;--disc:rgba(176,120,0,.14);--discu:#8a5f00;
@@ -941,7 +941,7 @@ ar:{dir:'rtl',
   cDec:'القرار',zerosN:'أصفار',zComply:'صفر لغير الملتزمين',zComplyD:'يعطي صفر لكل من ينقصه ملف من شروط التسليم (من إعدادات التكليف)',zComplyQ:n=>'إعطاء صفر لـ '+n+' طالب لم يلتزم بشروط التسليم؟',
   needDocx:'ملف Word (docx)',needPptx:'ملف عرض (pptx أو odp)',needPhotos:(h,n)=>'صور كاميرا '+h+' من '+n,needNoPdf:'سلّم PDF وحده',comply:'ملتزم بشروط التسليم',
   reqH:'شروط التسليم',reqD:'من لا يلتزم يظهر في «صفر لغير الملتزمين».',reqDocx:'ملف Word (docx) مطلوب',reqPptx:'ملف عرض PowerPoint مطلوب (pptx أو odp)',reqNoPdf:'لا يُقبل PDF وحده',reqPhotos:'أقل عدد لصور الكاميرا (مراحل العمل)',quizNoReq:'اختبار: لا توجد شروط ملفات.',
-  decHint:'القرار: صفر مع السبب، أو فاضي. التقييم الحقيقي في Grade.',quizInfo:(d,st)=>'الاختبار: المدة '+d+' · الحالة '+st,quizK:'اختبار',noAns:'بدون إجابة',
+  decHint:'القرار: صفر مع السبب، أو فاضي. التقييم الحقيقي في Draw.',quizInfo:(d,st)=>'الاختبار: المدة '+d+' · الحالة '+st,quizK:'اختبار',noAns:'بدون إجابة',
   expZeros:'قائمة الأصفار (CSV)',expZerosD:'أسماء المصفّرين وأرقامهم وسبب كل صفر — للاختبارات: أدخل الأصفار من «التصحيح اليدوي» حسب السؤال.',
   PX:{slides:(n,k)=>n+' شريحة'+(k?' · ملاحظات متحدث في '+k:''),noRec:a=>'ما في سجل تحرير'+(a?' ('+a+')':'')+': الملف مصدّر من أداة أخرى، فما بنعرف وقت العمل.',fast:(m,n,p)=>m+' دقيقة تحرير لـ '+n+' شريحة = '+p+' دقيقة للشريحة: سريع جداً، على الأغلب انعمل بأداة توليد أو انلصق جاهز.',time:(m,n,p)=>m+' دقيقة تحرير لـ '+n+' شريحة = '+p+' دقيقة للشريحة.',
     rev:n=>'انحفظ '+n+' مرة.',gen:g=>'بصمة '+g+' داخل الملف: صُمّم هناك وصُدّر.',credit:c=>'أثر قالب جاهز داخل الملف: «'+c+'».',colon:p=>p+'٪ من الأسطر بصيغة «عنوان: شرح»: بنية منتظمة نمطية في المحتوى المولّد.',
@@ -977,7 +977,7 @@ ar:{dir:'rtl',
   curAsg:'التكليف الحالي',delB:'حذف التكليف',confirmDelB:'حذف التكليف وكل نتائجه من الجهاز؟',setHz:'أوزان آثار أداة الأنسنة (نقاط لكل مرة · الحد)',
   imgin:'صورة داخل النص: تُفحص بياناتها فقط، لا محتواها',brokenF:'نص الـ PDF تالف: الحروف مقروءة غلط بسبب ترميز الخط (غالباً Word 2010 مع خط Simplified Arabic). لم يُحسب له مؤشر — اطلب ملف Word.',hzP:'آثار أنسنة',hzOffR:'لم تُحتسب: على الأغلب أضافتها أداة أنسنة',
   HZ:{hzmix:'نفس الكلمة صح ومرة غلط',hzkbd:'أخطاء بين حروف متباعدة على الكيبورد',hzglyph:'حروف شبيهة من أبجديات أخرى',hzeven:'أخطاء موزعة بانتظام',hzclash:'عبارات جاهزة مع أخطاء كثيرة'},
-  disc:'النتيجة مؤشر يساعدك تقرر مين تراجع، وليست دليلاً أو حكماً. القرار النهائي لك؛ والتقييم الحقيقي في Grade.',
+  disc:'النتيجة مؤشر يساعدك تقرر مين تراجع، وليست دليلاً أو حكماً. القرار النهائي لك؛ والتقييم الحقيقي في Draw.',
   import:'استيراد',importD:'ملف ZIP من المودل (عرض جميع التسليمات ← تنزيل جميع التسليمات) أو ملفات منفردة',list:'النتائج',listD:'ترتيب الطلاب حسب المؤشر',sim:'التشابه',simD:'التشابه بين نصوص الطلاب',
   lang:'English',langD:'تبديل لغة الواجهة',theme:'المظهر',themeD:'فاتح أو داكن',settings:'الإعدادات',settingsD:'العبارات والأوزان والعتبات والحفظ',export:'تصدير',exportD:'CSV أو تقرير PDF',
   emptyH:'افحص تسليمات الطلاب',emptyD:'اسحب ملف ZIP هنا أو اختره. كل المعالجة داخل هذا الجهاز، والملفات لا تخرج منه.',choose:'اختيار ملفات',sample:'جرّب عيّنة',
@@ -1024,7 +1024,7 @@ en:{dir:'ltr',
   cDec:'Decision',zerosN:'Zeros',zComply:'Zero for non-compliant',zComplyD:'Gives 0 to everyone missing a required file (Assignment settings)',zComplyQ:n=>'Give 0 to '+n+' student(s) who did not follow the submission rules?',
   needDocx:'Word file (docx)',needPptx:'Slides file (pptx or odp)',needPhotos:(h,n)=>'camera photos '+h+' of '+n,needNoPdf:'PDF only',comply:'Follows the submission rules',
   reqH:'Submission rules',reqD:'Anyone who does not follow them appears under «Zero for non-compliant».',reqDocx:'Word file (docx) required',reqPptx:'Slides file required (pptx or odp)',reqNoPdf:'PDF alone is not accepted',reqPhotos:'Minimum camera photos (work stages)',quizNoReq:'Quiz: no file rules.',
-  decHint:'Decision: 0 with the reason, or blank. Real marking happens in Grade.',quizInfo:(d,st)=>'Quiz: time '+d+' · state '+st,quizK:'Quiz',noAns:'No answer',
+  decHint:'Decision: 0 with the reason, or blank. Real marking happens in Draw.',quizInfo:(d,st)=>'Quiz: time '+d+' · state '+st,quizK:'Quiz',noAns:'No answer',
   expZeros:'Zeros list (CSV)',expZerosD:'Names, IDs and the reason for each 0 — for quizzes, enter the zeros in «Manual grading» by question.',
   PX:{slides:(n,k)=>n+' slides'+(k?' · speaker notes on '+k:''),noRec:a=>'No editing record'+(a?' ('+a+')':'')+': exported from another tool, so working time is unknown.',fast:(m,n,p)=>m+' editing min for '+n+' slides = '+p+' min per slide: very fast, most likely made with a generator or pasted.',time:(m,n,p)=>m+' editing min for '+n+' slides = '+p+' min per slide.',
     rev:n=>'Saved '+n+' times.',gen:g=>g+' trace inside the file: designed there and exported.',credit:c=>'Ready-made template trace: «'+c+'».',colon:p=>p+'% of lines are «Title: explanation»: a regular pattern typical of generated content.',
@@ -1060,7 +1060,7 @@ en:{dir:'ltr',
   curAsg:'Current assignment',delB:'Delete assignment',confirmDelB:'Delete the assignment and all its results from this device?',setHz:'Humanizer trace weights (points per hit · max)',
   imgin:'Image inside the text: only its data is checked, not its content',brokenF:'Broken PDF text: letters are read wrongly because of the font map (usually Word 2010 with Simplified Arabic). No score — ask for a Word file.',hzP:'humanizer traces',hzOffR:'Not counted: probably added by a humanizer tool',
   HZ:{hzmix:'Same word right and wrong',hzkbd:'Slips between far-apart keys',hzglyph:'Look-alike letters from other alphabets',hzeven:'Evenly spaced errors',hzclash:'Stock phrases with many errors'},
-  disc:'The score is an indicator to help you decide whom to review — not proof or a verdict. The decision is yours; real marking happens in Grade.',
+  disc:'The score is an indicator to help you decide whom to review — not proof or a verdict. The decision is yours; real marking happens in Draw.',
   import:'Import',importD:'A Moodle ZIP (View all submissions → Download all submissions) or single files',list:'Results',listD:'Students ranked by score',sim:'Similarity',simD:'Similarity between students\' texts',
   lang:'العربية',langD:'Switch the interface language',theme:'Theme',themeD:'Light or dark',settings:'Settings',settingsD:'Phrases, weights, thresholds and saving',export:'Export',exportD:'CSV or PDF report',
   emptyH:'Check student submissions',emptyD:'Drop a ZIP here or choose it. Everything runs on this device; files never leave it.',choose:'Choose files',sample:'Try a sample',
@@ -1105,7 +1105,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const SET_DEF=()=>({v:2,lv:1,discT:DEF_DISC_T,discV:DEF_DISC_V,neg:DEF_NEG,phrEn:DEF_PHRASES_EN,phr:DEF_PHRASES,hum:DEF_HUMAN,w:clone(DEF_W),tech:clone(DEF_TECH),hz:clone(HZ_PTS),th:clone(DEF_TH),keep:true});
 let SET=SET_DEF();
 const UI={lang:'ar',theme:'light',sort:'score',dir:-1,filter:'all',q:'',showA:true,showH:true};
-/* every import is an assignment (تكليف) that belongs to a course (مساق), like exercises in Grade */
+/* every import is an assignment (تكليف) that belongs to a course (مساق), like exercises in Draw */
 const S={batches:[],b:null,view:'empty',cur:null,pair:null};
 const curB=()=>S.batches.find(x=>x.id===S.b)||null;
 Object.defineProperty(S,'subs',{get(){const b=curB();return b?b.subs:[]},set(v){const b=curB();if(b)b.subs=v}});
@@ -1132,7 +1132,7 @@ function imgTwins(){const m=new Map();for(const s of S.subs){s.imgTwin=[];for(co
   for(const set of m.values())if(set.size>1)for(const s of set)for(const o of set)if(o!==s&&!s.imgTwin.includes(o.name))s.imgTwin.push(o.name)}
 function runAll(){imgTwins();const c=ctx();SIM=similarity(S.subs.filter(s=>s.files.some(f=>f.paras&&f.paras.length)));R.clear();for(const s of S.subs)R.set(s.id,scoreSub(s,c))}
 const res=id=>R.get(id);
-/* ---------- decisions: Check only detects and gives 0 (with the reason); real marking happens in Grade ---------- */
+/* ---------- decisions: Check only detects and gives 0 (with the reason); real marking happens in Draw ---------- */
 const G_DEF=()=>({req:{docx:false,pptx:false,photos:0,noPdfOnly:false},released:''});
 const gcfg=b=>{b=b||curB();if(!b)return G_DEF();const g=b.grade||{};b.grade={req:Object.assign(G_DEF().req,g.req||{}),released:g.released||''};return b.grade};
 const hasReq=b=>{const q=gcfg(b).req;return !!(q.docx||q.pptx||+q.photos||q.noPdfOnly)};
@@ -1159,7 +1159,7 @@ function busy(msg){const m=modal(`<h2 id="bt">${esc(msg)}</h2><div class="prog">
 const T=(n,d)=>` data-tip="${esc(n+'|'+(d||''))}" aria-label="${esc(n)}"`;
 const tick=()=>new Promise(r=>setTimeout(r,0));
 
-/* tooltips: hover (mouse) after 0.4 s or long press 0.5 s, like Grade */
+/* tooltips: hover (mouse) after 0.4 s or long press 0.5 s, like Draw */
 let tipT=0,tipFor=null,lp=null,suppress=false;
 function tipEl(){let x=$('#tip');if(!x){x=document.createElement('div');x.id='tip';x.className='tip';x.hidden=true;document.body.appendChild(x)}return x}
 function showTip(el){if(!el.isConnected)return;const s=el.dataset.tip||'',i=s.indexOf('|'),a=i<0?s:s.slice(0,i),b=i<0?'':s.slice(i+1),x=tipEl();x.innerHTML=`<b>${esc(a)}</b>${esc(b)}`;x.hidden=false;
