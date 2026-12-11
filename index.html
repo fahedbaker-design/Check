@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Check</title>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.17.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.18.0">
 <style>
 /* Check 2 on Studio Core. Workspace: one full-width card (text / similarity) between the top band and the toolbar.
    Navigator (start): course → assignments → students. Properties (end): the open student, or the assignment summary. */
@@ -241,8 +241,8 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
   <input type="file" id="fMoodle" accept=".csv,text/csv" hidden>
   <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pptx,.odp,.key,.pdf,.txt,.csv,.jpg,.jpeg,.png,.heic,.webp,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,text/html,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 </div>
-<script src="../Studio-core/1/icons.js?v=1.17.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.17.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.18.0"></script>
+<script src="../Studio-core/1/studio.js?v=1.18.0"></script>
 <script>
 /* ================= Check — analysis engine (pure; no DOM) =================
    Every score is an indicator that helps the teacher decide whom to review; never proof. */
@@ -983,7 +983,7 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],form
 'use strict';
 /* Check 2 — on Studio Core. The engine (analysis, readers) is unchanged from 1.2.5; the interface follows the Studio layout:
    Navigator (institution › term › course tree → assignment → students), workspace card (text / similarity), Properties (student, pair, assignment), Toolbar. */
-const APP_VER='2.8.1';
+const APP_VER='2.9.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1376,7 +1376,7 @@ function fileProblem(f){if(f.err)return f.err;if(f.kind==='quiz'&&(!f.paras||!f.
 /* ---------- settings ---------- */
 function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
   const cb=null;
-  const m=modal(`<div class="mh"><h2>${esc(t('setH'))}</h2><button class="ib" id="sX"${T(t('saveClose'),'')}>${ic('close')}</button></div>
+  const body=(`
    ${cb?`<h3>${esc(t('curAsg'))}</h3><div class="row" style="align-items:flex-end"><label style="flex:0 1 180px">${esc(t('course'))}<input type="text" id="sCo" value="${esc(cb.course||'')}"></label><label style="flex:1 1 220px">${esc(t('asg'))}<input type="text" id="sNm" value="${esc(cb.name)}" dir="auto"></label><button class="btn danger" id="sDelB">${ic('trash')}${esc(t('delB'))}</button></div>`:''}
    ${Studio.setRow({label:t('setKeep'),info:t('setKeepD'),end:Studio.sw(SET.keep,'id="sKeep"')})}
    <h3>${esc(t('setTh'))}</h3><div class="row"><label>${esc(t('thRev'))}<input type="number" id="thR" value="${SET.th.rev}" min="1" max="99" style="width:100px"></label><label>${esc(t('thHigh'))}<input type="number" id="thH" value="${SET.th.high}" min="1" max="100" style="width:100px"></label></div>
@@ -1390,17 +1390,20 @@ function openSettings(){const W=SET.w,TK=t('TK'),S2=t('S');
    <h3>${esc(t('setHz'))}</h3><div class="wgrid"><span></span><span class="hd">${esc(t('perHit'))}</span><span class="hd">${esc(t('cap'))}</span>${Object.keys(HZ_PTS).map(k=>`<span>${esc(t('HZ')[k])}</span><input type="number" data-h="${k}" data-i="0" value="${SET.hz[k][0]}"><input type="number" data-h="${k}" data-i="1" value="${SET.hz[k][1]}">`).join('')}</div>
    <h3>${esc(t('setT'))}</h3><div class="wgrid" style="grid-template-columns:1fr 84px">${Object.keys(DEF_TECH).map(k=>`<span>${esc(TK[k]||k)}</span><input type="number" data-t="${k}" value="${SET.tech[k]}">`).join('')}</div>
    <div class="row"><button class="btn" id="sReset">${esc(t('reset'))}</button><span class="sp"></span><button class="btn danger" id="sWipe">${ic('trash')}${esc(t('clearData'))}</button></div>
-   ${Studio.keyRow()}<div class="small">${esc(t('ver'))} ${APP_VER}</div>`);
-  Studio.apply(m);m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();Studio.ghKey({onSave:async()=>{idxErr='';const r=k.closest('.s-keyrow');if(r){r.outerHTML=Studio.keyRow()}await loadIdx();renderNav()}})},true);
+   `);
+  Studio.settings({body,onOpen:m=>{let ct=0;const veil=m.closest('.s-veil');
+  veil.addEventListener('click',e=>{if(e.target===veil||e.target.closest('[data-x]'))commit()},true);
+  m.addEventListener('change',()=>commit());m.addEventListener('input',()=>{clearTimeout(ct);ct=setTimeout(commit,500)});
+  m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();commit();Studio.ghKey({back:true,onSave:async()=>{idxErr='';await loadIdx();renderNav()}})},true);
   const commit=()=>{const n=(v,d)=>{v=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632));return isNaN(v)?d:v};
     SET.th.rev=clamp(n($('#thR',m).value,40),1,99);SET.th.high=clamp(n($('#thH',m).value,65),SET.th.rev+1,100);SET.phr=$('#sPhr',m).value;SET.neg=$('#sNeg',m).value;SET.discT=$('#sDiscT',m).value;SET.discV=$('#sDiscV',m).value;SET.phrEn=$('#sPhrEn',m).value;SET.hum=$('#sHum',m).value;
     m.querySelectorAll('[data-w]').forEach(i=>{SET.w[i.dataset.w][+i.dataset.i]=n(i.value,DEF_W[i.dataset.w][+i.dataset.i])});m.querySelectorAll('[data-h]').forEach(i=>{SET.hz[i.dataset.h][+i.dataset.i]=n(i.value,HZ_PTS[i.dataset.h][+i.dataset.i])});m.querySelectorAll('[data-t]').forEach(i=>{SET.tech[i.dataset.t]=n(i.value,DEF_TECH[i.dataset.t])});
     if(cb){cb.course=$('#sCo',m).value.trim();cb.name=$('#sNm',m).value.trim()||cb.name;save()}const k=$('#sKeep',m).classList.contains('on');if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave();runAll();render()};
   m.addEventListener('click',async e=>{const b=e.target.closest('button');if(e.target===m){commit();return}if(!b)return;
     if(b.id==='sX'){commit();m.remove()}
-    if(b.id==='sReset'){const k=SET.keep;SET=SET_DEF();SET.keep=k;setSave();m.remove();runAll();render();openSettings()}
-    if(b.id==='sWipe'){if(await ask(t('confirmClear'),[['y',t('clearData'),'danger']])){await wipe();S.batches=[];S.b=null;R.clear();S.view='empty';m.remove();render();toast(t('deleted'))}}
-    if(b.id==='sDelB'){const cb=curB();if(cb&&await ask(t('confirmDelB')+' «'+cb.name+'»',[['y',t('delB'),'danger']])){S.batches=S.batches.filter(x=>x.id!==cb.id);S.b=S.batches[0]?S.batches[0].id:null;save();if(!S.batches.length)await wipe();runAll();m.remove();S.view=S.batches.length?'list':'empty';render();toast(t('deleted'))}}})}
+    if(b.id==='sReset'){const k=SET.keep;SET=SET_DEF();SET.keep=k;setSave();Studio.closeSheet();runAll();render();openSettings()}
+    if(b.id==='sWipe'){if(await ask(t('confirmClear'),[['y',t('clearData'),'danger']])){await wipe();S.batches=[];S.b=null;R.clear();S.view='empty';Studio.closeSheet();render();toast(t('deleted'))}}
+    if(b.id==='sDelB'){const cb=curB();if(cb&&await ask(t('confirmDelB')+' «'+cb.name+'»',[['y',t('delB'),'danger']])){S.batches=S.batches.filter(x=>x.id!==cb.id);S.b=S.batches[0]?S.batches[0].id:null;save();if(!S.batches.length)await wipe();runAll();Studio.closeSheet();S.view=S.batches.length?'list':'empty';render();toast(t('deleted'))}}})}})}
 
 
 /* ---------- export ---------- */
@@ -1832,11 +1835,10 @@ async function openImg(i){const s=curSt();if(!s)return;const L2=imgsOf(s).filter
 /* ---------- menu, shortcuts ---------- */
 function openMenu(btn){const dark=Studio.theme()==='dark',en=Studio.lang()==='en';
   Studio.pop(btn,[{ic:'settings',t:t('settings'),act:openSettings},'-',
-    {ic:dark?'sun':'moon',t:dark?tr('المظهر الفاتح','Light appearance'):tr('المظهر الداكن','Dark appearance'),act:()=>Studio.setTheme(dark?'light':'dark')},
-    {ic:'languages',t:en?'العربية':'English',act:()=>Studio.setLang(en?'ar':'en')},
-    {ic:'keyboard',t:tr('اختصارات لوحة المفاتيح','Keyboard shortcuts'),kbd:'?',act:showKeys}])}
-function showKeys(){const K=[['↑ ↓',tr('الطالب السابق / التالي','Previous / next student')],['1 – 5',tr('مستوى الجودة','Quality level')],['0',tr('صفر للطالب','Zero for the student')],['⌫',tr('مسح القرار','Clear the decision')],['/',tr('البحث في الطلاب','Search the students')],['⌘\\',Studio.t('hideUI')],['Esc',tr('رجوع / إغلاق','Back / close')]];
-  modal(`<div class="mh"><h2>${esc(tr('اختصارات لوحة المفاتيح','Keyboard shortcuts'))}</h2><button class="ib" data-x>${ic('close')}</button></div><table class="keys">${K.map(k=>`<tr><td><kbd>${esc(k[0])}</kbd></td><td>${esc(k[1])}</td></tr>`).join('')}</table>`).addEventListener('click',e=>{if(e.target.closest('[data-x]'))e.currentTarget.remove()})}
+    {ic:dark?'sun':'moon',t:dark?tr('المظهر الفاتح','Light appearance'):tr('المظهر الداكن','Dark appearance'),act:()=>Studio.setTheme(dark?'light':'dark')}])}
+/* the shortcuts are a tab of Settings (core 1.18.0, rule 17), given once to Studio.init({keys}) */
+const KEYS=()=>[['↑ ↓',tr('الطالب السابق / التالي','Previous / next student')],['1 – 5',tr('مستوى الجودة','Quality level')],['0',tr('صفر للطالب','Zero for the student')],['⌫',tr('مسح القرار','Clear the decision')],['/',tr('البحث في الطلاب','Search the students')],['⌘\\',Studio.t('hideUI')],['Esc',tr('رجوع / إغلاق','Back / close')]];
+function showKeys(){openSettings();const sh=$('.s-sheet');if(sh)Studio.tab(sh,'keys')}
 
 /* ---------- wiring ---------- */
 document.addEventListener('click',e=>{
@@ -1881,7 +1883,7 @@ let started=false;
 (function(){let had=false;try{had=!!localStorage.getItem('studio-ui')}catch(e){}
   setLoad();
   /* language and theme are now shared by all Studio apps (studio-ui); the first time, Check's own choice moves there */
-  Studio.init({app:'Check',ver:APP_VER,strings:STR,lang:UI.lang||'ar',sw:'./sw.js',beforeReload:()=>{try{clearTimeout(saveT);if(SET.keep)idb('readwrite',s=>s.put(JSON.stringify({v:2,batches:S.batches,b:S.b}),'state'))}catch(e){}},
+  Studio.init({app:'Check',ver:APP_VER,keys:KEYS,strings:STR,lang:UI.lang||'ar',sw:'./sw.js',beforeReload:()=>{try{clearTimeout(saveT);if(SET.keep)idb('readwrite',s=>s.put(JSON.stringify({v:2,batches:S.batches,b:S.b}),'state'))}catch(e){}},
     onLang:l=>{UI.lang=l;L=TX[l]||TX.ar;if(started)renderAll()}});
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
