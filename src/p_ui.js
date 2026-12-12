@@ -200,7 +200,7 @@ function pairPanel(p){const nm=id=>(S.subs.find(x=>x.id===id)||{}).name||'';
     <div class="s-list">${[p.a,p.b].map(id=>`<button class="s-li" data-stu="${id}"><span class="l" dir="auto">${esc(nm(id))}</span>${Studio.ic('chevron-'+(L.dir==='rtl'?'left':'right'))}</button>`).join('')}</div>`,'p-sum')}
 
 /* ---------- workspace card: the student's text, or similarity ---------- */
-function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#cTitle').textContent=UI.co?coLabel(UI.co):'Check';$('#wTitle').innerHTML=!B0?'Check':S.view==='text'?(s0?`<span dir="auto">${esc(s0.name)}</span>`:esc(tr('النص','Text'))):esc(tr('التشابه بين الطلاب','Similarity between students'));$('#pcol').hidden=false;
+function renderWork(){const w=$('#wbody'),B0=curB(),s0=curSt();$('#wTitle').innerHTML=!B0?'Check':S.view==='text'?(s0?`<span dir="auto">${esc(s0.name)}</span>`:esc(tr('النص','Text'))):esc(tr('التشابه بين الطلاب','Similarity between students'));
   const isText=S.view==='text';$$('#wcard [data-act=prevSt],#wcard [data-act=nextSt]').forEach(b=>{b.hidden=!isText||!B0});
   if(!B0){w.innerHTML=emptyHtml();wireDrop();return}
   if(S.view==='sim'){w.innerHTML=`<div class="wpad"><div class="wcol">${simHtml()}</div></div>`;return}
@@ -222,7 +222,7 @@ function pairHtml(){const p=SIM.pairs[S.pair];if(!p){S.view='sim';return simHtml
 
 /* ---------- toolbar, info, everything ---------- */
 function updInfo(){const L2=[];if(S.subs.length){const z=S.subs.filter(s=>s.g&&s.g.zero).length,p=prog();L2.push(t('students')(S.subs.length));if(z)L2.push(tr(z+' صفرًا',z+' zeros').replace(/^1 صفرًا/,'صفر واحد'));L2.push(tr(`بقرار ${p.done}/${p.all}`,`decided ${p.done}/${p.all}`));L2.push(SET.keep?t('saved'):t('notSaved'))}Studio.info(L2.length?[L2.join(' · ')]:[])}
-function renderAll(){hideTip();{const tb=$('#pTabs');if(tb){tb.children[0].textContent=tr('الخصائص','Properties');tb.children[1].textContent=tr('الطلاب','Students')}}const b=$('#bub');if(b)b.remove();
+function renderAll(){hideTip();{const tb=$('#pTabs');if(tb){tb.children[0].textContent=tr('مساقات','Courses');tb.children[1].textContent=tr('طلاب','Students');tb.children[2].textContent=tr('خصائص','Properties')}}const b=$('#bub');if(b)b.remove();
   if(!curB()){const L=UI.co?bOfCo(UI.co):S.batches,nb=L[L.length-1]||(!UI.co&&S.batches[0]);if(nb){S.b=nb.id;runAll()}}
   {const cb=curB();secAuto(cb);if(cb){if(UI.co!==coKey(cb))UI.sec=null;UI.co=coKey(cb);(UI.lastB||(UI.lastB={}))[UI.co]=cb.id;uiSave()}}
   if(!curB()){S.view='text';S.cur=null}
