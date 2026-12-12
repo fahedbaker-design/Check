@@ -1,7 +1,7 @@
 'use strict';
 /* Check 2 — on Studio Core. The engine (analysis, readers) is unchanged from 1.2.5; the interface follows the Studio layout:
    Navigator (institution › term › course tree → assignment → students), workspace card (text / similarity), Properties (student, pair, assignment), Toolbar. */
-const APP_VER='2.13.0';
+const APP_VER='2.14.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
