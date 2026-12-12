@@ -1,6 +1,6 @@
 /* Check 2 on Studio Core. Workspace: one full-width card (text / similarity) between the top band and the toolbar.
    Navigator (start): course → assignments → students. Properties (end): the open student, or the assignment summary. */
-:root{--mute:var(--ink2);--bg:var(--btn);--field:var(--btn);--h:var(--c);--r:var(--rb);--f12:var(--fs);--f16:var(--f);--warn:#c98a12;--ok:var(--good);--btnink:var(--onink);
+:root{--mute:var(--ink2);--bg:var(--btn);--field:var(--btn);--h:var(--c);--r:var(--rb);--warn:#c98a12;--ok:var(--good);--btnink:var(--onink);
   --ai:rgba(214,58,46,.16);--aiu:#d63a2e;--hu:rgba(47,138,74,.16);--huu:#2f8a4a;--sim:rgba(31,91,216,.14);--simu:#1f5bd8;--disc:rgba(176,120,0,.14);--discu:#8a5f00}
 :root[data-theme=dark]{--ai:rgba(239,123,111,.24);--aiu:#ef7b6f;--hu:rgba(108,197,138,.22);--huu:#6cc58a;--sim:rgba(120,165,255,.22);--simu:#8fb4ff;--disc:rgba(240,190,80,.18);--discu:#f0be50;--warn:#e0a05a}
 /* ---- layout (Check 2.2.0, user decision 2026-12-08 21:16): two cards side by side, nothing covers anything.
@@ -19,7 +19,6 @@
 
 .wmain{flex:1;min-height:0;display:flex}
 .wmain>#wbody{flex:1;min-width:0}
-.pcol{width:var(--cw);flex:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;border-inline-start:1px solid var(--line);scrollbar-width:none}.pcol::-webkit-scrollbar{display:none}
 /* portrait: no room for three columns — the Navigator folds to its title row above the big card and opens over it */
 @media (orientation:portrait){#navPane{position:absolute;inset-block:0;inset-inline-start:0;z-index:5;box-shadow:0 12px 40px rgba(0,0,0,.25)}}
 /* file info and version: plain text on the background, under the cards */
@@ -202,21 +201,22 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 .wmain{position:relative}
 
 /* 2.2.2: nothing in the Properties column may widen it (long file names) and no scroll bounce */
-.pcol *{min-width:0;overflow-wrap:anywhere}
-.pcol .rs li>span:last-child,.pcol .fil,.pcol .rd,.pcol .meta span{word-break:break-word}
-.s-wbody,.stl,#navPane,.pcol{overscroll-behavior:none}
+.ppane .rs li>span:last-child,.ppane .fil,.ppane .rd,.ppane .meta span{word-break:break-word}
+.s-wbody,.stl,#navPane{overscroll-behavior:none}
 .s-vsep[hidden]{display:none}
-/* Properties: its own top (tabs · ≡, rule 18) stays, each tab scrolls */
-.pcol{display:flex;flex-direction:column;overflow:hidden}
-.pcol>.s-top{flex:none}
-.pcol>.ppane{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}.pcol>.ppane::-webkit-scrollbar{display:none}
-.pcol>.ppane[hidden]{display:none}
-.pcol>.s-top>#pTabs{flex:1}.pcol>.s-top>#pTabs>button{flex:1}
+/* one side panel (rule 18, user 2026-12-12): its own top (tabs · + ≡), each tab scrolls; the text column has its own top */
+#navPane>.s-top{flex:none}
+#navPane>.ppane{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}#navPane>.ppane::-webkit-scrollbar{display:none}
+#navPane>.ppane[hidden]{display:none}
+#navPane .ppane *{min-width:0;overflow-wrap:anywhere}
+.wctr{flex:1;min-width:0;display:flex;flex-direction:column}
+.wctr>.s-top{flex:none;gap:4px}
+.wctr>#wbody{flex:1;min-height:0}
 /* Settings › القواعد (2.11.0, option C): cards in two columns; items as small chips; weights as small tables */
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:640px){.rgrid{grid-template-columns:1fr}}
 .rcard{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
-.rcard .rh{display:flex;align-items:center;gap:6px;margin-bottom:8px}.rcard .rh .n{font-weight:600}.rcard .rh .c{color:var(--ink3);font-size:var(--fs,13px)}
-.rchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.rchips span{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rchips .m{color:var(--ink3);border-style:dashed}
-.rw{display:grid;grid-template-columns:1fr 40px 40px;gap:3px 8px;font-size:12.5px;max-height:220px;overflow:auto;scrollbar-width:none}.rw.one{grid-template-columns:1fr 40px}.rw i{font-style:normal;text-align:center;border:1px solid var(--line);border-radius:6px;font-variant-numeric:tabular-nums}
+.rcard .rh{display:flex;align-items:center;gap:6px;margin-bottom:8px}.rcard .rh .n{font-weight:600}.rcard .rh .c{color:var(--ink3);font-size:var(--fs)}
+.rchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.rchips span{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:var(--fs);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rchips .m{color:var(--ink3);border-style:dashed}
+.rw{display:grid;grid-template-columns:1fr 40px 40px;gap:3px 8px;font-size:var(--fs);max-height:220px;overflow:auto;scrollbar-width:none}.rw.one{grid-template-columns:1fr 40px}.rw i{font-style:normal;text-align:center;border:1px solid var(--line);border-radius:6px;font-variant-numeric:tabular-nums}
 .redw{display:grid;grid-template-columns:1fr 64px 64px;gap:6px 8px;align-items:center}.redw.one{grid-template-columns:1fr 64px}.redw input{height:32px;border:0;border-radius:8px;background:var(--fill,#f3f3f1);text-align:center;font:inherit;color:inherit;width:100%}
