@@ -11,11 +11,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Check</title>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.19.3">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.20.0">
 <style>
 /* Check 2 on Studio Core. Workspace: one full-width card (text / similarity) between the top band and the toolbar.
    Navigator (start): course → assignments → students. Properties (end): the open student, or the assignment summary. */
-:root{--mute:var(--ink2);--bg:var(--btn);--field:var(--btn);--h:var(--c);--r:var(--rb);--f12:var(--fs);--f16:var(--f);--warn:#c98a12;--ok:var(--good);--btnink:var(--onink);
+:root{--mute:var(--ink2);--bg:var(--btn);--field:var(--btn);--h:var(--c);--r:var(--rb);--warn:#c98a12;--ok:var(--good);--btnink:var(--onink);
   --ai:rgba(214,58,46,.16);--aiu:#d63a2e;--hu:rgba(47,138,74,.16);--huu:#2f8a4a;--sim:rgba(31,91,216,.14);--simu:#1f5bd8;--disc:rgba(176,120,0,.14);--discu:#8a5f00}
 :root[data-theme=dark]{--ai:rgba(239,123,111,.24);--aiu:#ef7b6f;--hu:rgba(108,197,138,.22);--huu:#6cc58a;--sim:rgba(120,165,255,.22);--simu:#8fb4ff;--disc:rgba(240,190,80,.18);--discu:#f0be50;--warn:#e0a05a}
 /* ---- layout (Check 2.2.0, user decision 2026-12-08 21:16): two cards side by side, nothing covers anything.
@@ -231,9 +231,9 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:640px){.rgrid{grid-template-columns:1fr}}
 .rcard{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
-.rcard .rh{display:flex;align-items:center;gap:6px;margin-bottom:8px}.rcard .rh .n{font-weight:600}.rcard .rh .c{color:var(--ink3);font-size:var(--fs,13px)}
-.rchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.rchips span{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rchips .m{color:var(--ink3);border-style:dashed}
-.rw{display:grid;grid-template-columns:1fr 40px 40px;gap:3px 8px;font-size:12.5px;max-height:220px;overflow:auto;scrollbar-width:none}.rw.one{grid-template-columns:1fr 40px}.rw i{font-style:normal;text-align:center;border:1px solid var(--line);border-radius:6px;font-variant-numeric:tabular-nums}
+.rcard .rh{display:flex;align-items:center;gap:6px;margin-bottom:8px}.rcard .rh .n{font-weight:600}.rcard .rh .c{color:var(--ink3);font-size:var(--fs)}
+.rchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.rchips span{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:var(--fs);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rchips .m{color:var(--ink3);border-style:dashed}
+.rw{display:grid;grid-template-columns:1fr 40px 40px;gap:3px 8px;font-size:var(--fs);max-height:220px;overflow:auto;scrollbar-width:none}.rw.one{grid-template-columns:1fr 40px}.rw i{font-style:normal;text-align:center;border:1px solid var(--line);border-radius:6px;font-variant-numeric:tabular-nums}
 .redw{display:grid;grid-template-columns:1fr 64px 64px;gap:6px 8px;align-items:center}.redw.one{grid-template-columns:1fr 64px}.redw input{height:32px;border:0;border-radius:8px;background:var(--fill,#f3f3f1);text-align:center;font:inherit;color:inherit;width:100%}
 
 </style>
@@ -256,8 +256,8 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
   <input type="file" id="fMoodle" accept=".csv,text/csv" hidden>
   <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pptx,.odp,.key,.pdf,.txt,.csv,.jpg,.jpeg,.png,.heic,.webp,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,text/html,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 </div>
-<script src="../Studio-core/1/icons.js?v=1.19.3"></script>
-<script src="../Studio-core/1/studio.js?v=1.19.3"></script>
+<script src="../Studio-core/1/icons.js?v=1.20.0"></script>
+<script src="../Studio-core/1/studio.js?v=1.20.0"></script>
 <script>
 /* ================= Check — analysis engine (pure; no DOM) =================
    Every score is an indicator that helps the teacher decide whom to review; never proof. */
@@ -998,7 +998,7 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],form
 'use strict';
 /* Check 2 — on Studio Core. The engine (analysis, readers) is unchanged from 1.2.5; the interface follows the Studio layout:
    Navigator (institution › term › course tree → assignment → students), workspace card (text / similarity), Properties (student, pair, assignment), Toolbar. */
-const APP_VER='2.12.0';
+const APP_VER='2.13.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
