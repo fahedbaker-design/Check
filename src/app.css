@@ -15,7 +15,7 @@
 #navBody>.s-sec[data-sec=n-st].min{flex:none}
 .stl{flex:1;min-height:0;overflow:auto;scrollbar-width:none}.stl::-webkit-scrollbar{display:none}
 #brandBar{position:absolute;top:calc(var(--sat) + var(--m));inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar))}
-#wcard{top:calc(var(--sat) + var(--m) + var(--brh));bottom:var(--mb);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
+#wcard{top:calc(var(--sat) + var(--brh));bottom:var(--mb);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
 #wcard>.s-top{gap:4px}
 
 .wmain{flex:1;min-height:0;display:flex}
