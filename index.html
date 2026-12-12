@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Check</title>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.20.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.20.1">
 <style>
 /* Check 2 on Studio Core. Workspace: one full-width card (text / similarity) between the top band and the toolbar.
    Navigator (start): course → assignments → students. Properties (end): the open student, or the assignment summary. */
@@ -29,7 +29,8 @@
 #navBody>.s-sec[data-sec=n-st]{flex:1;min-height:0;display:flex;flex-direction:column}
 #navBody>.s-sec[data-sec=n-st].min{flex:none}
 .stl{flex:1;min-height:0;overflow:auto;scrollbar-width:none}.stl::-webkit-scrollbar{display:none}
-#wcard{top:calc(var(--sat) + var(--m));bottom:var(--mb);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
+#brandBar{position:absolute;top:calc(var(--sat) + var(--m));inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar))}
+#wcard{top:calc(var(--sat) + var(--m) + var(--brh));bottom:var(--mb);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:inset .3s cubic-bezier(.2,.8,.2,1)}
 #wcard>.s-top{gap:4px}
 
 .wmain{flex:1;min-height:0;display:flex}
@@ -242,6 +243,8 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
 <div class="s-app" id="app">
   <!-- one card (user 2026-12-10, as in Grade and Organize): the Navigator is its start column (courses tree, assignment, students), the text in the middle, Properties at the end. the panel button shows or hides the Navigator, then the course name (.s-name, core 1.14.1), then the one «+» (the Navigator's only button, rule 18). Properties has its own top: «الخصائص | الطلاب» tabs · ≡ (rule 18, user 2026-12-11). The open student's text (or similarity) + the Properties column; one top row across -->
   <div class="s-stage" id="stage">
+    <!-- 2.14.0 (core 1.20.1, rule 21): the app mark + name above the card (Studio.brand into #brandBar) -->
+    <div id="brandBar"></div>
     <div class="s-wcard" id="wcard">
       <!-- one side panel (user 2026-12-12, Studio Core rule 18): the start column holds «مساقات | طلاب | خصائص», then «+» and ≡ in its top row; the text has its own top row (panel button · title … ↑ ↓) -->
       <div class="wmain"><aside class="npane" id="navPane"><div class="s-top"><div class="s-tabs" id="pTabs"><button data-v="co" class="on"></button><button data-v="stu"></button><button data-v="props"></button></div><span class="sp"></span><button class="s-btn" id="bAdd"></button><button class="s-btn" id="bMenu" data-act="menu" data-ic="menu" data-tk="menu"></button></div>
@@ -256,8 +259,8 @@ kbd{font:600 var(--fs) var(--font);background:var(--btn);border-radius:6px;paddi
   <input type="file" id="fMoodle" accept=".csv,text/csv" hidden>
   <input type="file" id="fIn" accept=".zip,.html,.htm,.docx,.pptx,.odp,.key,.pdf,.txt,.csv,.jpg,.jpeg,.png,.heic,.webp,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,text/html,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 </div>
-<script src="../Studio-core/1/icons.js?v=1.20.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.20.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.20.1"></script>
+<script src="../Studio-core/1/studio.js?v=1.20.1"></script>
 <script>
 /* ================= Check — analysis engine (pure; no DOM) =================
    Every score is an indicator that helps the teacher decide whom to review; never proof. */
@@ -998,7 +1001,7 @@ async function readInputs(files,onp){const groups=new Map(),jobs=[],quiz=[],form
 'use strict';
 /* Check 2 — on Studio Core. The engine (analysis, readers) is unchanged from 1.2.5; the interface follows the Studio layout:
    Navigator (institution › term › course tree → assignment → students), workspace card (text / similarity), Properties (student, pair, assignment), Toolbar. */
-const APP_VER='2.13.0';
+const APP_VER='2.14.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1934,6 +1937,7 @@ let started=false;
   /* language and theme are now shared by all Studio apps (studio-ui); the first time, Check's own choice moves there */
   Studio.init({app:'Check',ver:APP_VER,keys:KEYS,strings:STR,lang:UI.lang||'ar',sw:'./sw.js',beforeReload:()=>{try{clearTimeout(saveT);if(SET.keep)idb('readwrite',s=>s.put(JSON.stringify({v:2,batches:S.batches,b:S.b}),'state'))}catch(e){}},
     onLang:l=>{UI.lang=l;L=TX[l]||TX.ar;if(started)renderAll()}});
+  Studio.brand({into:$('#brandBar')});  /* 2.14.0: the app mark + «Check» above the card (core 1.20.1) */
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
   /* ≡ and the one «إضافة» start the big card's top row (Studio Core rule 9); the Navigator column starts as last left, hidden in portrait */

@@ -387,6 +387,7 @@ let started=false;
   /* language and theme are now shared by all Studio apps (studio-ui); the first time, Check's own choice moves there */
   Studio.init({app:'Check',ver:APP_VER,keys:KEYS,strings:STR,lang:UI.lang||'ar',sw:'./sw.js',beforeReload:()=>{try{clearTimeout(saveT);if(SET.keep)idb('readwrite',s=>s.put(JSON.stringify({v:2,batches:S.batches,b:S.b}),'state'))}catch(e){}},
     onLang:l=>{UI.lang=l;L=TX[l]||TX.ar;if(started)renderAll()}});
+  Studio.brand({into:$('#brandBar')});  /* 2.14.0: the app mark + «Check» above the card (core 1.20.1) */
   if(!had&&UI.theme==='dark')Studio.setTheme('dark');
   UI.lang=Studio.lang();L=TX[UI.lang]||TX.ar;
   /* ≡ and the one «إضافة» start the big card's top row (Studio Core rule 9); the Navigator column starts as last left, hidden in portrait */
