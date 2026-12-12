@@ -36,7 +36,7 @@ function openSettings(tab){let first=tab;   /* the asked tab only on this openin
     const th=()=>{SET.th.rev=clamp(numIn($('#thR',m).value,40),1,99);SET.th.high=clamp(numIn($('#thH',m).value,65),SET.th.rev+1,100);applySet()};
     $('#thR',m).addEventListener('change',th);$('#thH',m).addEventListener('change',th);
     m.addEventListener('change',e=>{if(e.target.id!=='sKeep')return;const k=!!(e.detail&&e.detail.value);if(k!==SET.keep){SET.keep=k;if(k)save();else wipe()}setSave()});
-    /* the key window goes back to Settings; saving the key loads the tree from Marks */
+    /* the key window goes back to Settings; saving the key loads the tree from Grade */
     m.addEventListener('click',e=>{const k=e.target.closest('[data-s=ghkey]');if(!k)return;e.stopPropagation();Studio.ghKey({back:true,onSave:async()=>{idxErr='';await loadIdx();renderNav()}})},true);
     m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
       if(b.dataset.redit){ruleEdit(b.dataset.redit);return}

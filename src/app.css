@@ -4,7 +4,7 @@
   --ai:rgba(214,58,46,.16);--aiu:#d63a2e;--hu:rgba(47,138,74,.16);--huu:#2f8a4a;--sim:rgba(31,91,216,.14);--simu:#1f5bd8;--disc:rgba(176,120,0,.14);--discu:#8a5f00}
 :root[data-theme=dark]{--ai:rgba(239,123,111,.24);--aiu:#ef7b6f;--hu:rgba(108,197,138,.22);--huu:#6cc58a;--sim:rgba(120,165,255,.22);--simu:#8fb4ff;--disc:rgba(240,190,80,.18);--discu:#f0be50;--warn:#e0a05a}
 /* ---- layout (Check 2.2.0, user decision 2026-12-08 21:16): two cards side by side, nothing covers anything.
-   (2.3.0: one card; the Navigator is its start column, as in Marks and Organize; both stop one line above the
+   (2.3.0: one card; the Navigator is its start column, as in Grade and Organize; both stop one line above the
    screen edge, where the file info (under the Navigator) and the version (under the big card) sit on the background. */
 /* 2.3.0: the Navigator is the start column of the one card (no card of its own); the panel button shows or hides it */
 #navPane{width:var(--cw);flex:none;display:flex;flex-direction:column;min-height:0;background:var(--card);border-inline-end:1px solid var(--line)}
