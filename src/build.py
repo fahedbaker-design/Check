@@ -18,12 +18,12 @@ def rep(s, a, b, n=1):
 
 K1a = cut('const nf=', '/* ---------- decisions')
 K1a = rep(K1a, 'function runAll(){', 'function runAll(){TXC.clear();')
-K1a = rep(K1a, "disc:'النتيجة مؤشر يساعدك تقرر مين تراجع، وليست دليلاً أو حكماً. القرار النهائي لك؛ والتقييم الحقيقي في Grade.'",
+K1a = rep(K1a, "disc:'النتيجة مؤشر يساعدك تقرر مين تراجع، وليست دليلاً أو حكماً. القرار النهائي لك؛ والتقييم الحقيقي في Sketch.'",
                "disc:'النتيجة مؤشر يساعدك تقرر مين تراجع، وليست دليلاً أو حكماً. القرار النهائي لك.'")
-K1a = rep(K1a, "disc:'The score is an indicator to help you decide whom to review — not proof or a verdict. The decision is yours; real marking happens in Grade.'",
+K1a = rep(K1a, "disc:'The score is an indicator to help you decide whom to review — not proof or a verdict. The decision is yours; real marking happens in Sketch.'",
                "disc:'The score is an indicator to help you decide whom to review — not proof or a verdict. The decision is yours.'")
-K1a = rep(K1a, "zUnD:'صور فقط، أو بلا نص، أو PDF تالف، أو بالإنجليزية'", "zUnD:'بلا نص، أو PDF تالف، أو بالإنجليزية (الصور تُصحَّح في Grade)'")
-K1a = rep(K1a, "zUnD:'Images only, no text, broken PDF, or English'", "zUnD:'No text, broken PDF, or English (images are graded in Grade)'")
+K1a = rep(K1a, "zUnD:'صور فقط، أو بلا نص، أو PDF تالف، أو بالإنجليزية'", "zUnD:'بلا نص، أو PDF تالف، أو بالإنجليزية (الصور تُصحَّح في Sketch)'")
+K1a = rep(K1a, "zUnD:'Images only, no text, broken PDF, or English'", "zUnD:'No text, broken PDF, or English (images are graded in Sketch)'")
 K1a = rep(K1a, "zUnQ:n=>'إعطاء صفر لـ '+n+' تسليم غير مقروء (صور، بلا نص، PDF تالف، إنجليزي)؟'", "zUnQ:n=>'إعطاء صفر لـ '+n+' تسليم غير مقروء (بلا نص، PDF تالف، إنجليزي)؟'")
 K1a = rep(K1a, "released:b&&b.grade&&b.grade.released||''", "released:''")
 K1b = cut('const lvColor', '/* ---------- small ui helpers')

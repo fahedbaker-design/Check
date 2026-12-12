@@ -1,6 +1,6 @@
 /* ---------- decisions and marks ----------
    1.2.2–1.2.5: Check only gave 0 with a reason. 2.0.0 (Studio bus): documents are graded here again — a quality level (1–5),
-   minus length and missing instruction items — and sent to Marks. Image-only submissions are graded in Grade.
+   minus length and missing instruction items — and sent to Grade. Image-only submissions are graded in Sketch.
    Stored per assignment in b.grade (req, released, final, qv, minW, maxW, lenP, overP, items, itemPen, cap, qNext); per student in s.g (zero, why, q, ck). */
 const G_REQ={docx:false,pptx:false,photos:0,noPdfOnly:false};
 const G_DEF=()=>({req:Object.assign({},G_REQ),released:''});
@@ -21,7 +21,7 @@ const qVals=g=>Array.isArray(g.qv)&&g.qv.length===5&&g.qv.every(num)?g.qv:QDEF.m
 const lenP=g=>Array.isArray(g.lenP)&&g.lenP.length===3&&g.lenP.every(num)?g.lenP:[.05,.15,.3].map(v=>Math.max(.5,r05(v*gF(g))));
 const overP=g=>num(g.overP)?g.overP:Math.max(.5,r05(.05*gF(g)));
 const itemPen=g=>num(g.itemPen)?g.itemPen:Math.max(.5,r05(gF(g)/10));
-/* a submission with images or scanned PDFs only (no text layer): Grade marks it, not Check */
+/* a submission with images or scanned PDFs only (no text layer): Sketch marks it, not Check */
 const imgOnly=s=>!s.files.some(f=>f.paras&&f.paras.length)&&s.files.some(f=>f.kind==='img'||f.kind==='imgin'||(f.kind==='pdf'&&f.tech&&(f.tech.noText||f.tech.scanned)));
 const NORMT=x=>' '+nrm(x).join(' ')+' ';
 const stuText=s=>s.files.flatMap(f=>f.paras||[]).join('\n');
@@ -36,7 +36,7 @@ function lenOf(r,g){const w=r?r.words:0,mn=+g.minW||0,mx=+g.maxW||0,P=lenP(g);
 /* the decision and mark of one student: {m (null = not graded yet), zero, q, steps[]} */
 function gradeOf(s,r){r=r||res(s.id);const g=s.g||{},G=gcfg();
   if(g.zero)return{m:0,zero:g.zero,steps:[t('zeroWhy')[g.zero]+(g.why?': '+g.why:'')]};
-  if(imgOnly(s))return{m:null,img:true,steps:[tr('ملف مصوّر بلا نص: يُصحَّح في Grade','Image-only submission: grade it in Grade')]};
+  if(imgOnly(s))return{m:null,img:true,steps:[tr('ملف مصوّر بلا نص: يُصحَّح في Sketch','Image-only submission: grade it in Sketch')]};
   if(!num(g.q)||g.q<0||g.q>4)return{m:null,steps:[]};
   const F=gF(G),qv=qVals(G),steps=[`${t('QL')[g.q]} · ${fmt(qv[g.q])}`];let m=qv[g.q];
   const ln=lenOf(r,G);if(ln){m-=ln.p;steps.push(`− ${fmt(ln.p)} · ${t(ln.k)} (${r?r.words:0} ${t('words')})`)}
